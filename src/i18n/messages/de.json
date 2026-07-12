@@ -1,0 +1,209 @@
+{
+  "App": {
+    "metadata": {
+      "title": "CircleLens",
+      "description": "Interaktiver Graph deines sozialen Umfelds"
+    }
+  },
+  "Home": {
+    "quickGuideTitle": "Kurzanleitung",
+    "quickGuideIntro": "CircleLens macht aus den Menschen in deinem Umfeld eine praktische Beziehungskarte. Schätze ein, was jede Person einbringt, wie nah ihr verbunden seid und welcher nächste Schritt sinnvoll sein könnte.",
+    "quickGuideFlowLabel": "CircleLens-Arbeitsablauf",
+    "quickGuideFlow": {
+      "map": "Kartieren",
+      "estimate": "Schätzen",
+      "analyze": "Analysieren",
+      "act": "Handeln"
+    },
+    "quickGuideVisualSelf": "Du",
+    "quickGuideVisualPerson": "Person",
+    "quickGuideVisualCaption": "Person, Verbindung und Kontext bleiben gemeinsam sichtbar.",
+    "quickGuideMapTitle": "1. Deinen Kreis kartieren",
+    "quickGuideMapBody": "Füge bekannte Personen hinzu, verbinde sie und ordne jede Beziehung von Bekanntschaft bis innerem Kreis ein.",
+    "quickGuideMetricsTitle": "2. Drei Ergebnisse schätzen",
+    "quickGuideMetricsBody": "Nutze 0–5 für das aktuelle Profil, nicht als festes Urteil über eine Person.",
+    "quickGuideMetrics": {
+      "wealth": {
+        "label": "Vermögen",
+        "range": "0–5",
+        "description": "Ressourcen, Zugang oder Erwerbskraft"
+      },
+      "social": {
+        "label": "Sozial / romantisch",
+        "range": "0–5",
+        "description": "Kontakt, Anziehung und Beziehungsreichweite"
+      },
+      "status": {
+        "label": "Status",
+        "range": "0–5",
+        "description": "Sichtbarkeit, Glaubwürdigkeit oder Einfluss"
+      }
+    },
+    "quickGuideLeverageTitle": "3. Gerichteten Einfluss festhalten",
+    "quickGuideLeverageBody": "Erfasse, wie jede Seite die andere empfindet: −2 bis +2. −2 bedeutet starke Abneigung, 0 Neutralität und +2 sehr positive Gefühle.",
+    "quickGuideLeverageScale": {
+      "negative": "−2 Abneigung",
+      "neutral": "0 neutral",
+      "positive": "+2 Zuneigung"
+    },
+    "quickGuideAnalysisTitle": "4. Den nächsten sinnvollen Schritt finden",
+    "quickGuideAnalysisBody": "Die Analyse vergleicht sechs Perspektiven: Zielpassung, warme Pfade, Brückenrisiko, Gegenseitigkeit, ruhende Bindungen und Netzwerkabdeckung. Nutze das Ergebnis für einen konkreten, respektvollen nächsten Schritt.",
+    "quickGuideControlsTitle": "Canvas-Steuerung",
+    "quickGuideControls": "Ziehen zum Verschieben · scrollen oder pinch-zoomen · Person oder Linie auswählen, um sie zu bearbeiten.",
+    "quickGuideCaveat": "Das sind eigene Schätzungen und Gesprächsimpulse – kein Beleg für Absicht, Zustimmung oder Verpflichtung."
+  },
+  "LoadingSplash": {
+    "ariaLabel": "CircleLens wird geladen",
+    "screenReader": "CircleLens wird geladen",
+    "title": "CircleLens",
+    "hints": {
+      "addPerson": "Rechtsklicke auf eine freie Stelle, um dort eine Person hinzuzufügen",
+      "editRelationship": "Wähle eine Beziehung, um Stärke und Gefühle in beide Richtungen zu bearbeiten",
+      "analyze": "Analysiere warme Pfade, Brückenrisiken, ruhende Bindungen und Netzwerkabdeckung",
+      "exportBackup": "Dein Graph bleibt in diesem Browser – exportiere regelmäßig eine JSON-Sicherung",
+      "saveLayout": "Speichere das aktuelle Layout, sobald sich die Physik sinnvoll stabilisiert hat",
+      "editPerson": "Wähle eine Person, um Namen und aktuelle W/R/S-Schätzungen zu ändern"
+    }
+  },
+  "ErrorPage": {
+    "kicker": "Fehler",
+    "title": "Etwas ist schiefgegangen",
+    "body": "Der Graph konnte nicht angezeigt werden. Du kannst es auf dieser Seite erneut versuchen.",
+    "retry": "Erneut versuchen"
+  },
+  "NotFoundPage": {
+    "kicker": "404",
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite existiert nicht.",
+    "home": "Zur Startseite"
+  },
+  "Navigation": {
+    "edgeInspector": "Beziehung",
+    "menu": "Menü",
+    "workspace": "Arbeitsbereich",
+    "github": "GitHub",
+    "language": "Sprache",
+    "analysis": "Netzwerkanalyse",
+    "nothingSelected": "Person oder Beziehung auswählen"
+  },
+  "Graph": {
+    "nodeName": "Name",
+    "canvasLabel": "Interaktives Beziehungsnetzwerk",
+    "selfBadge": "Ich",
+    "connections": "Beziehungen",
+    "noOutgoingConnections": "Keine Beziehungen.",
+    "edgeStrength": "Stärke",
+    "unknownNode": "Unbekannt",
+    "newNode": "Neue Person",
+    "personEditorHelp": "Nutze einen vertrauten Namen. Schätzungen bleiben in diesem Browser.",
+    "currentEstimates": "Aktuelle Schätzungen",
+    "initialNodes": { "me": "Ich", "targetA": "Kontakt A", "targetB": "Kontakt B" },
+    "attributes": {
+      "wealth": "Vermögen (W)",
+      "socialRomantic": "Sozial/Romantisch (R)",
+      "status": "Status (S)"
+    },
+    "leverageDirectionLabel": "Wie {source} gegenüber {target} empfindet",
+    "leverageDescriptions": {
+      "veryNegative": "{source} empfindet sehr negativ gegenüber {target}.",
+      "negative": "{source} empfindet nicht positiv gegenüber {target}.",
+      "neutral": "{source} empfindet neutral gegenüber {target}.",
+      "positive": "{source} empfindet positiv gegenüber {target}.",
+      "veryPositive": "{source} mag {target} sehr gern."
+    },
+    "edgeTypeDescriptions": {
+      "sparselyDashedAcquaintance": "Weit gestrichelt (Bekanntschaft)",
+      "dashedWeakTie": "Gestrichelt (Schwache Bindung)",
+      "solidStandardTie": "Durchgezogen (Normale Bindung)",
+      "solidMediumStrongTie": "Mittelstark (Starke Bindung)",
+      "solidThickInnerCircle": "Dick durchgezogen (Engster Kreis)"
+    }
+  },
+  "Errors": {
+    "invalidGraphFileFormat": "Ungültiges Graph-Dateiformat",
+    "graphFileTooLarge": "Die Graph-Datei ist zu groß",
+    "graphFileReadFailed": "Die Graph-Datei konnte nicht gelesen werden"
+  },
+  "Notifications": {
+    "saved": "Graph und aktuelles Layout gespeichert",
+    "exported": "Graph exportiert",
+    "imported": "Graph importiert",
+    "personAdded": "Neue Person hinzugefügt",
+    "viewReset": "Ansicht zentriert",
+    "relationshipAdded": "Beziehung hinzugefügt",
+    "relationshipExists": "Diese Beziehung besteht bereits",
+    "selectRelationshipTarget": "Wähle eine weitere Person, um die Beziehung abzuschließen",
+    "invalidSavedGraphPreserved": "Gespeicherte Daten waren ungültig. Sie wurden zur Wiederherstellung bewahrt und ein sauberer Startgraph geöffnet.",
+    "recoveredBackup": "Die letzte gültige Sicherung wurde wiederhergestellt. Beschädigte Daten wurden separat bewahrt.",
+    "storageUnavailable": "Der Browserspeicher ist nicht verfügbar. Änderungen können derzeit nicht gespeichert werden.",
+    "saveFailed": "Speichern fehlgeschlagen. Der aktuelle Graph bleibt geöffnet; automatisches Speichern ist pausiert."
+  },
+  "Actions": {
+    "export": "Exportieren",
+    "import": "Importieren",
+    "saveLayout": "Aktuelles Layout speichern",
+    "resetView": "Ansicht zentrieren",
+    "analyze": "Analysieren",
+    "addPerson": "Person hinzufügen",
+    "addPersonHere": "Person hier hinzufügen",
+    "inspectPerson": "{person} ansehen",
+    "addRelationshipFrom": "Beziehung von {person} hinzufügen",
+    "inspectRelationship": "Beziehung ansehen",
+    "selectTarget": "Ziel auswählen…",
+    "addConnection": "Beziehung hinzufügen",
+    "confirmDelete": "Bestätigen?",
+    "deleteNode": "Person löschen",
+    "backToNode": "Zurück zur Person",
+    "backToGuide": "Zurück zur Kurzanleitung",
+    "delete": "Löschen"
+  },
+  "Analysis": {
+    "title": "Entscheidungsperspektiven",
+    "subtitle": "Sechs lokale, nachvollziehbare Sichtweisen auf dein Netzwerk",
+    "lensCount": "6 Perspektiven",
+    "nextMove": "Vorgeschlagener Schritt",
+    "preferenceTitle": "Interessenbalance",
+    "preferenceHelp": "Bewege den Punkt zu dem, was gerade wichtiger ist.",
+    "preferenceAriaLabel": "Zielbalance: Vermögen {wealth} Prozent, Sozial {social} Prozent, Status {status} Prozent",
+    "wealthLabel": "Vermögen",
+    "socialLabel": "Sozial",
+    "statusLabel": "Status",
+    "snapToTwelfths": "Auf Zwölftel-Anteile einrasten",
+    "priority": "{score}/100",
+    "clear": "Stabil",
+    "notEnoughData": "Füge mindestens eine Person hinzu, um die Analyse zu starten.",
+    "disclaimer": "Nutze diese Hinweise als Gesprächsimpulse, nicht als Vorhersagen. Schätzungen belegen weder Absicht noch Zustimmung oder Verpflichtung.",
+    "types": {
+      "goalFit": {
+        "title": "Zielpassung",
+        "action": "{person} passt am besten zu deiner aktuellen W/R/S-Balance. Plane ein konkretes nächstes Gespräch mit beiderseitigem Nutzen.",
+        "clear": "Füge Personen und Schätzungen hinzu, um die Zielpassung zu vergleichen."
+      },
+      "warmPath": {
+        "title": "Warmer Pfad",
+        "action": "{person} ist über {intermediary} erreichbar. Eine kontextbezogene Vorstellung ist besser als eine unaufgeforderte Kontaktaufnahme.",
+        "clear": "Noch keine indirekte Gelegenheit sichtbar; alle erreichbaren Personen sind direkte Verbindungen."
+      },
+      "bridgeRisk": {
+        "title": "Brückenresilienz",
+        "action": "{person} verbindet {first} und {second}. Wenn beide profitieren, kann eine direkte Verbindung die Abhängigkeit von einer Vermittlung reduzieren.",
+        "clear": "Im aktuellen Graph ist keine klare Abhängigkeit von einer einzigen Vermittlung erkennbar."
+      },
+      "reciprocityGap": {
+        "title": "Gegenseitigkeitslücke",
+        "action": "{source} und {target} haben die größte gerichtete Gefühlsdifferenz. Prüfe deine Schätzungen und kläre Erwartungen oder Grenzen.",
+        "clear": "Die erfassten gerichteten Gefühle sind derzeit ausgeglichen."
+      },
+      "dormantTie": {
+        "title": "Ruhende Bindung",
+        "action": "{person} ist zielrelevant, doch die Bindung liegt nur bei {strength}/5. Eine unverbindliche Nachricht kann den heutigen gegenseitigen Wert klären.",
+        "clear": "Keine schwache oder Bekanntschaftsbindung fällt zur Reaktivierung auf."
+      },
+      "coverage": {
+        "title": "Netzwerkabdeckung",
+        "action": "{person} liegt außerhalb deiner erreichbaren Hauptkomponente (insgesamt {components}). Ergänze den fehlenden realen Kontext, bevor du dich auf diese Schätzung stützt.",
+        "clear": "Alle Personen im Graph sind mit deinem erreichbaren Netzwerk verbunden."
+      }
+    }
+  }
+}

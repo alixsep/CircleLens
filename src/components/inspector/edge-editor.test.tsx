@@ -1,0 +1,117 @@
+import { NextIntlClientProvider } from "next-intl"
+
+import { render, screen } from "@testing-library/react"
+import { describe, expect, it, vi } from "vitest"
+
+import { EdgeEditor } from "@/components/inspector/edge-editor"
+import messages from "@/i18n/messages/en.json"
+import faMessages from "@/i18n/messages/fa.json"
+import { DEFAULT_CAMERA } from "@/lib/graph/structure"
+
+import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
+import type { GraphState } from "@/store/use-graph-store"
+
+const edge = {
+  id: "e1",
+  source: "n1",
+  target: "n2",
+  type: 4,
+  leverage: { sourceToTarget: -2, targetToSource: 2 },
+} satisfies GraphEdge
+
+const nodes: GraphRuntimeNode[] = [
+  {
+    id: "n1",
+    label: "Source",
+    W: 0,
+    S: 0,
+    R: 0,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+  },
+  {
+    id: "n2",
+    label: "Return",
+    W: 0,
+    S: 0,
+    R: 0,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+  },
+]
+
+function createStore(edgeReturnNodeId: string | null): GraphState {
+  return {
+    nodeIdCounter: 3,
+    nodes,
+    edges: [edge],
+    camera: DEFAULT_CAMERA,
+    selectedNodeId: null,
+    selectedEdgeId: edge.id,
+    edgeReturnNodeId,
+    draggedNodeId: null,
+    connectingMode: false,
+    graphDirty: false,
+    persistenceIssue: null,
+    autoSavePaused: false,
+    loadGraph: vi.fn(),
+    saveGraph: vi.fn(),
+    saveGraphIfDirty: vi.fn(),
+    importGraph: vi.fn(),
+    clearPersistenceIssue: vi.fn(),
+    setCamera: vi.fn(),
+    setSelection: vi.fn(),
+    setDraggedNode: vi.fn(),
+    setConnectingMode: vi.fn(),
+    addNode: vi.fn(),
+    updateNode: vi.fn(),
+    deleteNode: vi.fn(),
+    addEdge: vi.fn(),
+    updateEdge: vi.fn(),
+    updateEdgeLeverage: vi.fn(),
+    deleteEdge: vi.fn(),
+  }
+}
+
+describe("EdgeEditor", () => {
+  it("shows independent directional leverage controls and descriptions", () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <EdgeEditor edge={edge} store={createStore("n1")} />
+      </NextIntlClientProvider>,
+    )
+
+    expect(screen.getByRole("slider", { name: "How Source feels about Return" })).toHaveAttribute(
+      "aria-valuenow",
+      "-2",
+    )
+    expect(screen.getByText("Source feels very negatively toward Return.")).toBeVisible()
+    expect(screen.getByRole("slider", { name: "How Return feels about Source" })).toHaveAttribute(
+      "aria-valuenow",
+      "2",
+    )
+    expect(screen.getByText("Return likes Source very much.")).toBeVisible()
+
+    const strengthSection = screen.getByRole("slider", { name: "Strength" }).closest("section")
+    expect(strengthSection).toContainElement(screen.getByRole("button", { name: "Delete" }))
+    expect(screen.getByRole("slider", { name: "Strength" }).closest("div.grid")).toHaveClass(
+      "inspector:grid-cols-2",
+    )
+  })
+
+  it("provides localized RTL leverage labels", () => {
+    render(
+      <NextIntlClientProvider locale="fa" messages={faMessages}>
+        <div dir="rtl">
+          <EdgeEditor edge={edge} store={createStore("n1")} />
+        </div>
+      </NextIntlClientProvider>,
+    )
+
+    expect(screen.getByRole("slider", { name: "حسی که Source به Return دارد" })).toBeVisible()
+  })
+})

@@ -1,0 +1,213 @@
+{
+  "App": {
+    "metadata": {
+      "title": "CircleLens",
+      "description": "Interactive social circle graph"
+    }
+  },
+  "Home": {
+    "quickGuideTitle": "Quick Guide",
+    "quickGuideIntro": "CircleLens turns the people around you into a working relationship map. Estimate what each person brings, how connected they are, and where a practical next move may exist.",
+    "quickGuideFlowLabel": "CircleLens workflow",
+    "quickGuideFlow": {
+      "map": "Map",
+      "estimate": "Estimate",
+      "analyze": "Analyze",
+      "act": "Act"
+    },
+    "quickGuideVisualSelf": "You",
+    "quickGuideVisualPerson": "Person",
+    "quickGuideVisualCaption": "Keep the person, the tie, and the surrounding context visible together.",
+    "quickGuideMapTitle": "1. Map your circle",
+    "quickGuideMapBody": "Add people you know, connect them, and set each relationship from acquaintance to inner circle.",
+    "quickGuideMetricsTitle": "2. Estimate three outcomes",
+    "quickGuideMetricsBody": "Use 0–5 estimates for the current profile, not a fixed identity.",
+    "quickGuideMetrics": {
+      "wealth": {
+        "label": "Wealth",
+        "range": "0–5",
+        "description": "Resources, access, or earning power"
+      },
+      "social": {
+        "label": "Social / romantic",
+        "range": "0–5",
+        "description": "Connection, attraction, and relationship reach"
+      },
+      "status": {
+        "label": "Status",
+        "range": "0–5",
+        "description": "Visibility, credibility, or influence"
+      }
+    },
+    "quickGuideLeverageTitle": "3. Keep leverage directional",
+    "quickGuideLeverageBody": "Record how each side feels about the other from −2 to +2. −2 is extreme dislike, 0 is neutral, and +2 is extreme positive feeling.",
+    "quickGuideLeverageScale": {
+      "negative": "−2 dislike",
+      "neutral": "0 neutral",
+      "positive": "+2 love"
+    },
+    "quickGuideAnalysisTitle": "4. Find the next useful move",
+    "quickGuideAnalysisBody": "Analyze compares six lenses: goal fit, warm paths, bridge risk, reciprocity, dormant ties, and network coverage. Use the result to choose a respectful, specific next step.",
+    "quickGuideControlsTitle": "Canvas controls",
+    "quickGuideControls": "Drag to pan · scroll or pinch to zoom · select a person or line to edit it.",
+    "quickGuideCaveat": "These are self-estimates and conversation prompts—not proof of intent, consent, or obligation."
+  },
+  "LoadingSplash": {
+    "ariaLabel": "Loading CircleLens",
+    "screenReader": "Loading CircleLens",
+    "title": "CircleLens",
+    "hints": {
+      "addPerson": "Right-click empty canvas space to add a person exactly there",
+      "editRelationship": "Select a relationship to edit its strength and both directional feelings",
+      "analyze": "Use Analyze to reveal warm paths, bridge risk, dormant ties, and network coverage",
+      "exportBackup": "Your graph stays in this browser—export a JSON backup regularly",
+      "saveLayout": "Save the current layout after physics settles into a useful arrangement",
+      "editPerson": "Select any person to update their name and current W/R/S estimates"
+    }
+  },
+  "ErrorPage": {
+    "kicker": "Error",
+    "title": "Something went wrong",
+    "body": "The graph could not be rendered. You can retry without leaving this page.",
+    "retry": "Retry"
+  },
+  "NotFoundPage": {
+    "kicker": "404",
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist.",
+    "home": "Go home"
+  },
+  "Navigation": {
+    "edgeInspector": "Relationship",
+    "menu": "Menu",
+    "workspace": "Workspace",
+    "github": "GitHub",
+    "language": "Language",
+    "analysis": "Network Analysis",
+    "nothingSelected": "Select a person or relationship"
+  },
+  "Graph": {
+    "nodeName": "Node Name",
+    "canvasLabel": "Interactive relationship network",
+    "selfBadge": "Me",
+    "connections": "Connections",
+    "noOutgoingConnections": "No connections.",
+    "edgeStrength": "Strength",
+    "unknownNode": "Unknown",
+    "newNode": "New Node",
+    "personEditorHelp": "Use a name you recognize. Estimates are private to this browser.",
+    "currentEstimates": "Current estimates",
+    "initialNodes": {
+      "me": "Me",
+      "targetA": "Target A",
+      "targetB": "Target B"
+    },
+    "attributes": {
+      "wealth": "Wealth (W)",
+      "socialRomantic": "Social/Romantic (R)",
+      "status": "Status (S)"
+    },
+    "leverageDirectionLabel": "How {source} feels about {target}",
+    "leverageDescriptions": {
+      "veryNegative": "{source} feels very negatively toward {target}.",
+      "negative": "{source} does not feel positively toward {target}.",
+      "neutral": "{source} feels neutral toward {target}.",
+      "positive": "{source} feels positively toward {target}.",
+      "veryPositive": "{source} likes {target} very much."
+    },
+    "edgeTypeDescriptions": {
+      "sparselyDashedAcquaintance": "Sparsely Dashed (Acquaintance)",
+      "dashedWeakTie": "Dashed (Weak Tie)",
+      "solidStandardTie": "Solid (Standard Tie)",
+      "solidMediumStrongTie": "Solid Medium (Strong Tie)",
+      "solidThickInnerCircle": "Solid Thick (Inner Circle)"
+    }
+  },
+  "Errors": {
+    "invalidGraphFileFormat": "Invalid graph file format",
+    "graphFileTooLarge": "Graph file is too large",
+    "graphFileReadFailed": "Graph file could not be read"
+  },
+  "Notifications": {
+    "saved": "Graph and current layout saved",
+    "exported": "Graph exported",
+    "imported": "Graph imported",
+    "personAdded": "New person added",
+    "viewReset": "View centered",
+    "relationshipAdded": "Relationship added",
+    "relationshipExists": "That relationship already exists",
+    "selectRelationshipTarget": "Select another person to complete the relationship",
+    "invalidSavedGraphPreserved": "Saved data was invalid. It was preserved for recovery; a clean starter graph was opened.",
+    "recoveredBackup": "Recovered the last valid backup. Damaged data was preserved separately.",
+    "storageUnavailable": "Browser storage is unavailable. Changes cannot be saved right now.",
+    "saveFailed": "Saving failed. Your current graph remains open; automatic saving is paused."
+  },
+  "Actions": {
+    "export": "Export",
+    "import": "Import",
+    "saveLayout": "Save current layout",
+    "resetView": "Center view",
+    "analyze": "Analyze",
+    "addPerson": "Add person",
+    "addPersonHere": "Add person here",
+    "inspectPerson": "Inspect {person}",
+    "addRelationshipFrom": "Add relationship from {person}",
+    "inspectRelationship": "Inspect relationship",
+    "selectTarget": "Select Target...",
+    "addConnection": "Add Connection",
+    "confirmDelete": "Are you sure?",
+    "deleteNode": "Delete Node",
+    "backToNode": "Back to Node",
+    "backToGuide": "Back to Quick Guide",
+    "delete": "Delete"
+  },
+  "Analysis": {
+    "title": "Decision lenses",
+    "subtitle": "Six local, explainable views of your network",
+    "lensCount": "6 lenses",
+    "nextMove": "Suggested move",
+    "preferenceTitle": "Interest balance",
+    "preferenceHelp": "Move the point toward what matters more right now.",
+    "preferenceAriaLabel": "Goal balance: wealth {wealth} percent, social {social} percent, status {status} percent",
+    "wealthLabel": "Wealth",
+    "socialLabel": "Social",
+    "statusLabel": "Status",
+    "snapToTwelfths": "Snap to twelfth proportions",
+    "priority": "{score}/100",
+    "clear": "Clear",
+    "notEnoughData": "Add at least one person to begin analysis.",
+    "disclaimer": "Treat these as conversation prompts, not predictions. Estimates cannot establish intent, consent, or obligation.",
+    "types": {
+      "goalFit": {
+        "title": "Goal fit",
+        "action": "Prioritize {person}: the current W/R/S estimates match what you care about now. Get closer by proposing one specific, mutually useful next step.",
+        "clear": "Add people and estimates to compare goal alignment."
+      },
+      "warmPath": {
+        "title": "Warm path",
+        "action": "Reach {person} through {intermediary}. Ask for a relevant introduction with context; a warm route is more practical than a cold leap.",
+        "clear": "No indirect opportunity is visible yet; the people reachable from you are already direct ties."
+      },
+      "bridgeRisk": {
+        "title": "Bridge resilience",
+        "action": "Use {person} to strengthen a direct connection between {first} and {second}. This creates another route and reduces dependence on one broker.",
+        "clear": "No obvious single-broker dependency appears in the current graph."
+      },
+      "reciprocityGap": {
+        "title": "Reciprocity gap",
+        "action": "Pause before asking more: {source} and {target} have the largest directional gap. Recheck the estimate and clarify expectations or boundaries.",
+        "clear": "Recorded directional sentiment is currently balanced across relationships."
+      },
+      "dormantTie": {
+        "title": "Dormant tie",
+        "action": "Reopen contact with {person} using a specific, low-pressure check-in. The estimated fit is useful, but the tie is only strength {strength}/5—let their response update your view.",
+        "clear": "No weak or acquaintance tie currently stands out for reactivation."
+      },
+      "coverage": {
+        "title": "Network coverage",
+        "action": "Build a real-world bridge before acting on {person}: they sit outside your reachable network ({components} components total). Look for shared context, not a forced introduction.",
+        "clear": "Everyone in the graph is connected to your reachable network."
+      }
+    }
+  }
+}

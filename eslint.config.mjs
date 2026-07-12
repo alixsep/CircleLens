@@ -85,6 +85,16 @@ const eslintConfig = defineConfig([
 
     // Coverage
     "coverage/**",
+
+    // Temporary work directories
+    ".tmp/**",
+    ".temp/**",
+    "tmp/**",
+    "temp/**",
+
+    // Environment-owned metadata directories
+    ".agents/**",
+    ".codex/**",
   ]),
 
   // Keep Prettier LAST so it disables ESLint rules that conflict with Prettier.

@@ -1,0 +1,187 @@
+{
+  "App": { "metadata": { "title": "CircleLens", "description": "交互式人际关系图谱" } },
+  "Home": {
+    "quickGuideTitle": "快速指南",
+    "quickGuideIntro": "CircleLens 将你周围的人变成一张实用的关系地图。估计每个人能带来的资源、彼此的连接程度，以及可能存在的下一步行动。",
+    "quickGuideFlowLabel": "CircleLens 工作流程",
+    "quickGuideFlow": { "map": "建立地图", "estimate": "估值", "analyze": "分析", "act": "行动" },
+    "quickGuideVisualSelf": "你",
+    "quickGuideVisualPerson": "人物",
+    "quickGuideVisualCaption": "让人物、关系和周围背景同时保持可见。",
+    "quickGuideMapTitle": "1. 建立你的圈子",
+    "quickGuideMapBody": "添加你认识的人，连接他们，并把每段关系从认识到核心圈进行标记。",
+    "quickGuideMetricsTitle": "2. 估计三个结果",
+    "quickGuideMetricsBody": "用 0–5 估计当前状态，不要把它当成固定身份。",
+    "quickGuideMetrics": {
+      "wealth": { "label": "财富", "range": "0–5", "description": "资源、机会或赚钱能力" },
+      "social": {
+        "label": "社交 / 情感",
+        "range": "0–5",
+        "description": "连接、吸引力和关系触达范围"
+      },
+      "status": { "label": "地位", "range": "0–5", "description": "可见度、可信度或影响力" }
+    },
+    "quickGuideLeverageTitle": "3. 记录有方向的影响力",
+    "quickGuideLeverageBody": "记录双方分别如何看待对方，范围为 −2 到 +2。−2 是极度反感，0 是中立，+2 是非常正面的感觉。",
+    "quickGuideLeverageScale": {
+      "negative": "−2 反感",
+      "neutral": "0 中立",
+      "positive": "+2 喜爱"
+    },
+    "quickGuideAnalysisTitle": "4. 找到下一步有用的行动",
+    "quickGuideAnalysisBody": "分析会比较六个视角：目标匹配、熟人路径、桥接风险、互惠差距、休眠关系和网络覆盖。用结果选择具体且尊重对方的下一步。",
+    "quickGuideControlsTitle": "画布操作",
+    "quickGuideControls": "拖动可平移 · 滚动或双指缩放 · 选择人物或连线进行编辑。",
+    "quickGuideCaveat": "这些是自我估值和对话提示，不是意图、同意或义务的证明。"
+  },
+  "LoadingSplash": {
+    "ariaLabel": "正在加载 CircleLens",
+    "screenReader": "正在加载 CircleLens",
+    "title": "CircleLens",
+    "hints": {
+      "addPerson": "在画布空白处右键，即可把人物添加在准确位置",
+      "editRelationship": "选择一段关系，可编辑强度和双方各自的感受",
+      "analyze": "使用分析查看熟人路径、桥接风险、休眠关系和网络覆盖",
+      "exportBackup": "图谱只保存在此浏览器中，请定期导出 JSON 备份",
+      "saveLayout": "物理布局稳定到合适位置后，请保存当前布局",
+      "editPerson": "选择任意人物，即可更新姓名和当前的 W/R/S 估值"
+    }
+  },
+  "ErrorPage": {
+    "kicker": "错误",
+    "title": "出了点问题",
+    "body": "无法显示图谱。你可以留在此页面并重试。",
+    "retry": "重试"
+  },
+  "NotFoundPage": {
+    "kicker": "404",
+    "title": "找不到页面",
+    "body": "你访问的页面不存在。",
+    "home": "返回首页"
+  },
+  "Navigation": {
+    "edgeInspector": "关系",
+    "menu": "菜单",
+    "workspace": "工作区",
+    "github": "GitHub",
+    "language": "语言",
+    "analysis": "网络分析",
+    "nothingSelected": "选择一个人物或关系"
+  },
+  "Graph": {
+    "nodeName": "姓名",
+    "canvasLabel": "交互式人际关系网络",
+    "selfBadge": "我",
+    "connections": "关系",
+    "noOutgoingConnections": "暂无关系。",
+    "edgeStrength": "强度",
+    "unknownNode": "未知",
+    "newNode": "新人物",
+    "personEditorHelp": "使用你熟悉的名字。估值仅保存在此浏览器中。",
+    "currentEstimates": "当前估值",
+    "initialNodes": { "me": "我", "targetA": "联系人 A", "targetB": "联系人 B" },
+    "attributes": { "wealth": "财富 (W)", "socialRomantic": "社交/情感 (R)", "status": "地位 (S)" },
+    "leverageDirectionLabel": "{source} 对 {target} 的感受",
+    "leverageDescriptions": {
+      "veryNegative": "{source} 对 {target} 的感受非常负面。",
+      "negative": "{source} 对 {target} 没有正面感受。",
+      "neutral": "{source} 对 {target} 的感受中立。",
+      "positive": "{source} 对 {target} 有正面感受。",
+      "veryPositive": "{source} 非常喜欢 {target}。"
+    },
+    "edgeTypeDescriptions": {
+      "sparselyDashedAcquaintance": "稀疏虚线（认识）",
+      "dashedWeakTie": "虚线（弱关系）",
+      "solidStandardTie": "实线（普通关系）",
+      "solidMediumStrongTie": "中等实线（强关系）",
+      "solidThickInnerCircle": "粗实线（核心圈）"
+    }
+  },
+  "Errors": {
+    "invalidGraphFileFormat": "图谱文件格式无效",
+    "graphFileTooLarge": "图谱文件过大",
+    "graphFileReadFailed": "无法读取图谱文件"
+  },
+  "Notifications": {
+    "saved": "已保存图谱和当前布局",
+    "exported": "已导出图谱",
+    "imported": "已导入图谱",
+    "personAdded": "已添加新人物",
+    "viewReset": "视图已居中",
+    "relationshipAdded": "已添加关系",
+    "relationshipExists": "该关系已经存在",
+    "selectRelationshipTarget": "请选择另一个人物以完成关系",
+    "invalidSavedGraphPreserved": "保存的数据无效。原始数据已保留用于恢复，并打开了干净的初始图谱。",
+    "recoveredBackup": "已恢复最后一份有效备份，损坏的数据已单独保留。",
+    "storageUnavailable": "浏览器存储不可用，目前无法保存更改。",
+    "saveFailed": "保存失败。当前图谱仍保持打开，自动保存已暂停。"
+  },
+  "Actions": {
+    "export": "导出",
+    "import": "导入",
+    "saveLayout": "保存当前布局",
+    "resetView": "居中视图",
+    "analyze": "分析",
+    "addPerson": "添加人物",
+    "addPersonHere": "在此添加人物",
+    "inspectPerson": "查看 {person}",
+    "addRelationshipFrom": "从 {person} 添加关系",
+    "inspectRelationship": "查看关系",
+    "selectTarget": "选择目标…",
+    "addConnection": "添加关系",
+    "confirmDelete": "确认？",
+    "deleteNode": "删除人物",
+    "backToNode": "返回人物",
+    "backToGuide": "返回快速指南",
+    "delete": "删除"
+  },
+  "Analysis": {
+    "title": "决策视角",
+    "subtitle": "从六个局部、可解释的角度观察你的网络",
+    "lensCount": "6 个视角",
+    "nextMove": "建议行动",
+    "preferenceTitle": "兴趣权衡",
+    "preferenceHelp": "将圆点移向你目前更重视的方向。",
+    "preferenceAriaLabel": "目标权重：财富 {wealth}%，社交 {social}%，地位 {status}%",
+    "wealthLabel": "财富",
+    "socialLabel": "社交",
+    "statusLabel": "地位",
+    "snapToTwelfths": "吸附到十二分之一比例",
+    "priority": "{score}/100",
+    "clear": "稳定",
+    "notEnoughData": "请至少添加一个人物后开始分析。",
+    "disclaimer": "请将这些结果视为对话提示，而非预测。估值不能证明他人的意图、同意或义务。",
+    "types": {
+      "goalFit": {
+        "title": "目标匹配",
+        "action": "{person} 与你当前的 W/R/S 权重最匹配。为双方确定一次具体且有价值的后续交流。",
+        "clear": "添加人物和估值后即可比较目标匹配度。"
+      },
+      "warmPath": {
+        "title": "熟人路径",
+        "action": "可通过 {intermediary} 联系到 {person}。有共同背景的介绍比未经请求的接触更合适。",
+        "clear": "目前没有可见的间接机会；所有可达人物都与你直接相连。"
+      },
+      "bridgeRisk": {
+        "title": "桥接韧性",
+        "action": "{person} 连接着 {first} 与 {second}。若对双方都有益，建立直接联系可以减少对单一中间人的依赖。",
+        "clear": "当前图谱中没有明显的单一中间人依赖。"
+      },
+      "reciprocityGap": {
+        "title": "互惠差距",
+        "action": "{source} 与 {target} 的双向感受差异最大。重新检查估值，并明确双方的期待或边界。",
+        "clear": "当前记录的双向感受较为均衡。"
+      },
+      "dormantTie": {
+        "title": "休眠关系",
+        "action": "{person} 与你的目标相关，但关系强度仅为 {strength}/5。一次无压力的问候可以确认它是否仍有双向价值。",
+        "clear": "目前没有值得优先重新激活的弱关系或熟人关系。"
+      },
+      "coverage": {
+        "title": "网络覆盖",
+        "action": "{person} 位于你的主要可达网络之外（共 {components} 个连通部分）。在依赖该估值前，请补充缺失的现实背景。",
+        "clear": "图谱中的所有人物都与你的可达网络相连。"
+      }
+    }
+  }
+}

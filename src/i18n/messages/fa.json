@@ -1,0 +1,205 @@
+{
+  "App": {
+    "metadata": {
+      "title": "CircleLens",
+      "description": "نمودار تعاملی حلقه اجتماعی"
+    }
+  },
+  "Home": {
+    "quickGuideTitle": "راهنمای سریع",
+    "quickGuideIntro": "CircleLens افراد اطراف شما را به یک نقشه کاربردی از روابط تبدیل می‌کند. برآورد کنید هر فرد چه چیزی به همراه دارد، چقدر به او متصل هستید و چه گام عملی بعدی ممکن است وجود داشته باشد.",
+    "quickGuideFlowLabel": "روند کار CircleLens",
+    "quickGuideFlow": {
+      "map": "نقشه‌برداری",
+      "estimate": "برآورد",
+      "analyze": "تحلیل",
+      "act": "اقدام"
+    },
+    "quickGuideVisualSelf": "شما",
+    "quickGuideVisualPerson": "فرد",
+    "quickGuideVisualCaption": "فرد، رابطه و زمینه اطراف را هم‌زمان قابل مشاهده نگه دارید.",
+    "quickGuideMapTitle": "۱. دایره خود را نقشه‌برداری کنید",
+    "quickGuideMapBody": "افرادی را که می‌شناسید اضافه و به هم متصل کنید و قدرت هر رابطه را از آشنایی تا حلقه نزدیک تعیین کنید.",
+    "quickGuideMetricsTitle": "۲. سه نتیجه را برآورد کنید",
+    "quickGuideMetricsBody": "برای وضعیت فعلی از برآورد ۰ تا ۵ استفاده کنید، نه قضاوتی ثابت درباره هویت فرد.",
+    "quickGuideMetrics": {
+      "wealth": {
+        "label": "ثروت",
+        "range": "۰–۵",
+        "description": "منابع، دسترسی یا توان درآمدزایی"
+      },
+      "social": {
+        "label": "اجتماعی / عاطفی",
+        "range": "۰–۵",
+        "description": "ارتباط، جذابیت و دامنه روابط"
+      },
+      "status": { "label": "جایگاه", "range": "۰–۵", "description": "دیده‌شدن، اعتبار یا نفوذ" }
+    },
+    "quickGuideLeverageTitle": "۳. اهرم را جهت‌دار ثبت کنید",
+    "quickGuideLeverageBody": "حس هر طرف نسبت به طرف دیگر را از −۲ تا +۲ ثبت کنید. −۲ نفرت شدید، ۰ خنثی و +۲ حس بسیار مثبت است.",
+    "quickGuideLeverageScale": { "negative": "−۲ نفرت", "neutral": "۰ خنثی", "positive": "+۲ عشق" },
+    "quickGuideAnalysisTitle": "۴. گام بعدی مفید را پیدا کنید",
+    "quickGuideAnalysisBody": "تحلیل شش زاویه را مقایسه می‌کند: هم‌راستایی هدف، مسیرهای گرم، ریسک پل، دوسویگی، روابط کم‌فعال و پوشش شبکه. از نتیجه برای انتخاب گامی مشخص و محترمانه استفاده کنید.",
+    "quickGuideControlsTitle": "کنترل‌های بوم",
+    "quickGuideControls": "برای جابه‌جایی بکشید · برای بزرگ‌نمایی اسکرول یا نیشگون بگیرید · برای ویرایش فرد یا خط را انتخاب کنید.",
+    "quickGuideCaveat": "این‌ها برآوردهای شخصی و سرنخ گفت‌وگو هستند، نه مدرک قصد، رضایت یا تعهد."
+  },
+  "LoadingSplash": {
+    "ariaLabel": "در حال بارگذاری CircleLens",
+    "screenReader": "در حال بارگذاری CircleLens",
+    "title": "CircleLens",
+    "hints": {
+      "addPerson": "برای افزودن فرد در جای دلخواه، روی فضای خالی گراف راست‌کلیک کنید",
+      "editRelationship": "یک رابطه را انتخاب کنید تا قدرت و حس هر دو جهت را ویرایش کنید",
+      "analyze": "با تحلیل، مسیرهای گرم، ریسک واسطه، روابط کم‌فعال و پوشش شبکه را ببینید",
+      "exportBackup": "گراف فقط در این مرورگر است؛ مرتب از آن فایل پشتیبان JSON بگیرید",
+      "saveLayout": "پس از آرام شدن چیدمان فیزیکی، نمای فعلی را ذخیره کنید",
+      "editPerson": "هر فرد را انتخاب کنید تا نام و برآورد فعلی ثروت، روابط و جایگاهش را تغییر دهید"
+    }
+  },
+  "ErrorPage": {
+    "kicker": "خطا",
+    "title": "مشکلی پیش آمد",
+    "body": "گراف نمایش داده نشد. می توانید بدون خروج از این صفحه دوباره تلاش کنید.",
+    "retry": "تلاش دوباره"
+  },
+  "NotFoundPage": {
+    "kicker": "۴۰۴",
+    "title": "صفحه پیدا نشد",
+    "body": "صفحه ای که دنبال آن هستید وجود ندارد.",
+    "home": "بازگشت به خانه"
+  },
+  "Navigation": {
+    "edgeInspector": "رابطه",
+    "menu": "منو",
+    "workspace": "فضای کار",
+    "github": "گیت‌هاب",
+    "language": "زبان",
+    "analysis": "تحلیل شبکه",
+    "nothingSelected": "یک نفر یا رابطه را انتخاب کنید"
+  },
+  "Graph": {
+    "nodeName": "نام گره",
+    "canvasLabel": "شبکه تعاملی روابط",
+    "selfBadge": "من",
+    "connections": "ارتباط ها",
+    "noOutgoingConnections": "ارتباطی وجود ندارد.",
+    "edgeStrength": "قدرت",
+    "unknownNode": "نامشخص",
+    "newNode": "گره جدید",
+    "personEditorHelp": "نامی آشنا وارد کنید. برآوردها فقط در همین مرورگر نگه‌داری می‌شوند.",
+    "currentEstimates": "برآوردهای فعلی",
+    "initialNodes": {
+      "me": "من",
+      "targetA": "هدف الف",
+      "targetB": "هدف ب"
+    },
+    "attributes": {
+      "wealth": "ثروت (W)",
+      "socialRomantic": "اجتماعی/عاطفی (R)",
+      "status": "جایگاه (S)"
+    },
+    "leverageDirectionLabel": "حسی که {source} به {target} دارد",
+    "leverageDescriptions": {
+      "veryNegative": "{source} نسبت به {target} حس بسیار بدی دارد.",
+      "negative": "{source} نسبت به {target} حس خوبی ندارد.",
+      "neutral": "نگاه {source} به {target} خنثی است.",
+      "positive": "{source} نسبت به {target} حس خوبی دارد.",
+      "veryPositive": "{source} از {target} خیلی خوشش می‌آید."
+    },
+    "edgeTypeDescriptions": {
+      "sparselyDashedAcquaintance": "خط چین کم تراکم (آشنا)",
+      "dashedWeakTie": "خط چین (رابطه ضعیف)",
+      "solidStandardTie": "خط پیوسته (رابطه معمولی)",
+      "solidMediumStrongTie": "خط پیوسته متوسط (رابطه قوی)",
+      "solidThickInnerCircle": "خط پیوسته ضخیم (حلقه نزدیک)"
+    }
+  },
+  "Errors": {
+    "invalidGraphFileFormat": "قالب فایل گراف معتبر نیست",
+    "graphFileTooLarge": "فایل گراف بیش از حد بزرگ است",
+    "graphFileReadFailed": "فایل گراف خوانده نشد"
+  },
+  "Notifications": {
+    "saved": "گراف و چیدمان فعلی ذخیره شد",
+    "exported": "از گراف خروجی گرفته شد",
+    "imported": "گراف وارد شد",
+    "personAdded": "فرد جدید اضافه شد",
+    "viewReset": "نمای گراف در مرکز قرار گرفت",
+    "relationshipAdded": "رابطه اضافه شد",
+    "relationshipExists": "این رابطه از قبل وجود دارد",
+    "selectRelationshipTarget": "برای تکمیل رابطه، فرد دیگری را انتخاب کنید",
+    "invalidSavedGraphPreserved": "داده ذخیره‌شده نامعتبر بود. نسخه خام برای بازیابی نگه‌داری شد و گراف آغازین باز شد.",
+    "recoveredBackup": "آخرین نسخه پشتیبان معتبر بازیابی شد. داده آسیب‌دیده جداگانه نگه‌داری شد.",
+    "storageUnavailable": "فضای ذخیره مرورگر در دسترس نیست و فعلاً تغییرات ذخیره نمی‌شوند.",
+    "saveFailed": "ذخیره ناموفق بود. گراف فعلی باز می‌ماند و ذخیره خودکار متوقف شد."
+  },
+  "Actions": {
+    "export": "خروجی",
+    "import": "ورود",
+    "saveLayout": "ذخیره چیدمان فعلی",
+    "resetView": "مرکز کردن نما",
+    "analyze": "تحلیل",
+    "addPerson": "افزودن فرد",
+    "addPersonHere": "افزودن فرد در اینجا",
+    "inspectPerson": "بررسی {person}",
+    "addRelationshipFrom": "افزودن رابطه از {person}",
+    "inspectRelationship": "بررسی رابطه",
+    "selectTarget": "هدف را انتخاب کنید...",
+    "addConnection": "افزودن ارتباط",
+    "confirmDelete": "مطمئن هستید؟",
+    "deleteNode": "حذف گره",
+    "backToNode": "بازگشت به گره",
+    "backToGuide": "بازگشت به راهنمای سریع",
+    "delete": "حذف"
+  },
+  "Analysis": {
+    "title": "لنزهای تصمیم‌گیری",
+    "subtitle": "شش نگاه محلی و قابل توضیح به شبکه شما",
+    "lensCount": "۶ لنز",
+    "nextMove": "گام پیشنهادی",
+    "preferenceTitle": "تعادل علاقه",
+    "preferenceHelp": "نقطه را به سمت چیزی ببرید که اکنون برایتان مهم‌تر است.",
+    "preferenceAriaLabel": "تعادل هدف: ثروت {wealth} درصد، اجتماعی {social} درصد، جایگاه {status} درصد",
+    "wealthLabel": "ثروت",
+    "socialLabel": "اجتماعی",
+    "statusLabel": "جایگاه",
+    "snapToTwelfths": "چسباندن به نسبت‌های دوازدهمی",
+    "priority": "{score} از ۱۰۰",
+    "clear": "بدون هشدار",
+    "notEnoughData": "برای شروع تحلیل دست‌کم یک نفر اضافه کنید.",
+    "disclaimer": "این موارد را سرنخ گفت‌وگو بدانید، نه پیش‌بینی. برآوردها قصد، رضایت یا تعهد کسی را ثابت نمی‌کنند.",
+    "types": {
+      "goalFit": {
+        "title": "هم‌راستایی با هدف",
+        "action": "{person} بیشترین هم‌خوانی را با تعادل فعلی ثروت، روابط و جایگاه شما دارد. یک گفت‌وگوی بعدی مشخص و سودمند برای هر دو طرف تعریف کنید.",
+        "clear": "برای مقایسه هم‌راستایی، افراد و برآوردهایشان را اضافه کنید."
+      },
+      "warmPath": {
+        "title": "مسیر گرم",
+        "action": "از طریق {intermediary} می‌توانید به {person} برسید. معرفی با زمینه مشترک از ارتباط ناگهانی مؤثرتر است.",
+        "clear": "هنوز مسیر غیرمستقیمی دیده نمی‌شود؛ افراد قابل دسترس همگی رابطه مستقیم شما هستند."
+      },
+      "bridgeRisk": {
+        "title": "تاب‌آوری پل‌ها",
+        "action": "{person} میان {first} و {second} پل است. اگر برای هر دو طرف مفید باشد، یک ارتباط مستقیم وابستگی به یک واسطه را کم می‌کند.",
+        "clear": "در گراف فعلی وابستگی آشکاری به یک واسطه دیده نمی‌شود."
+      },
+      "reciprocityGap": {
+        "title": "شکاف دوسویگی",
+        "action": "بیشترین تفاوت حس جهت‌دار میان {source} و {target} است. برآوردها را بازبینی و انتظارها یا مرزها را روشن کنید.",
+        "clear": "حس جهت‌دار ثبت‌شده در روابط فعلی متعادل است."
+      },
+      "dormantTie": {
+        "title": "رابطه کم‌فعال",
+        "action": "{person} با هدف شما مرتبط است، اما قدرت این رابطه فقط {strength} از ۵ است. یک احوال‌پرسی بدون فشار می‌تواند ارزش دوطرفه فعلی را روشن کند.",
+        "clear": "در حال حاضر رابطه ضعیف یا آشنایی برجسته‌ای برای فعال‌سازی دوباره وجود ندارد."
+      },
+      "coverage": {
+        "title": "پوشش شبکه",
+        "action": "{person} بیرون از بخش اصلی قابل دسترس شماست (در مجموع {components} بخش). پیش از تکیه بر این برآورد، زمینه واقعی گمشده را اضافه کنید.",
+        "clear": "همه افراد گراف به شبکه قابل دسترس شما متصل‌اند."
+      }
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "App": { "metadata": { "title": "CircleLens", "description": "رسم تفاعلي لدائرتك الاجتماعية" } },
+  "Home": {
+    "quickGuideTitle": "دليل سريع",
+    "quickGuideIntro": "يحوّل CircleLens الأشخاص من حولك إلى خريطة عملية للعلاقات. قدّر ما يقدمه كل شخص، ومدى اتصالك به، وأين قد توجد خطوة تالية عملية.",
+    "quickGuideFlowLabel": "سير عمل CircleLens",
+    "quickGuideFlow": {
+      "map": "ارسم الخريطة",
+      "estimate": "قدّر",
+      "analyze": "حلّل",
+      "act": "تحرّك"
+    },
+    "quickGuideVisualSelf": "أنت",
+    "quickGuideVisualPerson": "شخص",
+    "quickGuideVisualCaption": "أبقِ الشخص والرابطة والسياق المحيط ظاهرين معًا.",
+    "quickGuideMapTitle": "١. ارسم دائرتك",
+    "quickGuideMapBody": "أضف الأشخاص الذين تعرفهم، واربطهم، وحدد قوة كل علاقة من معرفة عابرة إلى دائرة قريبة.",
+    "quickGuideMetricsTitle": "٢. قدّر ثلاث نتائج",
+    "quickGuideMetricsBody": "استخدم تقديرات من ٠ إلى ٥ للملف الحالي، لا لحكم ثابت على الهوية.",
+    "quickGuideMetrics": {
+      "wealth": {
+        "label": "الثروة",
+        "range": "٠–٥",
+        "description": "الموارد أو الوصول أو القدرة على الكسب"
+      },
+      "social": {
+        "label": "اجتماعي / عاطفي",
+        "range": "٠–٥",
+        "description": "التواصل والجاذبية واتساع العلاقات"
+      },
+      "status": {
+        "label": "المكانة",
+        "range": "٠–٥",
+        "description": "الظهور والمصداقية أو التأثير"
+      }
+    },
+    "quickGuideLeverageTitle": "٣. اجعل النفوذ اتجاهيًا",
+    "quickGuideLeverageBody": "سجّل شعور كل طرف تجاه الآخر من −٢ إلى +٢. −٢ نفور شديد، و٠ حياد، و+٢ شعور إيجابي شديد.",
+    "quickGuideLeverageScale": { "negative": "−٢ نفور", "neutral": "٠ حياد", "positive": "+٢ حب" },
+    "quickGuideAnalysisTitle": "٤. اعثر على الخطوة التالية المفيدة",
+    "quickGuideAnalysisBody": "تقارن أداة التحليل ست زوايا: ملاءمة الهدف، والمسارات الدافئة، ومخاطر الجسور، والتبادلية، والروابط الخاملة، وتغطية الشبكة. استخدم النتيجة لاختيار خطوة محددة ومحترمة.",
+    "quickGuideControlsTitle": "عناصر التحكم في اللوحة",
+    "quickGuideControls": "اسحب للتحريك · مرّر أو اضمم إصبعين للتكبير · اختر شخصًا أو خطًا لتعديله.",
+    "quickGuideCaveat": "هذه تقديرات ذاتية وبدايات للحوار، وليست دليلًا على النية أو الموافقة أو الالتزام."
+  },
+  "LoadingSplash": {
+    "ariaLabel": "جارٍ تحميل CircleLens",
+    "screenReader": "جارٍ تحميل CircleLens",
+    "title": "CircleLens",
+    "hints": {
+      "addPerson": "انقر بزر الفأرة الأيمن على مساحة فارغة لإضافة شخص في موضعها",
+      "editRelationship": "اختر علاقة لتعديل قوتها والمشاعر في كلا الاتجاهين",
+      "analyze": "استخدم التحليل لإظهار المسارات الموثوقة ومخاطر الجسور والروابط الخاملة والتغطية",
+      "exportBackup": "يبقى الرسم في هذا المتصفح؛ صدّر نسخة JSON احتياطية بانتظام",
+      "saveLayout": "احفظ التخطيط الحالي بعد أن تستقر الحركة في ترتيب مناسب",
+      "editPerson": "اختر أي شخص لتعديل اسمه وتقديرات الثروة والعلاقات والمكانة الحالية"
+    }
+  },
+  "ErrorPage": {
+    "kicker": "خطأ",
+    "title": "حدث خطأ ما",
+    "body": "تعذر عرض الرسم. يمكنك المحاولة مجددًا دون مغادرة الصفحة.",
+    "retry": "إعادة المحاولة"
+  },
+  "NotFoundPage": {
+    "kicker": "404",
+    "title": "الصفحة غير موجودة",
+    "body": "الصفحة التي تبحث عنها غير موجودة.",
+    "home": "الصفحة الرئيسية"
+  },
+  "Navigation": {
+    "edgeInspector": "العلاقة",
+    "menu": "القائمة",
+    "workspace": "مساحة العمل",
+    "github": "غيت هب",
+    "language": "اللغة",
+    "analysis": "تحليل الشبكة",
+    "nothingSelected": "اختر شخصًا أو علاقة"
+  },
+  "Graph": {
+    "nodeName": "الاسم",
+    "canvasLabel": "شبكة علاقات تفاعلية",
+    "selfBadge": "أنا",
+    "connections": "العلاقات",
+    "noOutgoingConnections": "لا توجد علاقات.",
+    "edgeStrength": "القوة",
+    "unknownNode": "غير معروف",
+    "newNode": "شخص جديد",
+    "personEditorHelp": "استخدم اسمًا تعرفه. تبقى التقديرات في هذا المتصفح.",
+    "currentEstimates": "التقديرات الحالية",
+    "initialNodes": { "me": "أنا", "targetA": "جهة اتصال أ", "targetB": "جهة اتصال ب" },
+    "attributes": {
+      "wealth": "الثروة (W)",
+      "socialRomantic": "اجتماعي/عاطفي (R)",
+      "status": "المكانة (S)"
+    },
+    "leverageDirectionLabel": "شعور {source} تجاه {target}",
+    "leverageDescriptions": {
+      "veryNegative": "لدى {source} شعور سلبي جدًا تجاه {target}.",
+      "negative": "ليس لدى {source} شعور إيجابي تجاه {target}.",
+      "neutral": "شعور {source} تجاه {target} محايد.",
+      "positive": "لدى {source} شعور إيجابي تجاه {target}.",
+      "veryPositive": "يعجب {source} بـ {target} كثيرًا."
+    },
+    "edgeTypeDescriptions": {
+      "sparselyDashedAcquaintance": "متقطع متباعد (معرفة)",
+      "dashedWeakTie": "متقطع (رابطة ضعيفة)",
+      "solidStandardTie": "متصل (رابطة عادية)",
+      "solidMediumStrongTie": "متصل متوسط (رابطة قوية)",
+      "solidThickInnerCircle": "متصل سميك (الدائرة المقربة)"
+    }
+  },
+  "Errors": {
+    "invalidGraphFileFormat": "تنسيق ملف الرسم غير صالح",
+    "graphFileTooLarge": "ملف الرسم كبير جدًا",
+    "graphFileReadFailed": "تعذرت قراءة ملف الرسم"
+  },
+  "Notifications": {
+    "saved": "تم حفظ الرسم والتخطيط الحالي",
+    "exported": "تم تصدير الرسم",
+    "imported": "تم استيراد الرسم",
+    "personAdded": "تمت إضافة شخص جديد",
+    "viewReset": "تم توسيط العرض",
+    "relationshipAdded": "تمت إضافة العلاقة",
+    "relationshipExists": "هذه العلاقة موجودة بالفعل",
+    "selectRelationshipTarget": "اختر شخصًا آخر لإكمال العلاقة",
+    "invalidSavedGraphPreserved": "كانت البيانات المحفوظة غير صالحة. حُفظت للاستعادة وفُتح رسم ابتدائي سليم.",
+    "recoveredBackup": "تمت استعادة آخر نسخة احتياطية صالحة وحفظ البيانات التالفة بشكل منفصل.",
+    "storageUnavailable": "تخزين المتصفح غير متاح. لا يمكن حفظ التغييرات الآن.",
+    "saveFailed": "فشل الحفظ. يبقى الرسم الحالي مفتوحًا وتم إيقاف الحفظ التلقائي."
+  },
+  "Actions": {
+    "export": "تصدير",
+    "import": "استيراد",
+    "saveLayout": "حفظ التخطيط الحالي",
+    "resetView": "توسيط العرض",
+    "analyze": "تحليل",
+    "addPerson": "إضافة شخص",
+    "addPersonHere": "إضافة شخص هنا",
+    "inspectPerson": "فحص {person}",
+    "addRelationshipFrom": "إضافة علاقة من {person}",
+    "inspectRelationship": "فحص العلاقة",
+    "selectTarget": "اختر الهدف…",
+    "addConnection": "إضافة علاقة",
+    "confirmDelete": "هل تؤكد؟",
+    "deleteNode": "حذف الشخص",
+    "backToNode": "العودة إلى الشخص",
+    "backToGuide": "العودة إلى الدليل السريع",
+    "delete": "حذف"
+  },
+  "Analysis": {
+    "title": "زوايا القرار",
+    "subtitle": "ست قراءات محلية قابلة للتفسير لشبكتك",
+    "lensCount": "٦ زوايا",
+    "nextMove": "الخطوة المقترحة",
+    "preferenceTitle": "توازن الاهتمامات",
+    "preferenceHelp": "حرّك النقطة نحو ما يهمك أكثر الآن.",
+    "preferenceAriaLabel": "توازن الهدف: الثروة {wealth} بالمئة، الاجتماعي {social} بالمئة، المكانة {status} بالمئة",
+    "wealthLabel": "ثروة",
+    "socialLabel": "اجتماعي",
+    "statusLabel": "مكانة",
+    "snapToTwelfths": "المحاذاة مع نسب من اثني عشر جزءًا",
+    "priority": "{score}/100",
+    "clear": "مستقر",
+    "notEnoughData": "أضف شخصًا واحدًا على الأقل لبدء التحليل.",
+    "disclaimer": "تعامل مع هذه النتائج كبدايات للحوار لا كتنبؤات. لا تثبت التقديرات النية أو الموافقة أو الالتزام.",
+    "types": {
+      "goalFit": {
+        "title": "ملاءمة الهدف",
+        "action": "{person} هو الأكثر ملاءمة لتوازن W/R/S الحالي. حدّد محادثة تالية واضحة ومفيدة للطرفين.",
+        "clear": "أضف أشخاصًا وتقديرات لمقارنة ملاءمة الأهداف."
+      },
+      "warmPath": {
+        "title": "مسار موثوق",
+        "action": "يمكن الوصول إلى {person} عبر {intermediary}. تقديمٌ ذو سياق أفضل من تواصل غير مطلوب.",
+        "clear": "لا تظهر فرصة غير مباشرة بعد؛ كل من يمكن الوصول إليهم روابط مباشرة."
+      },
+      "bridgeRisk": {
+        "title": "مرونة الجسور",
+        "action": "يربط {person} بين {first} و{second}. إذا أفاد الطرفين، يمكن لرابطة مباشرة تقليل الاعتماد على وسيط واحد.",
+        "clear": "لا يظهر اعتماد واضح على وسيط واحد في الرسم الحالي."
+      },
+      "reciprocityGap": {
+        "title": "فجوة التبادلية",
+        "action": "لدى {source} و{target} أكبر فرق في الشعور الاتجاهي. راجع تقديراتك ووضّح التوقعات أو الحدود.",
+        "clear": "المشاعر الاتجاهية المسجلة متوازنة حاليًا."
+      },
+      "dormantTie": {
+        "title": "رابطة خاملة",
+        "action": "{person} مهم لأهدافك، لكن قوة الرابطة {strength}/5 فقط. تواصل خفيف قد يكشف قيمتها المتبادلة الحالية.",
+        "clear": "لا تبرز رابطة ضعيفة أو معرفة مناسبة لإعادة التنشيط."
+      },
+      "coverage": {
+        "title": "تغطية الشبكة",
+        "action": "يقع {person} خارج المكوّن الرئيسي القابل للوصول ({components} مكوّنات). أضف السياق الواقعي الناقص قبل الاعتماد على هذا التقدير.",
+        "clear": "كل الأشخاص في الرسم متصلون بشبكتك القابلة للوصول."
+      }
+    }
+  }
+}

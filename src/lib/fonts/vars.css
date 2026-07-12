@@ -1,0 +1,4 @@
+@theme inline {
+  --font-sans:
+    var(--font-noto-sans, ui-sans-serif), var(--font-noto-sans-arabic-ui, system-ui), sans-serif;
+}

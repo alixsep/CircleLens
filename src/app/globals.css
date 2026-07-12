@@ -1,26 +1,42 @@
 @import "tailwindcss";
+@import "../lib/fonts/vars.css";
+@import "../lib/animations/keyframes.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-shade-0: #050505;
+  --color-shade-1: #191919;
+  --color-shade-2: #242424;
+  --color-shade-3: #2c2c2c;
+  --color-shade-4: #363636;
+  --color-base-content: #f2f2f2;
+  --color-neutral: #858585;
+  --color-error: #e63939;
+  --color-text-main: var(--color-base-content);
+  --color-text-muted: var(--color-neutral);
+  --color-slider-track: #222222;
+  --color-connection-label: #eeeeee;
+  --color-connection-glow: #ffffff4d;
+  --text-app-xs: 0.6875rem;
+  --text-app-xs--line-height: 1.35;
+  --text-app-sm: 0.75rem;
+  --text-app-sm--line-height: 1.4;
+  --text-app-md: 0.8125rem;
+  --text-app-md--line-height: 1.45;
+  --text-app-lg: 0.9375rem;
+  --text-app-lg--line-height: 1.4;
+  --tracking-title: 0.1875rem;
+  --tracking-control: 0.125rem;
+  --container-max-inspector-width: 1140px;
+  --breakpoint-inspector: 720px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html,
+  body {
+    @apply bg-shade-0 scheme-dark;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply m-0 box-border p-0;
+  }
 }

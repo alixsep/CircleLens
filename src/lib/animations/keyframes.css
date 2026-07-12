@@ -1,0 +1,78 @@
+@theme {
+  --animate-confirm-countdown: confirm-countdown 6s linear forwards;
+  --animate-fade-in: fade-in 0.2s ease-out forwards;
+  --animate-loading-logo-settle: loading-logo-settle 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-loading-lens-settle: loading-lens-settle 0.8s ease-out 0.72s forwards;
+  --animate-loading-handle-appear-disappear: loading-handle-appear-disappear 1.25s ease-out 0.72s
+    forwards;
+  --animate-loading-title-settle: loading-title-settle 0.75s ease-out 0.65s forwards;
+  --animate-loading-hint-settle: loading-hint-settle 0.55s ease-out 0.35s forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes confirm-countdown {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0;
+  }
+}
+
+@keyframes loading-logo-settle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes loading-lens-settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes loading-handle-appear-disappear {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 12;
+  }
+  34% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  72% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes loading-title-settle {
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes loading-hint-settle {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
