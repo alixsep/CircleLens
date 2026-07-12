@@ -22,6 +22,9 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
 
+/** Static export only serves the locale paths generated above. */
+export const dynamicParams = false
+
 /** Builds localized metadata for the active locale, falling back when needed. */
 export async function generateMetadata({
   params,
