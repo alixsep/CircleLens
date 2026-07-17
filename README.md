@@ -2,6 +2,8 @@
 
 CircleLens turns the people around you into a practical relationship map. Add people, estimate what they bring, understand how they connect, and choose a useful next step.
 
+![CircleLens screenshot](images/sample-screenshot-v.0.1.0.png)
+
 ## The workflow
 
 1. **Map** your circle by adding people and connecting them.
