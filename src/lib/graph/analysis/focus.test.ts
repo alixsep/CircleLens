@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest"
+
+import {
+  createAnalysisContext,
+  describeMove,
+  findRoutes,
+  getStrongestGoal,
+  planMoves,
+} from "@/lib/graph/analysis"
+
+import type { GraphEdge, GraphNode } from "@/lib/graph/structure"
+
+const TODAY = "2026-06-01"
+const FOCUS = { personId: "n5", goal: "social" } as const
+
+function node(id: string, label: string, data: Partial<GraphNode> = {}): GraphNode {
+  return { id, label, W: 0, R: 0, S: 0, ...data }
+}
+
+function edge(id: string, source: string, target: string, type: GraphEdge["type"]): GraphEdge {
+  return { id, source, target, type, leverage: { sourceToTarget: 0, targetToSource: 0 } }
+}
+
+const nodes = [
+  node("n1", "Me"),
+  node("n2", "Ana", { lastContact: TODAY }),
+  node("n3", "Ben"),
+  node("n4", "Cy"),
+  node("n5", "Zoe", { R: 5 }),
+  node("n6", "Eli", { lastContact: TODAY }),
+]
+
+const edges = [
+  edge("e1", "n1", "n2", 4),
+  edge("e2", "n1", "n3", 2),
+  edge("e3", "n2", "n4", 3),
+  edge("e4", "n3", "n4", 5),
+  edge("e5", "n4", "n5", 4),
+  edge("e6", "n1", "n6", 3),
+  edge("e7", "n6", "n2", 3),
+]
+
+function analyze(graph: { nodes?: GraphNode[]; edges?: GraphEdge[] } = {}) {
+  return createAnalysisContext(
+    graph.nodes ?? nodes,
+    graph.edges ?? edges,
+    { wealth: 0, social: 1, status: 0 },
+    TODAY,
+  )
+}
+
+describe("findRoutes", () => {
+  it("ranks routes by how warm their first tie is, warming a quiet tie before asking it", () => {
+    expect(findRoutes(analyze(), "n5")).toMatchObject([
+      {
+        nodeIds: ["n1", "n2", "n4", "n5"],
+        edgeIds: ["e1", "e3", "e5"],
+        next: { kind: "introduce", personId: "n4", partnerId: "n2" },
+      },
+      {
+        nodeIds: ["n1", "n3", "n4", "n5"],
+        edgeIds: ["e2", "e4", "e5"],
+        next: { kind: "revive", personId: "n3" },
+      },
+    ])
+  })
+
+  it("has nothing to find once the target is a direct tie or out of reach", () => {
+    expect(findRoutes(analyze({ edges: [...edges, edge("e8", "n1", "n5", 1)] }), "n5")).toEqual([])
+    expect(findRoutes(analyze({ edges: edges.filter(({ id }) => id !== "e5") }), "n5")).toEqual([])
+  })
+})
+
+describe("focus moves", () => {
+  it("puts the next step of each route ahead of the usual moves", () => {
+    expect(planMoves(analyze(), 2, [], "n5")).toEqual([
+      { kind: "introduce", personId: "n4", partnerId: "n2" },
+      { kind: "revive", personId: "n3" },
+    ])
+  })
+
+  it("aims steps on a route at the target and leaves other moves alone", () => {
+    const context = analyze()
+    const introduce = describeMove(
+      { kind: "introduce", personId: "n4", partnerId: "n2" },
+      context,
+      FOCUS,
+    )
+
+    expect(introduce).toMatchObject({
+      aim: "social",
+      facts: [
+        { key: "toward", value: "Zoe" },
+        { key: "via", value: "Ana" },
+      ],
+    })
+    expect(describeMove({ kind: "revive", personId: "n3" }, context, FOCUS).aim).toBe("warmUp")
+    expect(describeMove({ kind: "keep", personId: "n6" }, context, FOCUS).aim).toBeUndefined()
+  })
+})
+
+describe("getStrongestGoal", () => {
+  it("picks the goal a person scores highest on, wealth first on a tie", () => {
+    expect(getStrongestGoal(node("n2", "Ana", { W: 2, R: 4, S: 3 }))).toBe("social")
+    expect(getStrongestGoal(node("n2", "Ana", { W: 3, S: 3 }))).toBe("wealth")
+  })
+})

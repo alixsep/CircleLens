@@ -2,12 +2,21 @@
 
 import { useTranslations } from "next-intl"
 
-import { Compass, MousePointer2, Network, Search, SlidersHorizontal, Waypoints } from "lucide-react"
+import {
+  Compass,
+  Crosshair,
+  MousePointer2,
+  Network,
+  Search,
+  SlidersHorizontal,
+  Waypoints,
+} from "lucide-react"
 
+import { MiniNodeVisual } from "@/components/graph/mini-node-visual"
 import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
+import { cn } from "@/lib/utils"
 
 import { EdgeVisualizer } from "./edge-visualizer"
-import { MiniNodeVisual } from "./mini-node-visual"
 
 import type { LucideIcon } from "lucide-react"
 
@@ -16,6 +25,7 @@ const FLOW_STEPS = [
   { key: "estimate", icon: SlidersHorizontal },
   { key: "analyze", icon: Search },
   { key: "act", icon: Compass },
+  { key: "focus", icon: Crosshair },
 ] as const satisfies ReadonlyArray<{ key: string; icon: LucideIcon }>
 
 const METRICS = [
@@ -30,8 +40,8 @@ export function QuickGuide() {
 
   return (
     <div className="h-full min-h-0 scrollbar-thin overflow-y-auto">
-      <div className="mx-auto flex max-w-3xl flex-col gap-2.5 px-2 pb-4">
-        <header className="px-2 pt-1">
+      <div className="mx-auto flex max-w-3xl flex-col gap-2.5 px-3 pb-4">
+        <header className="pt-1">
           <div className="flex items-start gap-2.5">
             <span className="bg-shade-2 text-text-main mt-0.5 rounded-xl p-2">
               <Network className="size-4" aria-hidden="true" />
@@ -77,15 +87,18 @@ export function QuickGuide() {
         </section>
 
         <ol
-          className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+          className="grid grid-cols-6 gap-1.5 @2xl:grid-cols-5"
           aria-label={t("quickGuideFlowLabel")}
         >
           {FLOW_STEPS.map(({ key, icon: Icon }, index) => (
             <li
               key={key}
-              className="bg-shade-2 flex min-w-0 items-center gap-2 rounded-xl px-2.5 py-2"
+              className={cn(
+                "bg-shade-2 flex min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 @2xl:col-span-1",
+                index < 3 ? "col-span-2" : "col-span-3",
+              )}
             >
-              <span className="bg-shade-3 text-text-muted flex size-6 shrink-0 items-center justify-center rounded-lg">
+              <span className="bg-shade-3 text-text-muted hidden size-6 shrink-0 items-center justify-center rounded-lg @md:flex">
                 <Icon className="size-3.5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
@@ -98,7 +111,7 @@ export function QuickGuide() {
           ))}
         </ol>
 
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 @xl:grid-cols-2">
           <section className="bg-shade-2 rounded-2xl p-3">
             <div className="mb-1.5 flex items-center gap-2">
               <Network className="text-text-muted size-3.5" aria-hidden="true" />
@@ -174,6 +187,18 @@ export function QuickGuide() {
             </div>
             <p className="text-text-muted text-app-sm leading-relaxed">
               {t("quickGuideAnalysisBody")}
+            </p>
+          </section>
+
+          <section className="bg-shade-2 rounded-2xl p-3 @xl:col-span-2">
+            <div className="mb-1.5 flex items-center gap-2">
+              <Crosshair className="text-text-muted size-3.5" aria-hidden="true" />
+              <h4 className="text-text-main text-app-md font-semibold">
+                {t("quickGuideFocusTitle")}
+              </h4>
+            </div>
+            <p className="text-text-muted text-app-sm leading-relaxed">
+              {t("quickGuideFocusBody")}
             </p>
           </section>
         </div>

@@ -10,7 +10,7 @@ import {
   replanWeek,
   resolveMove,
   revertMove,
-  reweighPlan,
+  revisePlan,
   skipMove,
   syncPlan,
 } from "@/lib/graph/plan"
@@ -117,12 +117,17 @@ describe("syncPlan", () => {
   })
 })
 
-describe("reweighPlan", () => {
+describe("revisePlan", () => {
   it("weighs past weeks by the new goals and restores them when the goals change back", () => {
     const pastWeek = { ...record("2026-05-25", 3), capital: { wealth: 30, social: 0, status: 60 } }
     const plan = { ...openPlan(), history: [pastWeek] }
-    const statusFirst = reweighPlan(plan, network, { wealth: 0, social: 0, status: 1 }, START)
-    const restored = reweighPlan(statusFirst, network, plan.weights, START)
+    const statusFirst = revisePlan(
+      plan,
+      network,
+      { weights: { wealth: 0, social: 0, status: 1 } },
+      START,
+    )
+    const restored = revisePlan(statusFirst, network, { weights: plan.weights }, START)
 
     expect(getCapitalTrend(statusFirst, 0, 2)).toEqual([60, 0])
     expect(getCapitalTrend(restored, 0, 2)).toEqual([30, 0])
@@ -141,7 +146,23 @@ describe("reweighPlan", () => {
     }
     const weights = { wealth: 1, social: 0, status: 0 }
 
-    expect(reweighPlan(finished, network, weights, START).week?.moves).toEqual(finished.week.moves)
+    expect(revisePlan(finished, network, { weights }, START).week?.moves).toEqual(
+      finished.week.moves,
+    )
+  })
+
+  it("leads the week with the next step toward a focus and lets it go when focus ends", () => {
+    const fresh = {
+      ...network,
+      nodes: network.nodes.map((person) => ({ ...person, lastContact: START })),
+    }
+    const plan = syncPlan(createInitialPlan(), fresh, START)
+    const focused = revisePlan(plan, fresh, { focus: { personId: "n4", goal: "wealth" } }, START)
+    const unfocused = revisePlan(focused, fresh, { focus: undefined }, START)
+
+    expect(focused.week?.moves[0]).toEqual({ kind: "introduce", personId: "n4", partnerId: "n2" })
+    expect(unfocused.focus).toBeUndefined()
+    expect(unfocused.week?.moves).toEqual(plan.week?.moves)
   })
 })
 
@@ -352,7 +373,7 @@ describe("weekly plan edits", () => {
     expect(resized.week?.moves).toEqual([resolved.plan.week?.moves[0]])
   })
 
-  it("forgets the moves and replies of a deleted person", () => {
+  it("forgets the moves, replies and focus of a deleted person", () => {
     const plan = openPlan()
     const { personId } = plan.week.moves[0]
     const forgotten = forgetPerson(
@@ -363,6 +384,9 @@ describe("weekly plan edits", () => {
     expect(forgotten.week?.moves).toHaveLength(2)
     expect(forgotten.replies).toEqual({})
     expect(forgetPerson(forgotten, "missing")).toBe(forgotten)
+    expect(
+      forgetPerson({ ...plan, focus: { personId, goal: "status" } }, personId).focus,
+    ).toBeUndefined()
   })
 })
 

@@ -37,7 +37,7 @@ export function useWeek() {
       streak: getStreak(plan),
       trend: getCapitalTrend(plan, capital, TREND_WEEKS),
       moves: (week?.moves ?? []).map((move) => ({
-        ...describeMove(move, context),
+        ...describeMove(move, context, plan.focus),
         outcome: move.outcome,
       })),
     }

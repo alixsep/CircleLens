@@ -1,5 +1,6 @@
 import { create } from "zustand"
 
+import { centerCameraOn, glideCamera } from "@/lib/graph/canvas/camera"
 import { loadPersistedGraph, persistGraphWithBackup } from "@/lib/graph/persistence"
 import {
   createInitialPlan,
@@ -8,7 +9,7 @@ import {
   replanWeek,
   resolveMove,
   revertMove,
-  reweighPlan,
+  revisePlan,
   skipMove,
   syncPlan,
 } from "@/lib/graph/plan"
@@ -29,7 +30,7 @@ import {
 } from "@/lib/graph/structure"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
-import type { AnalysisWeights, MoveOutcome } from "@/lib/graph/analysis"
+import type { AnalysisWeights, Focus, MoveOutcome } from "@/lib/graph/analysis"
 import type { PersistenceIssue } from "@/lib/graph/persistence"
 import type { Plan, Resolution } from "@/lib/graph/plan"
 import type {
@@ -67,6 +68,7 @@ function getNextNodeIdentity(nodes: GraphRuntimeNode[], preferredCounter: number
 function getCleanTransientState() {
   return {
     camera: DEFAULT_CAMERA,
+    cameraTarget: null,
     selectedNodeId: null,
     selectedEdgeId: null,
     edgeReturnNodeId: null,
@@ -82,6 +84,7 @@ export interface GraphState {
   edges: GraphEdge[]
   plan: Plan
   camera: Camera
+  cameraTarget: Camera | null
   selectedNodeId: string | null
   selectedEdgeId: string | null
   edgeReturnNodeId: string | null
@@ -100,7 +103,10 @@ export interface GraphState {
   importGraph: (jsonStr: string) => boolean
   clearPersistenceIssue: () => void
   setCamera: (camera: Camera) => void
+  glideCameraTo: (target: Camera) => void
+  advanceCamera: (elapsedMs: number) => void
   setSelection: (nodeId: string | null, edgeId: string | null) => void
+  revealNode: (nodeId: string) => void
   setDraggedNode: (nodeId: string | null) => void
   setConnectingMode: (mode: boolean) => void
   addNode: (label: string, position?: { x: number; y: number }) => void
@@ -113,6 +119,7 @@ export interface GraphState {
   syncPlan: (today: string) => void
   setMovesPerWeek: (count: number, today: string) => void
   setPlanWeights: (weights: AnalysisWeights, today: string) => void
+  setFocus: (focus: Focus | undefined, today: string) => void
   completeMove: (
     index: number,
     outcome: MoveOutcome,
@@ -128,12 +135,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
   nodes: [],
   edges: [],
   plan: createInitialPlan(),
-  camera: DEFAULT_CAMERA,
-  selectedNodeId: null,
-  selectedEdgeId: null,
-  edgeReturnNodeId: null,
-  draggedNodeId: null,
-  connectingMode: false,
+  ...getCleanTransientState(),
   graphDirty: false,
   graphPersisted: false,
   persistenceIssue: null,
@@ -235,7 +237,23 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 
   clearPersistenceIssue: () => set({ persistenceIssue: null }),
 
-  setCamera: (camera) => set({ camera }),
+  setCamera: (camera) => set({ camera, cameraTarget: null }),
+  glideCameraTo: (cameraTarget) => set({ cameraTarget }),
+  advanceCamera: (elapsedMs) =>
+    set(({ camera, cameraTarget }) => {
+      if (!cameraTarget) return {}
+
+      const next = glideCamera(camera, cameraTarget, elapsedMs)
+      return { camera: next, cameraTarget: next === cameraTarget ? null : cameraTarget }
+    }),
+  revealNode: (nodeId) => {
+    const { nodes, camera, setSelection, glideCameraTo } = get()
+    const node = nodes.find((candidate) => candidate.id === nodeId)
+    if (!node) return
+
+    setSelection(nodeId, null)
+    glideCameraTo(centerCameraOn(camera, node))
+  },
   setSelection: (selectedNodeId, selectedEdgeId) => {
     const state = get()
 
@@ -469,7 +487,13 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 
   setPlanWeights: (weights, today) =>
     set((state) => ({
-      plan: reweighPlan(state.plan, state, weights, today),
+      plan: revisePlan(state.plan, state, { weights }, today),
+      graphDirty: true,
+    })),
+
+  setFocus: (focus, today) =>
+    set((state) => ({
+      plan: revisePlan(state.plan, state, { focus }, today),
       graphDirty: true,
     })),
 

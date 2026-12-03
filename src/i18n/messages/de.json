@@ -13,7 +13,8 @@
       "map": "Kartieren",
       "estimate": "Schätzen",
       "analyze": "Analysieren",
-      "act": "Handeln"
+      "act": "Handeln",
+      "focus": "Fokus"
     },
     "quickGuideVisualSelf": "Du",
     "quickGuideVisualPerson": "Person",
@@ -48,6 +49,8 @@
     },
     "quickGuideAnalysisTitle": "4. Den nächsten sinnvollen Schritt finden",
     "quickGuideAnalysisBody": "Analysieren zeigt sechs Linsen auf dein Netzwerk: Passung, warme Wege, Brückenrisiko, Gegenseitigkeit, ruhende Kontakte und Abdeckung. Handeln macht daraus ein bis fünf Züge für diese Woche. Setze sie im echten Leben um, tippe an, wie die Person reagiert hat, und deine Karte aktualisiert sich selbst.",
+    "quickGuideFocusTitle": "5. Eine Person erreichen",
+    "quickGuideFocusBody": "Wähle jemanden, den du erreichen willst. CircleLens findet die wärmsten Wege über Menschen, die du kennst, und setzt den nächsten Schritt jedes Weges an die Spitze deines Wochenplans.",
     "quickGuideControlsTitle": "Canvas-Steuerung",
     "quickGuideControls": "Ziehen zum Verschieben · scrollen oder pinch-zoomen · Person oder Linie auswählen, um sie zu bearbeiten.",
     "quickGuideCaveat": "Das sind eigene Schätzungen und Gesprächsimpulse – kein Beleg für Absicht, Zustimmung oder Verpflichtung."
@@ -91,7 +94,11 @@
       "bottom": "Unten",
       "left": "Links",
       "right": "Rechts"
-    }
+    },
+    "focus": "Fokus",
+    "actions": "Aktionen",
+    "search": "Personen suchen",
+    "noMatches": "Keine Treffer"
   },
   "Graph": {
     "nodeName": "Name",
@@ -170,7 +177,9 @@
     "deleteNode": "Person löschen",
     "backToNode": "Zurück zur Person",
     "backToGuide": "Zurück zur Kurzanleitung",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "focus": "Fokus",
+    "focusOn": "Auf {person} fokussieren"
   },
   "Analysis": {
     "title": "Entscheidungsperspektiven",
@@ -277,12 +286,32 @@
       "negative": "Unterm Strich negativ",
       "reciprocated": "Zuletzt herzlich",
       "secondChance": "Einmal kühl, noch ein Versuch",
-      "coldTwice": "Zweimal in Folge kühl"
+      "coldTwice": "Zweimal in Folge kühl",
+      "toward": "Richtung {value}"
     },
     "outcomes": {
       "warm": "Herzliche Reaktion",
       "neutral": "Neutral",
       "cold": "Kühle Reaktion"
+    },
+    "aims": {
+      "warmUp": "Melde dich zuerst wieder bei {person}. Um eine Vorstellung bittet man leichter, wenn die Beziehung warm ist.",
+      "wealth": "Erzähl {partner}, woran du arbeitest, und bereite eine konkrete Frage für {person} vor. Ein Rat fällt leichter als ein Gefallen.",
+      "social": "Schlag statt einer förmlichen Vorstellung einen Plan vor, bei dem {person} dabei ist. Gemeinsame Zeit wirkt natürlicher.",
+      "status": "Gib {partner} einen klaren Grund für die Vorstellung und bring etwas mit, das du {person} im Gegenzug bieten kannst."
     }
+  },
+  "Focus": {
+    "goal": "Ziel",
+    "routes": "{count, plural, =0 {Noch kein Weg} one {# Weg} other {# Wege}}",
+    "connected": "Verbunden",
+    "intros": "{count, plural, one {# Vorstellung entfernt} other {# Vorstellungen entfernt}}",
+    "next": "Nächster Schritt: {step}",
+    "talkedToday": "Heute mit {person} gesprochen",
+    "exit": "Fokus beenden",
+    "empty": "Wähle eine Person, die du erreichen willst. Klicke sie auf der Karte mit rechts an oder halte sie auf einem Touchscreen gedrückt und wähle Fokussieren.",
+    "noRoute": "Noch verbindet dich niemand, den du kennst, mit {person}. Verknüpfe die Person mit denen, die sie kennen, dann erscheint hier der wärmste Weg.",
+    "reached": "Du bist mit {person} verbunden. Dein Wochenplan hält die Beziehung ab jetzt warm.",
+    "routeList": "Wege zu {person}"
   }
 }

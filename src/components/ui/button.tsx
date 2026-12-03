@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement } from "react"
 
 import { Link } from "@/i18n/navigation"
+import { cn } from "@/lib/utils"
 
 import type { ComponentPropsWithoutRef } from "react"
 import type { ComponentProps } from "react"
@@ -19,16 +20,12 @@ const baseButtonClassName =
 
 const buttonIconClassName = "relative z-10 inline shrink-0 rtl:order-2"
 
-function cx(...classNames: Array<string | false | null | undefined>) {
-  return classNames.filter(Boolean).join(" ")
-}
-
 function renderButtonIcon(icon: ReactNode) {
   if (!icon) return null
 
   if (isValidElement<{ className?: string }>(icon)) {
     return cloneElement(icon, {
-      className: cx(buttonIconClassName, icon.props.className),
+      className: cn(buttonIconClassName, icon.props.className),
     })
   }
 
@@ -42,7 +39,7 @@ function renderButtonIcon(icon: ReactNode) {
  * getButtonClassName({ active: true, fullWidth: true })
  */
 export function getButtonClassName({ active, className, fullWidth }: ButtonStyleOptions = {}) {
-  return cx(
+  return cn(
     baseButtonClassName,
     active && "bg-text-main text-shade-0 hover:bg-text-main/90",
     fullWidth && "w-full",

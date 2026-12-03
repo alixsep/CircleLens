@@ -30,6 +30,7 @@ function resetStore() {
     edges: [],
     plan: createInitialPlan(),
     camera: DEFAULT_CAMERA,
+    cameraTarget: null,
     selectedNodeId: null,
     selectedEdgeId: null,
     edgeReturnNodeId: null,
@@ -312,6 +313,32 @@ describe("useGraphStore", () => {
     })
   })
 
+  it("reveals a person by selecting them and centering the camera at the current zoom", () => {
+    loadGraphIntoStore(createTestGraph())
+    useGraphStore.setState({ camera: { x: 40, y: -20, zoom: 2 } })
+    const { x, y } = useGraphStore.getState().nodes.find((node) => node.id === "n2")!
+
+    useGraphStore.getState().revealNode("n2")
+    useGraphStore.getState().advanceCamera(Number.POSITIVE_INFINITY)
+
+    expect(useGraphStore.getState()).toMatchObject({
+      selectedNodeId: "n2",
+      camera: { x: -x * 2, y: -y * 2, zoom: 2 },
+      cameraTarget: null,
+    })
+  })
+
+  it("stops gliding as soon as the camera is moved by hand", () => {
+    useGraphStore.getState().glideCameraTo({ x: 300, y: 0, zoom: 1 })
+    useGraphStore.getState().setCamera({ x: 5, y: 5, zoom: 1 })
+    useGraphStore.getState().advanceCamera(16)
+
+    expect(useGraphStore.getState()).toMatchObject({
+      camera: { x: 5, y: 5, zoom: 1 },
+      cameraTarget: null,
+    })
+  })
+
   it("resets all transient workspace state when importing", () => {
     const graph = createTestGraph()
     loadGraphIntoStore(graph)
@@ -336,6 +363,7 @@ describe("useGraphStore", () => {
 
     expect(useGraphStore.getState()).toMatchObject({
       camera: DEFAULT_CAMERA,
+      cameraTarget: null,
       selectedNodeId: null,
       selectedEdgeId: null,
       draggedNodeId: null,

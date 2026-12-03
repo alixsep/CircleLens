@@ -167,12 +167,12 @@ export function ActPanel() {
             </ol>
           )}
           {allDone && (
-            <p className="text-text-muted text-app-xs mt-2 flex items-center gap-1.5 px-1">
+            <p className="text-text-muted text-app-xs mt-2 flex items-center gap-1.5">
               <CircleCheck className="size-3.5 shrink-0" aria-hidden="true" />
               {t("weekDone", { days: daysLeft })}
             </p>
           )}
-          <p className="text-text-muted/70 text-app-xs mt-3 px-1 leading-relaxed">
+          <p className="text-text-muted/70 text-app-xs mt-3 leading-relaxed">
             {analysisT("disclaimer")}
           </p>
         </div>

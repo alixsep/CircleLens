@@ -13,7 +13,8 @@
       "map": "Map",
       "estimate": "Estimate",
       "analyze": "Analyze",
-      "act": "Act"
+      "act": "Act",
+      "focus": "Focus"
     },
     "quickGuideVisualSelf": "You",
     "quickGuideVisualPerson": "Person",
@@ -48,6 +49,8 @@
     },
     "quickGuideAnalysisTitle": "4. Find the next useful move",
     "quickGuideAnalysisBody": "Analyze shows six lenses on your network: goal fit, warm paths, bridge risk, reciprocity, dormant ties, and coverage. Act turns them into one to five moves for this week. Do them in real life, tap how each person responded, and your map updates itself.",
+    "quickGuideFocusTitle": "5. Reach one person",
+    "quickGuideFocusBody": "Pick someone you want to reach. CircleLens finds the warmest routes through people you know and puts the next step of each at the top of your weekly plan.",
     "quickGuideControlsTitle": "Canvas controls",
     "quickGuideControls": "Drag to pan · scroll or pinch to zoom · select a person or line to edit it.",
     "quickGuideCaveat": "These are self-estimates and conversation prompts—not proof of intent, consent, or obligation."
@@ -91,7 +94,11 @@
       "bottom": "Bottom",
       "left": "Left",
       "right": "Right"
-    }
+    },
+    "focus": "Focus",
+    "actions": "Actions",
+    "search": "Search people",
+    "noMatches": "No one matches"
   },
   "Graph": {
     "nodeName": "Node Name",
@@ -170,7 +177,9 @@
     "deleteNode": "Delete Node",
     "backToNode": "Back to Node",
     "backToGuide": "Back to Quick Guide",
-    "delete": "Delete"
+    "delete": "Delete",
+    "focus": "Focus",
+    "focusOn": "Focus on {person}"
   },
   "Analysis": {
     "title": "Decision lenses",
@@ -277,12 +286,32 @@
       "negative": "Net negative",
       "reciprocated": "Warm last time",
       "secondChance": "One cold response, try again",
-      "coldTwice": "Two cold responses in a row"
+      "coldTwice": "Two cold responses in a row",
+      "toward": "Toward {value}"
     },
     "outcomes": {
       "warm": "Warm response",
       "neutral": "Neutral",
       "cold": "Cold response"
+    },
+    "aims": {
+      "warmUp": "Get back in touch with {person} first. An introduction is easier to ask for on a warm tie.",
+      "wealth": "Tell {partner} what you're working on and bring one specific question for {person}. Advice is easier to give than favors.",
+      "social": "Suggest a plan that {person} will be part of instead of a formal introduction. Shared time feels more natural.",
+      "status": "Give {partner} one clear reason to make the introduction, and bring something you can offer {person} in return."
     }
+  },
+  "Focus": {
+    "goal": "Goal",
+    "routes": "{count, plural, =0 {No route yet} one {# route} other {# routes}}",
+    "connected": "Connected",
+    "intros": "{count, plural, one {# introduction away} other {# introductions away}}",
+    "next": "Next: {step}",
+    "talkedToday": "Talked to {person} today",
+    "exit": "Exit focus",
+    "empty": "Pick one person you want to reach. Right-click them on the map, or press and hold on a touch screen, and choose Focus on.",
+    "noRoute": "Nobody you know connects you to {person} yet. Link them to whoever knows them, and the warmest way in shows up here.",
+    "reached": "You're connected to {person}. Your weekly plan keeps the tie warm from here.",
+    "routeList": "Routes to {person}"
   }
 }

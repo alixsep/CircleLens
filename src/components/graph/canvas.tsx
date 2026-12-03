@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { BarChart3, Focus, Link2, Plus, ScanSearch } from "lucide-react"
+import { BarChart3, Crosshair, Focus, Link2, Plus, ScanSearch } from "lucide-react"
 import { toast } from "sonner"
 
+import { useFocusOn } from "@/components/focus/use-focus"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -20,7 +21,7 @@ import { getPointToEdgeDistance } from "@/lib/graph/canvas/edge-geometry"
 import { updatePhysics } from "@/lib/graph/physics"
 import { PHYSICS_CONFIG } from "@/lib/graph/physics/config"
 import { buildNodeLookups } from "@/lib/graph/physics/node-lookups"
-import { HIT_RADIUS } from "@/lib/graph/structure"
+import { DEFAULT_CAMERA, HIT_RADIUS, ME_NODE_ID } from "@/lib/graph/structure"
 import { useGraphStore } from "@/store/use-graph-store"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
@@ -59,6 +60,7 @@ export function GraphCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const interactionRef = useRef<Interaction>({ type: "idle" })
   const [contextTarget, setContextTarget] = useState<ContextTarget | null>(null)
+  const focusOn = useFocusOn()
 
   // Track touch state for pinch-zoom
   const lastTouchDistanceRef = useRef<number | null>(null)
@@ -221,6 +223,13 @@ export function GraphCanvas() {
     state.setSelection(contextTarget.nodeId, null)
     state.setConnectingMode(true)
     toast(notificationsT("selectRelationshipTarget"))
+  }
+
+  const focusOnContextNode = () => {
+    if (contextTarget?.type !== "node") return
+
+    const person = useGraphStore.getState().nodes.find((node) => node.id === contextTarget.nodeId)
+    if (person) focusOn(person)
   }
 
   // --- SHARED LOGIC ---
@@ -388,6 +397,10 @@ export function GraphCanvas() {
       lastFrameTime = timestamp
       accumulatorMs += elapsedMs
 
+      if (state.cameraTarget) {
+        state.advanceCamera(reducedMotion.matches ? Number.POSITIVE_INFINITY : elapsedMs)
+      }
+
       const { clientWidth, clientHeight } = canvas
 
       const displayWidth = Math.floor(clientWidth * dpr)
@@ -438,7 +451,7 @@ export function GraphCanvas() {
         state.nodes,
         state.edges,
         nodeLookups.nodeMap,
-        state.camera,
+        useGraphStore.getState().camera,
         state.selectedNodeId,
         state.selectedEdgeId,
         document.documentElement.dir === "rtl" ? "rtl" : "ltr",
@@ -505,6 +518,12 @@ export function GraphCanvas() {
               <Link2 className="size-3.5" />
               {actionsT("addRelationshipFrom", { person: contextTarget.label })}
             </ContextMenuItem>
+            {contextTarget.nodeId !== ME_NODE_ID && (
+              <ContextMenuItem onSelect={focusOnContextNode}>
+                <Crosshair className="size-3.5" />
+                {actionsT("focusOn", { person: contextTarget.label })}
+              </ContextMenuItem>
+            )}
           </>
         )}
         {contextTarget?.type === "edge" && (
@@ -521,7 +540,7 @@ export function GraphCanvas() {
               <BarChart3 className="size-3.5" /> {actionsT("analyze")}
             </ContextMenuItem>
             <ContextMenuItem
-              onSelect={() => useGraphStore.getState().setCamera({ x: 0, y: 0, zoom: 1 })}
+              onSelect={() => useGraphStore.getState().glideCameraTo(DEFAULT_CAMERA)}
             >
               <Focus className="size-3.5" /> {actionsT("resetView")}
             </ContextMenuItem>

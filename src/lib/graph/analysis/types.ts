@@ -88,6 +88,16 @@ export const ANALYSIS_THRESHOLDS = {
 export const GOALS = ["wealth", "social", "status"] as const
 
 export type Goal = (typeof GOALS)[number]
+export type Focus = { personId: string; goal: Goal }
+export type Aim = Goal | "warmUp"
+
+export const GOAL_METRICS = {
+  wealth: "W",
+  social: "R",
+  status: "S",
+} as const satisfies Record<Goal, "W" | "R" | "S">
+
+export const ROUTE_LIMIT = 5
 export type AnalysisWeights = Record<Goal, number>
 export type CapitalByGoal = Record<Goal, number>
 
@@ -99,7 +109,7 @@ export const DEFAULT_ANALYSIS_WEIGHTS: AnalysisWeights = {
 
 export type MoveFact =
   | { key: "fit" | "worth" | "quiet" | "onlyRoute"; value: number }
-  | { key: "via"; value: string }
+  | { key: "via" | "toward"; value: string }
   | {
       key:
         | "unlogged"
@@ -115,6 +125,7 @@ export type MoveFact =
 export type AnalysisHighlight = HighlightStyle & {
   nodeIds: string[]
   edgeIds: string[]
+  spotlight?: boolean
 }
 
 export type LensMessage =
@@ -146,6 +157,7 @@ export type MoveView = AnalysisHighlight & {
   person: string
   partner: string
   facts: MoveFact[]
+  aim?: Aim
 }
 
 export type MoveCandidate = { move: PlannedMove; score: number }

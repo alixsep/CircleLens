@@ -9,7 +9,6 @@ type MiniNodeVisualProps = {
   className?: string
 }
 
-/** Compact attribute-ring node used by both connection cards and the quick guide. */
 export function MiniNodeVisual({ node, className }: MiniNodeVisualProps) {
   const rings = [
     { value: node?.W ?? 0, color: ATTRIBUTE_COLORS.W, radius: 6 },

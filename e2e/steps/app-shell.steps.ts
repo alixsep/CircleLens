@@ -23,7 +23,8 @@ When("I choose French from the language menu", async ({ page }) => {
 })
 
 When("I open Persian network analysis", async ({ page }) => {
-  await page.getByRole("button", { name: "تحلیل" }).click()
+  await page.getByRole("button", { name: "اقدامات" }).click()
+  await page.getByRole("menuitem", { name: "تحلیل" }).click()
 })
 
 Then("I should see the English workspace shell", async ({ page }) => {
@@ -66,8 +67,8 @@ Then("the GitHub topbar link should open the CircleLens repository", async ({ pa
 Then("the mobile top bar controls should remain available", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Menu" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Add person" })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Analyze" })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Act" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Actions" })).toBeVisible()
+  await expect(page.getByRole("combobox", { name: "Search people" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Language" })).toBeVisible()
 })
 
@@ -140,7 +141,7 @@ Then("the inspector should be docked on the {string}", async ({ page }, dock: st
       if (!box) return false
 
       const nearEdge = dock === "left" ? box.x < 24 : viewport.width - (box.x + box.width) < 24
-      return nearEdge && box.width <= 420 && box.height > viewport.height / 2
+      return nearEdge && box.width <= 420 && box.y < 60
     })
     .toBe(true)
 })

@@ -92,10 +92,12 @@ function fillWeek(plan: Plan, network: Network, today: string): Plan {
   const { week, movesPerWeek } = plan
   if (!week || week.moves.length >= movesPerWeek) return plan
 
-  const added = planMoves(getPlanContext(plan, network, today), movesPerWeek - week.moves.length, [
-    ...week.moves.flatMap(getMovePeople),
-    ...week.skipped,
-  ])
+  const added = planMoves(
+    getPlanContext(plan, network, today),
+    movesPerWeek - week.moves.length,
+    [...week.moves.flatMap(getMovePeople), ...week.skipped],
+    plan.focus?.personId,
+  )
 
   return added.length === 0
     ? plan
@@ -128,10 +130,15 @@ export function replanWeek(plan: Plan, network: Network, today: string) {
   return fillWeek({ ...plan, week: { ...week, moves: completed } }, network, today)
 }
 
-export function reweighPlan(plan: Plan, network: Network, weights: Plan["weights"], today: string) {
-  const reweighed = { ...plan, weights }
+export function revisePlan(
+  plan: Plan,
+  network: Network,
+  changes: Partial<Pick<Plan, "weights" | "focus">>,
+  today: string,
+) {
+  const revised = { ...plan, ...changes }
 
-  return isFinished(reweighed) ? reweighed : replanWeek(reweighed, network, today)
+  return isFinished(revised) ? revised : replanWeek(revised, network, today)
 }
 
 export function skipMove(plan: Plan, network: Network, index: number, today: string) {
@@ -221,13 +228,15 @@ export function revertMove<N extends GraphNode>(
 }
 
 export function forgetPerson(plan: Plan, personId: string): Plan {
-  const { week, replies } = plan
+  const { week, replies, focus } = plan
   const involves = (move: Move) => getMovePeople(move).includes(personId)
   const planned = week && (week.moves.some(involves) || week.skipped.includes(personId))
-  if (!planned && !(personId in replies)) return plan
+  const focused = focus?.personId === personId
+  if (!planned && !focused && !(personId in replies)) return plan
 
   return {
     ...plan,
+    focus: focused ? undefined : focus,
     replies: Object.fromEntries(Object.entries(replies).filter(([id]) => id !== personId)),
     week: week && {
       ...week,

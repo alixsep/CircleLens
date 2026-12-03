@@ -1,7 +1,8 @@
 import { useTranslations } from "next-intl"
 
+import { MiniNodeVisual } from "@/components/graph/mini-node-visual"
+
 import { EdgeVisualizer } from "./edge-visualizer"
-import { MiniNodeVisual } from "./mini-node-visual"
 
 import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
 import type { GraphState } from "@/store/use-graph-store"

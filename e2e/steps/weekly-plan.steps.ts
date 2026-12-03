@@ -2,14 +2,14 @@ import { expect } from "@playwright/test"
 import { createBdd } from "playwright-bdd"
 
 import { getEdgesBetweenLabels } from "../support/graph-data"
-import { getSavedGraph } from "../support/workspace"
+import { getSavedGraph, openView } from "../support/workspace"
 
 import type { Page } from "@playwright/test"
 
 const { When, Then } = createBdd()
 
 async function openWeeklyPlan(page: Page) {
-  await page.getByRole("button", { name: "Act" }).click()
+  await openView(page, "Act")
   await expect(page.getByRole("heading", { name: "Weekly Plan" })).toBeVisible()
 }
 
@@ -102,8 +102,8 @@ Then("the move {string} should be open again", async ({ page }, title: string) =
   await expect(move.getByRole("group", { name: "How did they respond?" })).toBeVisible()
 })
 
-Then("the act button should show {string}", async ({ page }, progress: string) => {
-  await expect(page.getByRole("button", { name: "Act" })).toContainText(progress)
+Then("the actions menu should show {string}", async ({ page }, progress: string) => {
+  await expect(page.getByRole("button", { name: "Actions" })).toContainText(progress)
 })
 
 Then(

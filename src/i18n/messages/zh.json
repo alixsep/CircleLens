@@ -13,7 +13,8 @@
       "map": "建立地图",
       "estimate": "估值",
       "analyze": "分析",
-      "act": "行动"
+      "act": "行动",
+      "focus": "聚焦"
     },
     "quickGuideVisualSelf": "你",
     "quickGuideVisualPerson": "人物",
@@ -48,6 +49,8 @@
     },
     "quickGuideAnalysisTitle": "4. 找到下一步有用的行动",
     "quickGuideAnalysisBody": "分析以六个视角呈现你的人脉:目标匹配、温暖路径、桥梁风险、互惠、沉睡关系和覆盖范围。行动把它们变成本周的一到五个行动。在现实中完成它们,点选对方的反应,地图就会自动更新。",
+    "quickGuideFocusTitle": "5. 接近一个人",
+    "quickGuideFocusBody": "选择一个你想接近的人。CircleLens 会通过你认识的人找到最温暖的路径,并把每条路径的下一步放在本周计划的最前面。",
     "quickGuideControlsTitle": "画布操作",
     "quickGuideControls": "拖动可平移 · 滚动或双指缩放 · 选择人物或连线进行编辑。",
     "quickGuideCaveat": "这些是自我估值和对话提示，不是意图、同意或义务的证明。"
@@ -91,7 +94,11 @@
       "bottom": "底部",
       "left": "左侧",
       "right": "右侧"
-    }
+    },
+    "focus": "聚焦",
+    "actions": "操作",
+    "search": "搜索联系人",
+    "noMatches": "没有匹配的人"
   },
   "Graph": {
     "nodeName": "姓名",
@@ -170,7 +177,9 @@
     "deleteNode": "删除人物",
     "backToNode": "返回人物",
     "backToGuide": "返回快速指南",
-    "delete": "删除"
+    "delete": "删除",
+    "focus": "聚焦",
+    "focusOn": "聚焦于 {person}"
   },
   "Analysis": {
     "title": "决策视角",
@@ -277,12 +286,32 @@
       "negative": "总体为负",
       "reciprocated": "上次反应热情",
       "secondChance": "冷淡过一次,再试一次",
-      "coldTwice": "连续两次反应冷淡"
+      "coldTwice": "连续两次反应冷淡",
+      "toward": "通往 {value}"
     },
     "outcomes": {
       "warm": "反应热情",
       "neutral": "一般",
       "cold": "反应冷淡"
+    },
+    "aims": {
+      "warmUp": "先和 {person} 重新联系。关系热络时，请人介绍会容易得多。",
+      "wealth": "告诉 {partner} 你在做什么，并为 {person} 准备一个具体的问题。给建议比帮忙更容易。",
+      "social": "与其正式介绍，不如提议一个 {person} 也会参加的活动。一起相处更自然。",
+      "status": "给 {partner} 一个清晰的介绍理由，并准备好能回报 {person} 的东西。"
     }
+  },
+  "Focus": {
+    "goal": "目标",
+    "routes": "{count, plural, =0 {暂无路径} other {# 条路径}}",
+    "connected": "已建立联系",
+    "intros": "{count, plural, other {还差 # 次介绍}}",
+    "next": "下一步：{step}",
+    "talkedToday": "今天和 {person} 聊过了",
+    "exit": "退出聚焦",
+    "empty": "选一个你想认识的人。在地图上右键点击对方(触屏上长按),然后选择“聚焦于”。",
+    "noRoute": "你认识的人里还没有谁能把你和 {person} 联系起来。把对方和认识他们的人连起来，最热络的路径就会出现在这里。",
+    "reached": "你已经和 {person} 建立了联系。接下来由每周计划帮你维系这段关系。",
+    "routeList": "通往 {person} 的路径"
   }
 }

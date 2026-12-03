@@ -74,20 +74,18 @@ export function AnalysisPanel() {
 
   return (
     <div className="@inspector:h-full @inspector:grid-cols-[230px_minmax(0,1fr)] grid min-h-0 max-w-full grid-cols-1 gap-0">
-      <div className="border-shade-3 @inspector:border-b-0 min-h-0 border-b">
-        <PreferenceTriangle
-          value={weights}
-          onChange={(nextWeights) => setPlanWeights(nextWeights, today)}
-        />
-      </div>
+      <PreferenceTriangle
+        value={weights}
+        onChange={(nextWeights) => setPlanWeights(nextWeights, today)}
+      />
 
-      <div className="flex min-h-0 min-w-0 flex-col overflow-hidden p-3 pt-0">
+      <div className="@inspector:pt-0 flex min-h-0 min-w-0 flex-col overflow-hidden p-3">
         <div className="mb-2">
           <h2 className="text-text-main text-app-md font-semibold">{t("title")}</h2>
           <p className="text-text-muted text-app-xs mt-0.5">{t("subtitle")}</p>
         </div>
 
-        <div className="min-h-0 flex-1 scrollbar-thin overflow-y-auto pe-1">
+        <div className="@inspector:pe-1 min-h-0 flex-1 scrollbar-thin overflow-y-auto">
           <div className="@inspector:grid-cols-[minmax(0,320px)_minmax(200px,1fr)] @inspector:items-start @inspector:gap-3 grid gap-2">
             <div className="flex min-w-0 flex-col gap-1.5">
               {lenses.map((lens) => {
@@ -177,7 +175,7 @@ export function AnalysisPanel() {
                     : t(`lenses.${active.kind}.clear`)}
                 </p>
               </section>
-              <p className="text-text-muted/70 text-app-xs mt-2 px-1 leading-relaxed">
+              <p className="text-text-muted/70 text-app-xs mt-2 leading-relaxed">
                 {t("disclaimer")}
               </p>
             </div>

@@ -14,11 +14,11 @@ Feature: Weekly plan
     Scenario: User records how someone responded
       When I mark the move "Ask Broker to introduce you to Wealth" as "Warm response"
       Then the saved browser graph should connect "Me" and "Wealth"
-      And the act button should show "1/1"
+      And the actions menu should show "1/1"
 
     Scenario: A move recorded in another tab shows up here
       When I mark the move "Ask Broker to introduce you to Wealth" as "Warm response" in another tab
-      Then the act button should show "1/1"
+      Then the actions menu should show "1/1"
       And the saved browser graph should connect "Me" and "Wealth"
 
     Scenario: User takes back a move recorded by mistake

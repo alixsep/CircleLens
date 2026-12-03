@@ -1,10 +1,12 @@
 import { expect } from "@playwright/test"
 import { createBdd } from "playwright-bdd"
 
+import { openView } from "../support/workspace"
+
 const { When, Then } = createBdd()
 
 When("I open network analysis", async ({ page }) => {
-  await page.getByRole("button", { name: "Analyze" }).click()
+  await openView(page, "Analyze")
   await expect(page.getByRole("heading", { name: "Network Analysis" })).toBeVisible()
 })
 

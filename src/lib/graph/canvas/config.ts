@@ -33,6 +33,12 @@ export const EDGE_RENDERING = {
   },
 } as const
 
+export const CAMERA_MOTION = {
+  GLIDE_MS: 90,
+  SETTLE_DISTANCE: 0.5,
+  SETTLE_ZOOM: 0.001,
+} as const
+
 export const ANALYSIS_RENDERING = {
   EDGE_LANE_OFFSET: 8,
   EDGE_PATH_AMPLITUDE: 2,
@@ -52,6 +58,7 @@ export const ANALYSIS_RENDERING = {
   PULSE_REST_MS: 1100,
   RIPPLE_MS: 900,
   RIPPLE_GROWTH: 14,
+  SPOTLIGHT_DIM_ALPHA: 0.2,
 } as const
 
 export const NODE_RENDERING = {

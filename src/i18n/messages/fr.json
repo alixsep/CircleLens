@@ -13,7 +13,8 @@
       "map": "Cartographier",
       "estimate": "Estimer",
       "analyze": "Analyser",
-      "act": "Agir"
+      "act": "Agir",
+      "focus": "Focus"
     },
     "quickGuideVisualSelf": "Vous",
     "quickGuideVisualPerson": "Personne",
@@ -48,6 +49,8 @@
     },
     "quickGuideAnalysisTitle": "4. Trouvez la prochaine action utile",
     "quickGuideAnalysisBody": "Analyser propose six lentilles sur votre réseau : adéquation, voies chaleureuses, risque de pont, réciprocité, liens dormants et couverture. Agir les transforme en une à cinq actions pour la semaine. Faites-les dans la vraie vie, indiquez comment chaque personne a réagi et votre carte se met à jour toute seule.",
+    "quickGuideFocusTitle": "5. Atteindre une personne",
+    "quickGuideFocusBody": "Choisissez quelqu’un que vous voulez atteindre. CircleLens trouve les chemins les plus chaleureux à travers les personnes que vous connaissez et place la prochaine étape de chacun en tête de votre plan de la semaine.",
     "quickGuideControlsTitle": "Commandes du canevas",
     "quickGuideControls": "Faites glisser pour déplacer · molette ou pincement pour zoomer · sélectionnez une personne ou une ligne pour la modifier.",
     "quickGuideCaveat": "Ce sont des estimations personnelles et des pistes de dialogue, pas des preuves d’intention, de consentement ou d’obligation."
@@ -91,7 +94,11 @@
       "bottom": "En bas",
       "left": "À gauche",
       "right": "À droite"
-    }
+    },
+    "focus": "Focus",
+    "actions": "Actions",
+    "search": "Rechercher une personne",
+    "noMatches": "Aucun résultat"
   },
   "Graph": {
     "nodeName": "Nom",
@@ -170,7 +177,9 @@
     "deleteNode": "Supprimer la personne",
     "backToNode": "Retour à la personne",
     "backToGuide": "Retour au guide rapide",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "focus": "Focus",
+    "focusOn": "Se concentrer sur {person}"
   },
   "Analysis": {
     "title": "Angles de décision",
@@ -277,12 +286,32 @@
       "negative": "Bilan négatif",
       "reciprocated": "Chaleureux la dernière fois",
       "secondChance": "Une réponse froide, réessayez",
-      "coldTwice": "Deux réponses froides de suite"
+      "coldTwice": "Deux réponses froides de suite",
+      "toward": "Vers {value}"
     },
     "outcomes": {
       "warm": "Réponse chaleureuse",
       "neutral": "Neutre",
       "cold": "Réponse froide"
+    },
+    "aims": {
+      "warmUp": "Reprenez d’abord contact avec {person}. Une présentation se demande plus facilement sur un lien chaleureux.",
+      "wealth": "Dites à {partner} sur quoi vous travaillez et préparez une question précise pour {person}. Un conseil se donne plus volontiers qu’une faveur.",
+      "social": "Proposez un projet auquel {person} participera plutôt qu’une présentation formelle. Un moment partagé paraît plus naturel.",
+      "status": "Donnez à {partner} une raison claire de faire la présentation, et apportez quelque chose à offrir à {person} en retour."
     }
+  },
+  "Focus": {
+    "goal": "Objectif",
+    "routes": "{count, plural, =0 {Aucun chemin pour l’instant} one {# chemin} other {# chemins}}",
+    "connected": "Connecté",
+    "intros": "{count, plural, one {À # présentation} other {À # présentations}}",
+    "next": "Ensuite : {step}",
+    "talkedToday": "J’ai parlé à {person} aujourd’hui",
+    "exit": "Quitter le focus",
+    "empty": "Choisissez une personne que vous voulez atteindre. Faites un clic droit sur elle dans la carte, ou un appui long sur écran tactile, puis choisissez Se concentrer sur.",
+    "noRoute": "Personne que vous connaissez ne vous relie encore à {person}. Reliez cette personne à ceux qui la connaissent, et le chemin le plus chaleureux apparaîtra ici.",
+    "reached": "Vous êtes en lien avec {person}. Votre plan de la semaine entretient ce lien à partir d’ici.",
+    "routeList": "Chemins vers {person}"
   }
 }

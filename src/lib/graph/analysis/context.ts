@@ -2,7 +2,13 @@ import { getDaysBetween } from "@/lib/date"
 import { ME_NODE_ID } from "@/lib/graph/structure"
 
 import { getContinuation, getStance } from "./strategy"
-import { ANALYSIS_THRESHOLDS, CONTACT_CADENCE_DAYS, DEFAULT_ANALYSIS_WEIGHTS, GOALS } from "./types"
+import {
+  ANALYSIS_THRESHOLDS,
+  CONTACT_CADENCE_DAYS,
+  DEFAULT_ANALYSIS_WEIGHTS,
+  GOAL_METRICS,
+  GOALS,
+} from "./types"
 
 import type { AnalysisWeights, CapitalByGoal, Goal, Reply, Stance } from "./types"
 import type { GraphEdge, GraphNode } from "@/lib/graph/structure"
@@ -49,9 +55,7 @@ function normalizeWeights(weights: AnalysisWeights): AnalysisWeights {
   return { wealth: wealth / sum, social: social / sum, status: status / sum }
 }
 
-const GOAL_METRICS: Record<Goal, "W" | "R" | "S"> = { wealth: "W", social: "R", status: "S" }
-
-function getGoalScore(node: GraphNode, goal: Goal) {
+export function getGoalScore(node: GraphNode, goal: Goal) {
   return node[GOAL_METRICS[goal]] / 5
 }
 
@@ -128,10 +132,14 @@ function getStepReach(fromId: string, { nodeId, edge }: Step) {
     : strength * ANALYSIS_THRESHOLDS.indirectDecay
 }
 
-function getWarmestRoutes(adjacency: Adjacency) {
+export function getWarmestRoutes(
+  adjacency: Adjacency,
+  sourceId = ME_NODE_ID,
+  endIds: ReadonlySet<string> = new Set(),
+) {
   const reach = new Map<string, number>()
   const previousStep = new Map<string, Step>()
-  const pending = new Map([[ME_NODE_ID, 1]])
+  const pending = new Map([[sourceId, 1]])
 
   while (pending.size > 0) {
     const [current, currentReach] = [...pending].reduce((best, entry) =>
@@ -139,9 +147,10 @@ function getWarmestRoutes(adjacency: Adjacency) {
     )
     pending.delete(current)
     reach.set(current, currentReach)
+    if (endIds.has(current)) continue
 
     for (const step of adjacency.get(current) ?? []) {
-      if (reach.has(step.nodeId)) continue
+      if (reach.has(step.nodeId) || step.nodeId === ME_NODE_ID) continue
 
       const stepReach = currentReach * getStepReach(current, step)
       const best = pending.get(step.nodeId) ?? 0

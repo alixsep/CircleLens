@@ -63,8 +63,6 @@ const GraphContentSchema = z.object({
   }),
 })
 
-const GraphV2Schema = GraphContentSchema.extend({ schemaVersion: z.literal(2) })
-
 export const GraphSchema = GraphContentSchema.extend({
   schemaVersion: z.literal(GRAPH_SCHEMA_VERSION),
   plan: PlanSchema,
@@ -191,6 +189,15 @@ export const GraphSchema = GraphContentSchema.extend({
     })
   })
 
+  const focusId = graph.plan.focus?.personId
+  if (focusId && (focusId === ME_NODE_ID || !nodeIds.has(focusId))) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["plan", "focus", "personId"],
+      message: "Unknown focus person",
+    })
+  }
+
   Object.keys(graph.plan.replies).forEach((personId) => {
     if (nodeIds.has(personId)) return
 
@@ -243,7 +250,7 @@ const DEFAULT_EDGE_LEVERAGE = {
   targetToSource: 0,
 } as const satisfies GraphEdge["leverage"]
 
-const LegacyNodeSchema = NodeSchema.extend({
+const NodeV1Schema = NodeSchema.extend({
   L: boundedInteger(LEVERAGE_RANGE.min, LEVERAGE_RANGE.max),
   x: finiteNumber,
   y: finiteNumber,
@@ -251,11 +258,13 @@ const LegacyNodeSchema = NodeSchema.extend({
   vy: finiteNumber,
 })
 
-const LegacyGraphSchema = z.object({
+const GraphV1Schema = z.object({
   nodeIdCounter: z.number().int().nonnegative(),
-  nodes: z.array(LegacyNodeSchema).max(GRAPH_SIZE_LIMITS.nodes),
+  nodes: z.array(NodeV1Schema).max(GRAPH_SIZE_LIMITS.nodes),
   edges: z.array(EdgeSchema.omit({ leverage: true })).max(GRAPH_SIZE_LIMITS.edges),
 })
+
+const GraphV2Schema = GraphContentSchema.extend({ schemaVersion: z.literal(2) })
 
 function getNextInitialNodeIdCounter(nodeIds: readonly string[]) {
   return (
@@ -350,42 +359,32 @@ export function createGraphData(
   }
 }
 
-function migrateGraphData(value: unknown) {
-  const v2 = GraphV2Schema.safeParse(value)
-  if (v2.success) {
-    return { ...v2.data, schemaVersion: GRAPH_SCHEMA_VERSION, plan: createInitialPlan() }
+const migrateFrom =
+  <T>(schema: z.ZodType<T>, migrate: (graph: T) => unknown) =>
+  (value: unknown) => {
+    const parsed = schema.safeParse(value)
+    return parsed.success ? migrate(parsed.data) : value
   }
 
-  const legacy = LegacyGraphSchema.safeParse(value)
-  if (!legacy.success) return null
-
-  return {
-    schemaVersion: GRAPH_SCHEMA_VERSION,
-    nodeIdCounter: legacy.data.nodeIdCounter,
-    nodes: legacy.data.nodes.map(({ id, label, W, S, R }) => ({ id, label, W, S, R })),
-    edges: legacy.data.edges.map((edge) => ({
-      ...edge,
-      leverage: { ...DEFAULT_EDGE_LEVERAGE },
-    })),
-    layout: {
-      nodes: legacy.data.nodes.map(({ id, x, y, vx, vy }) => ({
-        nodeId: id,
-        x,
-        y,
-        vx,
-        vy,
-      })),
-    },
+const MIGRATIONS = [
+  migrateFrom(GraphV1Schema, (graph): z.input<typeof GraphV2Schema> => ({
+    schemaVersion: 2,
+    nodeIdCounter: graph.nodeIdCounter,
+    nodes: graph.nodes.map(({ id, label, W, S, R }) => ({ id, label, W, S, R })),
+    edges: graph.edges.map((edge) => ({ ...edge, leverage: { ...DEFAULT_EDGE_LEVERAGE } })),
+    layout: { nodes: graph.nodes.map(({ id, x, y, vx, vy }) => ({ nodeId: id, x, y, vx, vy })) },
+  })),
+  migrateFrom(GraphV2Schema, (graph): z.input<typeof GraphSchema> => ({
+    ...graph,
+    schemaVersion: 3,
     plan: createInitialPlan(),
-  }
-}
+  })),
+]
 
-/** Parses current graph data or migrates the v2 and pre-v2 formats. */
 export function parseGraphData(value: unknown): GraphData | null {
-  const current = GraphSchema.safeParse(value)
-  if (current.success) return current.data
+  const migrated = MIGRATIONS.reduce((data, migrate) => migrate(data), value)
+  const validated = GraphSchema.safeParse(migrated)
 
-  const validated = GraphSchema.safeParse(migrateGraphData(value))
   return validated.success ? validated.data : null
 }
 

@@ -1,3 +1,4 @@
+import { ANALYSIS_RENDERING } from "./config"
 import { drawEdge } from "./draw-edge"
 import { drawHighlight } from "./draw-highlight"
 import { drawNode } from "./draw-node"
@@ -33,13 +34,21 @@ export function drawGraph(
   ctx.translate(width / 2 + camera.x, height / 2 + camera.y)
   ctx.scale(camera.zoom, camera.zoom)
 
+  const spotlight = highlight?.highlight.spotlight ? highlight.highlight : null
+  const dimUnlit = (litIds: string[] | undefined, id: string) => {
+    ctx.globalAlpha = !litIds || litIds.includes(id) ? 1 : ANALYSIS_RENDERING.SPOTLIGHT_DIM_ALPHA
+  }
+
   for (const edge of edges) {
+    dimUnlit(spotlight?.edgeIds, edge.id)
     drawEdge(ctx, edge, nodeMap, selectedEdgeId)
   }
 
+  ctx.globalAlpha = 1
   if (highlight) drawHighlight(ctx, highlight, edges, nodeMap)
 
   for (const node of nodes) {
+    dimUnlit(spotlight?.nodeIds, node.id)
     drawNode(ctx, node, camera, selectedNodeId, direction, selfBadge)
   }
 

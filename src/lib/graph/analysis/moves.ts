@@ -1,6 +1,7 @@
 import { ME_NODE_ID } from "@/lib/graph/structure"
 
 import { findEdge, getFitPercent, rankBy, toCapital } from "./context"
+import { findRoutes, getAim } from "./focus"
 import { findBrokerMoves, findIntroductions } from "./pair-moves"
 import {
   findAskMoves,
@@ -18,7 +19,7 @@ import {
 } from "./types"
 
 import type { AnalysisContext, Tie } from "./context"
-import type { MoveCandidate, MoveCategory, MoveFact, MoveView, PlannedMove } from "./types"
+import type { Focus, MoveCandidate, MoveCategory, MoveFact, MoveView, PlannedMove } from "./types"
 
 const FIND_MOVES: Record<MoveCategory, (context: AnalysisContext) => MoveCandidate[]> = {
   keep: findKeepMoves,
@@ -35,6 +36,7 @@ export function planMoves(
   context: AnalysisContext,
   count: number,
   takenIds: string[],
+  focusId?: string,
 ): PlannedMove[] {
   const personOf = ({ move }: MoveCandidate) => ({
     id: move.personId,
@@ -45,17 +47,26 @@ export function planMoves(
   )
   const taken = new Set(takenIds)
   const moves: PlannedMove[] = []
+  const isFree = (move: PlannedMove) => getMovePeople(move).every((id) => !taken.has(id))
+  const take = (move: PlannedMove) => {
+    moves.push(move)
+    getMovePeople(move).forEach((id) => taken.add(id))
+  }
+
+  for (const { next } of focusId ? findRoutes(context, focusId) : []) {
+    if (moves.length < count && isFree(next)) take(next)
+  }
+
   let progressed = true
 
   while (moves.length < count && progressed) {
     progressed = false
 
     for (const pool of pools) {
-      const next = pool.find(({ move }) => getMovePeople(move).every((id) => !taken.has(id)))
+      const next = pool.find(({ move }) => isFree(move))
       if (!next || moves.length >= count) continue
 
-      moves.push(next.move)
-      getMovePeople(next.move).forEach((id) => taken.add(id))
+      take(next.move)
       progressed = true
     }
   }
@@ -143,10 +154,17 @@ function getChain(move: PlannedMove) {
     : [ME_NODE_ID, move.partnerId, move.personId]
 }
 
-export function describeMove(move: PlannedMove, context: AnalysisContext): MoveView {
+export function describeMove(move: PlannedMove, context: AnalysisContext, focus?: Focus): MoveView {
   const category = MOVE_CATEGORY[move.kind]
   const chain = getChain(move)
   const [, partnerId = ""] = getMovePeople(move)
+  const aim = focus && getAim(move, context, focus)
+  const facts: MoveFact[] = aim
+    ? [
+        { key: "toward", value: context.nodeById.get(focus.personId)?.label ?? "" },
+        ...getFacts(move, context).filter(({ key }) => key !== "fit"),
+      ]
+    : getFacts(move, context)
 
   return {
     kind: move.kind,
@@ -156,6 +174,7 @@ export function describeMove(move: PlannedMove, context: AnalysisContext): MoveV
     edgeIds: chain.slice(1).flatMap((id, index) => findEdge(context, chain[index], id)?.id ?? []),
     person: context.nodeById.get(move.personId)?.label ?? "",
     partner: context.nodeById.get(partnerId)?.label ?? "",
-    facts: getFacts(move, context).slice(0, MOVE_FACT_LIMIT),
+    facts: facts.slice(0, MOVE_FACT_LIMIT),
+    aim,
   }
 }

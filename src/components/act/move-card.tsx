@@ -133,7 +133,7 @@ export function MoveCard({ move, active, onSelect, onResolve, onSkip }: MoveCard
               </span>
               {active && (
                 <span className="text-text-main/80 text-app-xs mt-1.5 block leading-relaxed text-pretty">
-                  {t(`hints.${move.kind}`, names)}
+                  {move.aim ? t(`aims.${move.aim}`, names) : t(`hints.${move.kind}`, names)}
                 </span>
               )}
             </>

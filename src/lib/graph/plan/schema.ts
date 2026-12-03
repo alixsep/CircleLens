@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import {
   DEFAULT_ANALYSIS_WEIGHTS,
+  GOALS,
   MOVE_OUTCOMES,
   PAIR_MOVES,
   REPLY_MEMORY,
@@ -51,6 +52,7 @@ export const PlanSchema = z.object({
   week: WeekSchema.optional(),
   history: z.array(WeekRecordSchema).max(PLAN_HISTORY_LIMIT),
   replies: z.record(nodeId, z.array(ReplySchema).max(REPLY_MEMORY.count)).default({}),
+  focus: z.object({ personId: nodeId, goal: z.enum(GOALS) }).optional(),
 })
 
 export type Move = z.infer<typeof MoveSchema>

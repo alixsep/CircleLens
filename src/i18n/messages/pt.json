@@ -13,7 +13,8 @@
       "map": "Mapear",
       "estimate": "Estimar",
       "analyze": "Analisar",
-      "act": "Agir"
+      "act": "Agir",
+      "focus": "Foco"
     },
     "quickGuideVisualSelf": "Você",
     "quickGuideVisualPerson": "Pessoa",
@@ -48,6 +49,8 @@
     },
     "quickGuideAnalysisTitle": "4. Encontre o próximo passo útil",
     "quickGuideAnalysisBody": "Analisar mostra seis lentes sobre sua rede: afinidade, caminhos calorosos, risco de ponte, reciprocidade, laços adormecidos e cobertura. Agir as transforma em uma a cinco jogadas para esta semana. Faça-as na vida real, marque como cada pessoa respondeu e seu mapa se atualiza sozinho.",
+    "quickGuideFocusTitle": "5. Alcance uma pessoa",
+    "quickGuideFocusBody": "Escolha alguém que você quer alcançar. O CircleLens encontra os caminhos mais calorosos pelas pessoas que você conhece e coloca o próximo passo de cada um no topo do seu plano semanal.",
     "quickGuideControlsTitle": "Controles do canvas",
     "quickGuideControls": "Arraste para mover · role ou faça pinça para ampliar · selecione uma pessoa ou linha para editar.",
     "quickGuideCaveat": "São estimativas próprias e pontos de conversa, não provas de intenção, consentimento ou obrigação."
@@ -91,7 +94,11 @@
       "bottom": "Embaixo",
       "left": "Esquerda",
       "right": "Direita"
-    }
+    },
+    "focus": "Foco",
+    "actions": "Ações",
+    "search": "Buscar pessoas",
+    "noMatches": "Ninguém encontrado"
   },
   "Graph": {
     "nodeName": "Nome",
@@ -170,7 +177,9 @@
     "deleteNode": "Excluir pessoa",
     "backToNode": "Voltar à pessoa",
     "backToGuide": "Voltar ao guia rápido",
-    "delete": "Excluir"
+    "delete": "Excluir",
+    "focus": "Focar",
+    "focusOn": "Focar em {person}"
   },
   "Analysis": {
     "title": "Lentes de decisão",
@@ -277,12 +286,32 @@
       "negative": "Saldo negativo",
       "reciprocated": "Caloroso da última vez",
       "secondChance": "Uma resposta fria, tente de novo",
-      "coldTwice": "Duas respostas frias seguidas"
+      "coldTwice": "Duas respostas frias seguidas",
+      "toward": "Rumo a {value}"
     },
     "outcomes": {
       "warm": "Resposta calorosa",
       "neutral": "Neutro",
       "cold": "Resposta fria"
+    },
+    "aims": {
+      "warmUp": "Retome o contato com {person} primeiro. É mais fácil pedir uma apresentação quando o laço está aquecido.",
+      "wealth": "Conte a {partner} no que você está trabalhando e prepare uma pergunta específica para {person}. Um conselho é mais fácil de dar do que um favor.",
+      "social": "Sugira um programa do qual {person} participe em vez de uma apresentação formal. Tempo juntos soa mais natural.",
+      "status": "Dê a {partner} um motivo claro para fazer a apresentação e leve algo que você possa oferecer a {person} em troca."
     }
+  },
+  "Focus": {
+    "goal": "Objetivo",
+    "routes": "{count, plural, =0 {Nenhum caminho ainda} one {# caminho} other {# caminhos}}",
+    "connected": "Conectado",
+    "intros": "{count, plural, one {A # apresentação} other {A # apresentações}}",
+    "next": "Próximo: {step}",
+    "talkedToday": "Falei com {person} hoje",
+    "exit": "Sair do foco",
+    "empty": "Escolha uma pessoa que você quer alcançar. Clique com o botão direito nela no mapa, ou toque e segure em uma tela sensível ao toque, e escolha Focar em.",
+    "noRoute": "Ninguém que você conhece liga você a {person} ainda. Conecte essa pessoa a quem a conhece, e o caminho mais caloroso aparece aqui.",
+    "reached": "Você está conectado a {person}. Seu plano semanal mantém o laço aquecido daqui em diante.",
+    "routeList": "Caminhos até {person}"
   }
 }

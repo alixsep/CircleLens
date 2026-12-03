@@ -41,6 +41,11 @@ export async function openWorkspace(page: Page, path = "/") {
   await page.waitForLoadState("domcontentloaded")
 }
 
+export async function openView(page: Page, name: string) {
+  await page.getByRole("button", { name: "Actions" }).click()
+  await page.getByRole("menuitem", { name }).click()
+}
+
 export async function waitForEnglishWorkspace(page: Page) {
   await expect(page.getByRole("button", { name: "Menu" })).toBeVisible({
     timeout: 10_000,

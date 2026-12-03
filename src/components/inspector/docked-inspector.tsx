@@ -7,6 +7,7 @@ import { ChevronDown, ChevronLeft } from "lucide-react"
 
 import { ActPanel } from "@/components/act/act-panel"
 import { AnalysisPanel } from "@/components/analysis/analysis-panel"
+import { FocusPanel } from "@/components/focus/focus-panel"
 import {
   InspectorBar,
   InspectorBarButton,
@@ -24,7 +25,7 @@ import type { InspectorDock } from "@/store/use-workspace-store"
 
 const INSPECTOR_CONTENT_ID = "circlelens-inspector-content"
 const SIDE_DOCK_CLASS_NAME =
-  "inspector:top-12 inspector:bottom-3 inspector:mx-0 inspector:h-auto inspector:w-100 inspector:translate-y-0 inspector:rounded-2xl inspector:shadow-[0_18px_60px_rgba(0,0,0,0.4)]"
+  "inspector:top-12 inspector:bottom-auto inspector:mx-0 inspector:h-auto inspector:w-100 inspector:translate-y-0 inspector:rounded-2xl inspector:shadow-[0_18px_60px_rgba(0,0,0,0.4)]"
 const SIDE_EXPANDED_CLASS_NAME = "inspector:max-h-[calc(100dvh-3.75rem)]"
 const SIDE_COLLAPSED_CLASS_NAME = "inspector:max-h-12"
 
@@ -85,16 +86,13 @@ export function DockedInspector() {
   }, [openSelection, selectionKey, setExpanded, view])
 
   const isPanelView = view !== "selection"
-  const title =
-    view === "analysis"
-      ? navigationT("analysis")
-      : view === "act"
-        ? navigationT("act")
-        : activeNode
-          ? activeNode.label
-          : activeEdge
-            ? navigationT("edgeInspector")
-            : navigationT("nothingSelected")
+  const title = isPanelView
+    ? navigationT(view)
+    : activeNode
+      ? activeNode.label
+      : activeEdge
+        ? navigationT("edgeInspector")
+        : navigationT("nothingSelected")
 
   const hasBackButton = isPanelView || Boolean(activeEdge && returnNodeId)
 
@@ -163,6 +161,8 @@ export function DockedInspector() {
           <AnalysisPanel />
         ) : view === "act" ? (
           <ActPanel />
+        ) : view === "focus" ? (
+          <FocusPanel />
         ) : activeNode && !activeEdge ? (
           <NodeEditor node={activeNode} store={store} />
         ) : activeEdge ? (

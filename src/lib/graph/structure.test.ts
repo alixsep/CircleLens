@@ -201,6 +201,19 @@ describe("graph structure", () => {
     expect(GraphSchema.safeParse({ ...graph, plan: { ...graph.plan, week } }).success).toBe(false)
   })
 
+  it("only focuses on someone else in the graph", () => {
+    const graph = createTestGraph()
+    const focusOn = (personId: string) =>
+      GraphSchema.safeParse({
+        ...graph,
+        plan: { ...graph.plan, focus: { personId, goal: "status" } },
+      }).success
+
+    expect(focusOn("n2")).toBe(true)
+    expect(focusOn("n1")).toBe(false)
+    expect(focusOn("n9")).toBe(false)
+  })
+
   it("resolves relationships without depending on edge direction", () => {
     const edge = createTestGraph().edges[0]
 

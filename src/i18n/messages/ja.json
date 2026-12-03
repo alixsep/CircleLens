@@ -13,7 +13,8 @@
       "map": "マップ",
       "estimate": "推定",
       "analyze": "分析",
-      "act": "行動"
+      "act": "行動",
+      "focus": "フォーカス"
     },
     "quickGuideVisualSelf": "あなた",
     "quickGuideVisualPerson": "人物",
@@ -48,6 +49,8 @@
     },
     "quickGuideAnalysisTitle": "4. 次に役立つ一歩を見つける",
     "quickGuideAnalysisBody": "分析はネットワークを6つのレンズで示します。目標適合、温かいルート、橋渡しリスク、互恵性、休眠中の関係、カバー範囲です。実行はそれを今週の1〜5個のアクションにします。現実で実行し、相手の反応をタップすれば、マップが自動で更新されます。",
+    "quickGuideFocusTitle": "5. 一人に近づく",
+    "quickGuideFocusBody": "近づきたい人を選びましょう。CircleLensは知り合いを通じた最も温かいルートを見つけ、それぞれの次の一歩を今週のプランの先頭に置きます。",
     "quickGuideControlsTitle": "キャンバス操作",
     "quickGuideControls": "ドラッグで移動 · スクロールまたはピンチで拡大縮小 · 人物や線を選択して編集します。",
     "quickGuideCaveat": "これは自己推定と対話のきっかけであり、意図・同意・義務の証明ではありません。"
@@ -91,7 +94,11 @@
       "bottom": "下",
       "left": "左",
       "right": "右"
-    }
+    },
+    "focus": "フォーカス",
+    "actions": "アクション",
+    "search": "人を検索",
+    "noMatches": "該当する人がいません"
   },
   "Graph": {
     "nodeName": "名前",
@@ -170,7 +177,9 @@
     "deleteNode": "人物を削除",
     "backToNode": "人物に戻る",
     "backToGuide": "クイックガイドに戻る",
-    "delete": "削除"
+    "delete": "削除",
+    "focus": "フォーカス",
+    "focusOn": "{person}にフォーカス"
   },
   "Analysis": {
     "title": "意思決定レンズ",
@@ -277,12 +286,32 @@
       "negative": "差し引きマイナス",
       "reciprocated": "前回は温かい反応",
       "secondChance": "一度冷たい反応、もう一度",
-      "coldTwice": "2回続けて冷たい反応"
+      "coldTwice": "2回続けて冷たい反応",
+      "toward": "{value}へ"
     },
     "outcomes": {
       "warm": "温かい反応",
       "neutral": "普通",
       "cold": "冷たい反応"
+    },
+    "aims": {
+      "warmUp": "まず{person}と連絡を取り直しましょう。関係が温かいほうが紹介を頼みやすくなります。",
+      "wealth": "取り組んでいることを{partner}に伝え、{person}への具体的な質問を一つ用意しましょう。頼みごとより助言のほうが応じやすいものです。",
+      "social": "改まった紹介ではなく、{person}も参加する予定を提案しましょう。同じ時間を過ごすほうが自然です。",
+      "status": "{partner}が紹介しやすい明確な理由を伝え、{person}へのお返しにできることを用意しましょう。"
     }
+  },
+  "Focus": {
+    "goal": "目標",
+    "routes": "{count, plural, =0 {まだルートなし} other {#本のルート}}",
+    "connected": "つながり済み",
+    "intros": "{count, plural, other {あと#回の紹介}}",
+    "next": "次: {step}",
+    "talkedToday": "今日{person}と話した",
+    "exit": "フォーカスを終了",
+    "empty": "つながりたい人を一人選びましょう。マップでその人を右クリック(タッチ画面では長押し)して「フォーカス」を選びます。",
+    "noRoute": "{person}につながる知り合いはまだいません。その人を知っている人と結ぶと、最も温かいルートがここに表示されます。",
+    "reached": "{person}とつながっています。ここからは週間プランが関係を温かく保ちます。",
+    "routeList": "{person}へのルート"
   }
 }

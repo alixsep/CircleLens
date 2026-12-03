@@ -18,7 +18,7 @@ describe("TopBar", () => {
       </NextIntlClientProvider>,
     )
 
-    for (const label of ["Menu", "Add person", "Analyze", "Language"]) {
+    for (const label of ["Menu", "Add person", "Actions", "Language"]) {
       expect(screen.getByRole("button", { name: label })).toHaveClass("cursor-pointer")
     }
 

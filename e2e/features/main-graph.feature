@@ -5,6 +5,11 @@ Feature: Main graph canvas
     When I select graph node "Mina" from the canvas
     Then I should inspect node "Mina"
 
+  Scenario: Searching for a person by name opens them in the inspector
+    Given I open the English workspace with a saved graph named "Mina"
+    When I search for "min" and choose "Mina"
+    Then I should inspect node "Mina"
+
   Scenario: User adds a person exactly where the canvas context menu was opened
     Given I start with a fresh browser graph
     When I open the English workspace
