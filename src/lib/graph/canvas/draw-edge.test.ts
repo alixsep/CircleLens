@@ -37,24 +37,15 @@ function createContext() {
 }
 
 describe("drawEdge", () => {
-  it("draws an opaque displaced analysis lane without a gradient", () => {
+  it("draws one line styled by strength and selection", () => {
     const ctx = createContext()
 
-    drawEdge(
-      ctx,
-      edge,
-      new Map(nodes.map((node) => [node.id, node])),
-      null,
-      { kind: "warmPath", color: "#22d3ee" },
-      900,
-    )
+    drawEdge(ctx, edge, new Map(nodes.map((node) => [node.id, node])), "e1")
 
-    expect(ctx.stroke).toHaveBeenCalledTimes(2)
-    expect(ctx.strokeStyle).toBe("#22d3ee")
-    expect(ctx.globalAlpha).toBe(1)
-
-    const moveCalls = vi.mocked(ctx.moveTo).mock.calls
-    expect(moveCalls[0]).toEqual([0, 0])
-    expect(moveCalls[1]).not.toEqual([0, 0])
+    expect(ctx.stroke).toHaveBeenCalledTimes(1)
+    expect(ctx.strokeStyle).toBe("#fff")
+    expect(ctx.lineWidth).toBe(1.5)
+    expect(vi.mocked(ctx.moveTo).mock.calls[0]).toEqual([0, 0])
+    expect(vi.mocked(ctx.lineTo).mock.calls[0]).toEqual([100, 0])
   })
 })

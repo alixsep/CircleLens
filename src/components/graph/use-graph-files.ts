@@ -19,7 +19,7 @@ export function useGraphFiles() {
   const exportGraph = () => {
     const state = useGraphStore.getState()
     const data = JSON.stringify(
-      createGraphData(state.nodeIdCounter, state.nodes, state.edges),
+      createGraphData(state.nodeIdCounter, state.nodes, state.edges, state.plan),
       null,
       2,
     )

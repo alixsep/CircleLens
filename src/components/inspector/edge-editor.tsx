@@ -7,7 +7,7 @@ import { SliderField } from "@/components/ui/slider-field"
 import { LEVERAGE_RANGE } from "@/lib/graph/structure"
 
 import { EdgeVisualizer } from "./edge-visualizer"
-import { InspectorGrid, InspectorSection } from "./inspector-shell"
+import { InspectorFooter, InspectorGrid, InspectorSection } from "./inspector-shell"
 
 import type { GraphEdge } from "@/lib/graph/structure"
 import type { GraphState } from "@/store/use-graph-store"
@@ -71,7 +71,7 @@ export const EdgeEditor: FC<EdgeEditorProps> = ({ edge, store }) => {
   const targetLabel =
     store.nodes.find((node) => node.id === edge.target)?.label ?? graphT("unknownNode")
   return (
-    <InspectorGrid className="inspector:h-62 inspector:grid-cols-2">
+    <InspectorGrid className="@inspector:h-62 @inspector:grid-cols-2">
       <InspectorSection className="flex flex-col justify-center gap-3">
         <div className="flex min-w-0 flex-col items-center">
           <SliderField
@@ -119,15 +119,16 @@ export const EdgeEditor: FC<EdgeEditorProps> = ({ edge, store }) => {
         <div className="text-text-muted text-app-xs mt-1 w-full text-center leading-relaxed italic">
           {getEdgeDescription(graphT, edge.type)}
         </div>
-        <ConfirmableButton
-          className="mt-auto"
-          fullWidth
-          confirmLabel={actionsT("confirmDelete")}
-          icon={<Trash2 size={12} />}
-          onConfirm={() => store.deleteEdge(edge.id)}
-        >
-          <span>{actionsT("delete")}</span>
-        </ConfirmableButton>
+        <InspectorFooter>
+          <ConfirmableButton
+            fullWidth
+            confirmLabel={actionsT("confirmDelete")}
+            icon={<Trash2 size={12} />}
+            onConfirm={() => store.deleteEdge(edge.id)}
+          >
+            <span>{actionsT("delete")}</span>
+          </ConfirmableButton>
+        </InspectorFooter>
       </InspectorSection>
     </InspectorGrid>
   )

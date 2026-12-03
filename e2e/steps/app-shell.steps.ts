@@ -13,8 +13,8 @@ Given("I use a tablet viewport", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 900 })
 })
 
-When("I expand the bottom inspector", async ({ page }) => {
-  await page.getByTestId("bottom-inspector-toggle").click()
+When("I expand the inspector", async ({ page }) => {
+  await page.getByTestId("inspector-toggle").click()
 })
 
 When("I choose French from the language menu", async ({ page }) => {
@@ -30,10 +30,7 @@ Then("I should see the English workspace shell", async ({ page }) => {
   await waitForEnglishWorkspace(page)
   await expect(page.getByText("CircleLens", { exact: true })).toBeVisible()
   await expect(page.getByLabel("Interactive relationship network")).toBeVisible()
-  await expect(page.getByTestId("bottom-inspector-toggle")).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  )
+  await expect(page.getByTestId("inspector-toggle")).toHaveAttribute("aria-expanded", "false")
 })
 
 Then("I should see the Persian workspace shell in right-to-left mode", async ({ page }) => {
@@ -42,17 +39,14 @@ Then("I should see the Persian workspace shell in right-to-left mode", async ({ 
   await expect(page.getByLabel("شبکه تعاملی روابط")).toBeVisible()
 })
 
-Then("the bottom inspector should be collapsed", async ({ page }) => {
-  await expect(page.getByTestId("bottom-inspector-toggle")).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  )
-  await expect(page.getByTestId("bottom-inspector-content")).toHaveClass(/pointer-events-none/)
+Then("the inspector should be collapsed", async ({ page }) => {
+  await expect(page.getByTestId("inspector-toggle")).toHaveAttribute("aria-expanded", "false")
+  await expect(page.getByTestId("inspector-content")).toHaveClass(/pointer-events-none/)
 })
 
-Then("the bottom inspector content should be expanded", async ({ page }) => {
-  await expect(page.getByTestId("bottom-inspector-toggle")).toHaveAttribute("aria-expanded", "true")
-  await expect(page.getByTestId("bottom-inspector-content")).not.toHaveClass(/pointer-events-none/)
+Then("the inspector content should be expanded", async ({ page }) => {
+  await expect(page.getByTestId("inspector-toggle")).toHaveAttribute("aria-expanded", "true")
+  await expect(page.getByTestId("inspector-content")).not.toHaveClass(/pointer-events-none/)
 })
 
 Then("I should see the French workspace shell", async ({ page }) => {
@@ -73,11 +67,12 @@ Then("the mobile top bar controls should remain available", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Menu" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Add person" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Analyze" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Act" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Language" })).toBeVisible()
 })
 
 Then("the mobile bottom inspector should remain inside the viewport", async ({ page }) => {
-  const inspector = page.getByTestId("bottom-inspector-content").locator("..")
+  const inspector = page.getByTestId("inspector-content").locator("..")
   await expect
     .poll(async () => {
       const box = await inspector.boundingBox()
@@ -86,17 +81,17 @@ Then("the mobile bottom inspector should remain inside the viewport", async ({ p
     .toBeLessThanOrEqual(844)
 
   const box = await inspector.boundingBox()
-  if (!box) throw new Error("Bottom inspector is not visible")
+  if (!box) throw new Error("Inspector is not visible")
 
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.width).toBeLessThanOrEqual(390)
 })
 
-Then("the bottom inspector should not overflow horizontally", async ({ page }) => {
-  const content = page.getByTestId("bottom-inspector-content")
+Then("the inspector should not overflow horizontally", async ({ page }) => {
+  const content = page.getByTestId("inspector-content")
   const inspector = content.locator("..")
   const box = await inspector.boundingBox()
-  if (!box) throw new Error("Bottom inspector is not visible")
+  if (!box) throw new Error("Inspector is not visible")
 
   expect(box.x).toBeGreaterThanOrEqual(16)
   expect(box.width).toBeLessThanOrEqual(788)
@@ -104,7 +99,7 @@ Then("the bottom inspector should not overflow horizontally", async ({ page }) =
 })
 
 Then("the localized analysis should remain inside the inspector", async ({ page }) => {
-  const content = page.getByTestId("bottom-inspector-content")
+  const content = page.getByTestId("inspector-content")
   const title = page.getByText("لنزهای تصمیم‌گیری", { exact: true })
   await expect(title).toBeVisible()
 
@@ -115,4 +110,37 @@ Then("the localized analysis should remain inside the inspector", async ({ page 
   expect(titleBox.x).toBeGreaterThanOrEqual(contentBox.x)
   expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(contentBox.x + contentBox.width)
   expect(await content.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+})
+
+Given("I prefer the inspector docked on the {string}", async ({ page }, dock: string) => {
+  await page.addInitScript(
+    (value) => localStorage.setItem("circlelens_inspector_dock", value),
+    dock,
+  )
+})
+
+When("I dock the inspector to the {string}", async ({ page }, dock: string) => {
+  await page.getByRole("button", { name: "Menu" }).click()
+  await page.getByRole("menuitemradio", { name: new RegExp(dock, "i") }).click()
+})
+
+When("I reload the English workspace", async ({ page }) => {
+  await page.reload()
+  await waitForEnglishWorkspace(page)
+})
+
+Then("the inspector should be docked on the {string}", async ({ page }, dock: string) => {
+  const inspector = page.getByTestId("inspector-content").locator("..")
+  const viewport = page.viewportSize()
+  if (!viewport) throw new Error("Viewport size is unknown")
+
+  await expect
+    .poll(async () => {
+      const box = await inspector.boundingBox()
+      if (!box) return false
+
+      const nearEdge = dock === "left" ? box.x < 24 : viewport.width - (box.x + box.width) < 24
+      return nearEdge && box.width <= 420 && box.height > viewport.height / 2
+    })
+    .toBe(true)
 })

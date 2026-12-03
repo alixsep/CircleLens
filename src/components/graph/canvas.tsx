@@ -337,6 +337,9 @@ export function GraphCanvas() {
     let physicsActive = true
     let lastNodes = useGraphStore.getState().nodes
     let lastEdges = useGraphStore.getState().edges
+    let highlightKey = ""
+    let highlightStartedAt = 0
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
     const canvas = canvasRef.current
     if (!canvas) return
@@ -418,6 +421,16 @@ export function GraphCanvas() {
         accumulatorMs = 0
       }
 
+      const highlight = useWorkspaceStore.getState().analysisHighlight
+      const nextHighlightKey = highlight
+        ? [highlight.color, ...highlight.nodeIds, ...highlight.edgeIds].join("|")
+        : ""
+
+      if (nextHighlightKey !== highlightKey) {
+        highlightKey = nextHighlightKey
+        highlightStartedAt = timestamp
+      }
+
       drawGraph(
         ctx,
         clientWidth,
@@ -430,8 +443,11 @@ export function GraphCanvas() {
         state.selectedEdgeId,
         document.documentElement.dir === "rtl" ? "rtl" : "ltr",
         selfBadge,
-        useWorkspaceStore.getState().analysisHighlight,
-        timestamp,
+        highlight && {
+          highlight,
+          age: timestamp - highlightStartedAt,
+          animated: !reducedMotion.matches,
+        },
       )
 
       state.saveGraphIfDirty()

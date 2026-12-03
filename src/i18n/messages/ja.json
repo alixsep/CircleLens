@@ -9,7 +9,12 @@
     "quickGuideTitle": "クイックガイド",
     "quickGuideIntro": "CircleLens は身近な人々を実用的な関係マップに変えます。相手がもたらすもの、つながりの近さ、次に取れそうな現実的な一歩を推定します。",
     "quickGuideFlowLabel": "CircleLens の流れ",
-    "quickGuideFlow": { "map": "マップ", "estimate": "推定", "analyze": "分析", "act": "行動" },
+    "quickGuideFlow": {
+      "map": "マップ",
+      "estimate": "推定",
+      "analyze": "分析",
+      "act": "行動"
+    },
     "quickGuideVisualSelf": "あなた",
     "quickGuideVisualPerson": "人物",
     "quickGuideVisualCaption": "人物、つながり、周囲の文脈を一緒に見えるようにします。",
@@ -18,13 +23,21 @@
     "quickGuideMetricsTitle": "2. 3つの結果を推定する",
     "quickGuideMetricsBody": "固定された人物像ではなく、現在のプロフィールを0〜5で推定します。",
     "quickGuideMetrics": {
-      "wealth": { "label": "富", "range": "0〜5", "description": "資源、アクセス、稼ぐ力" },
+      "wealth": {
+        "label": "富",
+        "range": "0〜5",
+        "description": "資源、アクセス、稼ぐ力"
+      },
       "social": {
         "label": "社交 / 恋愛",
         "range": "0〜5",
         "description": "つながり、魅力、関係の広がり"
       },
-      "status": { "label": "地位", "range": "0〜5", "description": "知名度、信頼性、影響力" }
+      "status": {
+        "label": "地位",
+        "range": "0〜5",
+        "description": "知名度、信頼性、影響力"
+      }
     },
     "quickGuideLeverageTitle": "3. 方向ごとのレバレッジを記録する",
     "quickGuideLeverageBody": "双方が相手にどう感じているかを−2から+2で記録します。−2は極端な嫌悪、0は中立、+2は非常に好意的な感情です。",
@@ -34,7 +47,7 @@
       "positive": "+2 好意"
     },
     "quickGuideAnalysisTitle": "4. 次に役立つ一歩を見つける",
-    "quickGuideAnalysisBody": "分析は目標適合、信頼経路、橋渡しリスク、相互性、休眠中の関係、ネットワーク範囲の6つを比較します。結果から具体的で相手を尊重した一歩を選びます。",
+    "quickGuideAnalysisBody": "分析はネットワークを6つのレンズで示します。目標適合、温かいルート、橋渡しリスク、互恵性、休眠中の関係、カバー範囲です。実行はそれを今週の1〜5個のアクションにします。現実で実行し、相手の反応をタップすれば、マップが自動で更新されます。",
     "quickGuideControlsTitle": "キャンバス操作",
     "quickGuideControls": "ドラッグで移動 · スクロールまたはピンチで拡大縮小 · 人物や線を選択して編集します。",
     "quickGuideCaveat": "これは自己推定と対話のきっかけであり、意図・同意・義務の証明ではありません。"
@@ -46,7 +59,7 @@
     "hints": {
       "addPerson": "キャンバスの空白を右クリックすると、その位置に人物を追加できます",
       "editRelationship": "関係を選択すると、強さと双方向それぞれの感情を編集できます",
-      "analyze": "分析で信頼経路、橋のリスク、休眠関係、ネットワーク範囲を確認できます",
+      "analyze": "分析で6つのレンズを確認し、実行で今週のアクションを進めましょう",
       "exportBackup": "グラフはこのブラウザ内に保存されます。定期的に JSON バックアップを書き出してください",
       "saveLayout": "物理配置が使いやすい状態に落ち着いたら、現在の配置を保存してください",
       "editPerson": "人物を選択すると、名前と現在の W/R/S 推定値を更新できます"
@@ -71,7 +84,14 @@
     "github": "GitHub",
     "language": "言語",
     "analysis": "ネットワーク分析",
-    "nothingSelected": "人物または関係を選択"
+    "nothingSelected": "人物または関係を選択",
+    "act": "週間プラン",
+    "dockLabel": "パネルの位置",
+    "docks": {
+      "bottom": "下",
+      "left": "左",
+      "right": "右"
+    }
   },
   "Graph": {
     "nodeName": "名前",
@@ -84,8 +104,19 @@
     "newNode": "新しい人物",
     "personEditorHelp": "分かりやすい名前を使ってください。推定値はこのブラウザ内に保存されます。",
     "currentEstimates": "現在の推定値",
-    "initialNodes": { "me": "自分", "targetA": "連絡先 A", "targetB": "連絡先 B" },
-    "attributes": { "wealth": "富 (W)", "socialRomantic": "社交・恋愛 (R)", "status": "地位 (S)" },
+    "lastContact": "最後の連絡",
+    "contactToday": "今日",
+    "contactUnlogged": "連絡の記録なし",
+    "initialNodes": {
+      "me": "自分",
+      "targetA": "連絡先 A",
+      "targetB": "連絡先 B"
+    },
+    "attributes": {
+      "wealth": "富 (W)",
+      "socialRomantic": "社交・恋愛 (R)",
+      "status": "地位 (S)"
+    },
     "leverageDirectionLabel": "{source} が {target} に抱く感情",
     "leverageDescriptions": {
       "veryNegative": "{source} は {target} に非常に否定的な感情を抱いています。",
@@ -127,6 +158,7 @@
     "saveLayout": "現在の配置を保存",
     "resetView": "表示を中央へ",
     "analyze": "分析",
+    "act": "実行",
     "addPerson": "人物を追加",
     "addPersonHere": "ここに人物を追加",
     "inspectPerson": "{person} を確認",
@@ -143,8 +175,10 @@
   "Analysis": {
     "title": "意思決定レンズ",
     "subtitle": "ネットワークを6つの局所的で説明可能な視点から確認",
-    "lensCount": "6レンズ",
-    "nextMove": "おすすめの一歩",
+    "findingCount": "{count, plural, =0 {問題なし} other {#件}}",
+    "findingPosition": "{index} / {total}",
+    "previousFinding": "前の結果",
+    "nextFinding": "次の結果",
     "preferenceTitle": "関心のバランス",
     "preferenceHelp": "今より重視する方向へ点を移動してください。",
     "preferenceAriaLabel": "目標バランス：富 {wealth} パーセント、社交 {social} パーセント、地位 {status} パーセント",
@@ -152,41 +186,103 @@
     "socialLabel": "社交",
     "statusLabel": "地位",
     "snapToTwelfths": "12分の1の比率にスナップ",
-    "priority": "{score}/100",
-    "clear": "安定",
-    "notEnoughData": "分析を始めるには人物を1人以上追加してください。",
     "disclaimer": "結果は予測ではなく、対話のきっかけとして扱ってください。推定値は意図・同意・義務を証明しません。",
-    "types": {
+    "lenses": {
       "goalFit": {
         "title": "目標との適合",
-        "action": "{person} が現在の W/R/S バランスに最も合っています。双方に役立つ具体的な次の会話を一つ決めましょう。",
+        "direct": "{person}は今の目標に{fit}%適合しており、すでに強さ{strength}/5でつながっています。双方に役立つ具体的な次の一歩を提案しましょう。",
+        "indirect": "{person}は今の目標に{fit}%適合しています。{intermediary}経由で届くので、明確な理由を添えて紹介を頼みましょう。",
+        "unreachable": "{person}は今の目標に{fit}%適合していますが、まだ誰もあなたとつないでいません。連絡する前に共通の接点を探しましょう。",
         "clear": "人物と推定値を追加すると目標との適合を比較できます。"
       },
       "warmPath": {
         "title": "信頼経路",
-        "action": "{intermediary} を通じて {person} に到達できます。背景のある紹介は、一方的な接触より適切です。",
+        "found": "{intermediary}経由で{person}(適合度{fit}%)に届きます。具体的な理由を添えて紹介を頼みましょう。温かいルートは冷たいメッセージに勝ります。",
         "clear": "間接的な機会はまだ見えません。到達可能な人物はすべて直接のつながりです。"
       },
       "bridgeRisk": {
         "title": "橋の耐障害性",
-        "action": "{person} が {first} と {second} を橋渡ししています。双方に有益なら、直接の関係が一人の仲介者への依存を減らします。",
-        "clear": "現在のグラフに、単一の仲介者への明確な依存は見られません。"
+        "found": "{person}は{count, plural, other {#人}}への唯一のルートで、その中に{dependent}がいます。{dependent}と直接知り合うか、別のルートを作りましょう。一度の不和で切り離されないように。",
+        "clear": "誰かへの唯一のルートになっている関係はありません。"
       },
       "reciprocityGap": {
         "title": "相互性の差",
-        "action": "{source} と {target} の方向別感情に最大の差があります。推定を見直し、期待や境界を明確にしてください。",
+        "credit": "{person}はあなたがその人を評価する以上にあなたを評価しています。好意の蓄えがあるので、今なら明確で公正なお願いが歓迎されます。",
+        "debt": "あなたは{person}を、相手があなたを評価する以上に評価しています。さらに頼む前に待ち、まず与えましょう。",
         "clear": "記録された方向別感情は現在均衡しています。"
       },
       "dormantTie": {
         "title": "休眠中の関係",
-        "action": "{person} は目標に関連しますが、関係の強さは {strength}/5 です。負担のない連絡で、今も相互価値があるか確認できます。",
-        "clear": "再活性化を優先すべき弱いつながりや知人関係はありません。"
+        "quiet": "{person}(適合度{fit}%)とは{days}日連絡がなく、この関係の通常のリズム{cadence}日を超えています。具体的で負担のない連絡をしましょう。",
+        "unlogged": "{person}(適合度{fit}%)との連絡はまだ記録されていません。連絡して記録すれば、CircleLensがリズムを追跡できます。",
+        "clear": "すべての直接の関係が通常のリズム内で連絡を取り合っています。"
       },
       "coverage": {
         "title": "ネットワーク範囲",
-        "action": "{person} は主要な到達可能成分の外にいます（全 {components} 成分）。この推定を頼る前に不足する現実の背景を追加してください。",
+        "found": "{person}(適合度{fit}%)はマップ上にいますが、あなたが届く誰ともつながっていません。実在する関係を追加するか、共通の接点を探しましょう。",
         "clear": "グラフ内の全員が到達可能なネットワークにつながっています。"
       }
+    }
+  },
+  "Act": {
+    "title": "今週",
+    "day": "{total}日中{day}日目",
+    "movesPerWeek": "週あたりのアクション数",
+    "capital": "ネットワーク資本",
+    "capitalChange": "今週 {change}",
+    "capitalTrend": "過去{count}週間のネットワーク資本: {values}",
+    "streak": "連続",
+    "streakDetail": "{count, plural, other {週連続}}",
+    "done": "完了",
+    "progress": "{done}/{total}",
+    "daysLeft": "{days, plural, other {残り#日}}",
+    "empty": "人を追加して自分とつなげましょう。最初のアクションがここに表示されます。",
+    "caughtUp": "全員と連絡が取れています。つながりの時期が来たら、新しいアクションがここに表示されます。",
+    "weekDone": "すべてのアクションが完了しました。新しい週は{days, plural, other {#日後}}に始まります。",
+    "howDidTheyRespond": "相手の反応は?",
+    "markDone": "完了",
+    "skip": "今週はスキップ",
+    "recorded": "記録しました",
+    "undo": "元に戻す",
+    "undoUnavailable": "他の編集後は元に戻せません",
+    "nothingToSwap": "今週はほかに合うアクションがないため、このまま残ります",
+    "titles": {
+      "keep": "{person}に連絡する",
+      "give": "まず{person}に何かを提供する",
+      "ask": "{person}に助けを求める",
+      "revive": "{person}と再びつながる",
+      "introduce": "{partner}に{person}を紹介してもらう",
+      "broker": "{person}と{partner}を引き合わせる",
+      "letGo": "{person}から距離を置く"
+    },
+    "hints": {
+      "keep": "近しい関係も連絡がなければ薄れます。具体的なメッセージを一通送るだけで温かさを保てます。",
+      "give": "協力は気前のよい最初の一手から始まります。情報、紹介、本当の手助けを提供し、まだ何も求めないでください。",
+      "ask": "{person}はあなたがこれまで頼んだ以上にあなたを評価しています。好意があるうちに、明確で具体的なお願いをひとつしましょう。",
+      "revive": "休眠中の関係はしばしば最も新しい情報をもたらします。覚えていることに触れ、何が変わったか尋ねましょう。",
+      "introduce": "温かい紹介は冷たいメッセージに勝ります。{person}にも役立つ一文の理由を{partner}に伝えましょう。",
+      "broker": "{person}と{partner}は別々の輪にいます。二人をつなぐと、あなたは双方が覚えている架け橋になります。",
+      "letGo": "この関係は得るものより失うものが多いです。投資をやめましょう。完了すると知り合いに下がります。"
+    },
+    "facts": {
+      "fit": "適合度 {value}%",
+      "worth": "失うと資本が {value} 減る",
+      "quiet": "{value, plural, =0 {今日連絡済み} other {#日連絡なし}}",
+      "unlogged": "連絡の記録なし",
+      "onlyRoute": "{value, plural, other {#人への唯一のルート}}",
+      "via": "{value}経由",
+      "theyValueYou": "相手のほうが評価",
+      "youValueThem": "あなたのほうが評価",
+      "separateCircles": "別々の輪",
+      "negative": "差し引きマイナス",
+      "reciprocated": "前回は温かい反応",
+      "secondChance": "一度冷たい反応、もう一度",
+      "coldTwice": "2回続けて冷たい反応"
+    },
+    "outcomes": {
+      "warm": "温かい反応",
+      "neutral": "普通",
+      "cold": "冷たい反応"
     }
   }
 }

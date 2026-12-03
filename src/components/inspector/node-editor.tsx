@@ -8,9 +8,11 @@ import { SliderField } from "@/components/ui/slider-field"
 import { TextInput } from "@/components/ui/text-input"
 import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
 import { getOppositeNodeId, ME_NODE_ID, NODE_METRIC_RANGES } from "@/lib/graph/structure"
+import { useGraphStore } from "@/store/use-graph-store"
 
 import { ConnectionCard } from "./connection-card"
-import { InspectorGrid, InspectorSection } from "./inspector-shell"
+import { ContactField } from "./contact-field"
+import { InspectorFooter, InspectorGrid, InspectorSection } from "./inspector-shell"
 
 import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
 import type { GraphState } from "@/store/use-graph-store"
@@ -28,6 +30,7 @@ type NodeEditorProps = {
 export const NodeEditor: FC<NodeEditorProps> = ({ node, store }) => {
   const actionsT = useTranslations("Actions")
   const graphT = useTranslations("Graph")
+  const connectingMode = useGraphStore((state) => state.connectingMode)
   const getConnectionTarget = (edge: GraphEdge) => {
     const targetId = getOppositeNodeId(edge, node.id)
 
@@ -46,7 +49,7 @@ export const NodeEditor: FC<NodeEditorProps> = ({ node, store }) => {
     })
 
   return (
-    <InspectorGrid className="inspector:h-62 inspector:grid-cols-3">
+    <InspectorGrid className="@inspector:h-62 @inspector:grid-cols-3">
       <InspectorSection className="flex min-h-0 flex-col">
         <div className="text-text-muted text-app-sm tracking-control mb-1 uppercase">
           <span>{graphT("nodeName")}</span>
@@ -63,15 +66,25 @@ export const NodeEditor: FC<NodeEditorProps> = ({ node, store }) => {
           {graphT("personEditorHelp")}
         </p>
         {node.id !== ME_NODE_ID && (
-          <ConfirmableButton
-            className="mt-auto"
-            fullWidth
-            confirmLabel={actionsT("confirmDelete")}
-            icon={<Trash2 size={12} />}
-            onConfirm={() => store.deleteNode(node.id)}
-          >
-            <span>{actionsT("deleteNode")}</span>
-          </ConfirmableButton>
+          <>
+            <div className="text-text-muted text-app-sm tracking-control mt-3 mb-1 uppercase">
+              {graphT("lastContact")}
+            </div>
+            <ContactField
+              value={node.lastContact}
+              onChange={(lastContact) => store.updateNode(node.id, { lastContact })}
+            />
+            <InspectorFooter>
+              <ConfirmableButton
+                fullWidth
+                confirmLabel={actionsT("confirmDelete")}
+                icon={<Trash2 size={12} />}
+                onConfirm={() => store.deleteNode(node.id)}
+              >
+                <span>{actionsT("deleteNode")}</span>
+              </ConfirmableButton>
+            </InspectorFooter>
+          </>
         )}
       </InspectorSection>
 
@@ -108,7 +121,7 @@ export const NodeEditor: FC<NodeEditorProps> = ({ node, store }) => {
         />
       </InspectorSection>
 
-      <InspectorSection className="inspector:min-h-0 flex min-h-48 flex-col">
+      <InspectorSection className="@inspector:min-h-0 flex min-h-48 flex-col">
         <div className="text-text-muted text-app-sm tracking-control mb-2 uppercase">
           {graphT("connections")}
         </div>
@@ -125,12 +138,12 @@ export const NodeEditor: FC<NodeEditorProps> = ({ node, store }) => {
         </div>
 
         <Button
-          active={store.connectingMode}
+          active={connectingMode}
           fullWidth
-          icon={store.connectingMode ? undefined : <Plus size={12} />}
-          onClick={() => store.setConnectingMode(!store.connectingMode)}
+          icon={connectingMode ? undefined : <Plus size={12} />}
+          onClick={() => store.setConnectingMode(!connectingMode)}
         >
-          {store.connectingMode ? (
+          {connectingMode ? (
             <span>{actionsT("selectTarget")}</span>
           ) : (
             <span>{actionsT("addConnection")}</span>

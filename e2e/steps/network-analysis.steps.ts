@@ -8,17 +8,18 @@ When("I open network analysis", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Network Analysis" })).toBeVisible()
 })
 
-When("I inspect the {string} recommendation", async ({ page }, title: string) => {
-  await page.getByRole("button", { name: new RegExp(title, "i") }).click()
-})
-
-When("I move the interest balance toward social", async ({ page }) => {
+When("I move the interest balance toward wealth", async ({ page }) => {
   const triangle = page.getByRole("application", { name: /^Goal balance:/ })
   await triangle.focus()
-  await triangle.press("ArrowRight")
-  await triangle.press("ArrowRight")
-  await triangle.press("ArrowRight")
-  await triangle.press("ArrowRight")
+  for (let step = 0; step < 4; step += 1) await triangle.press("ArrowLeft")
+})
+
+When("I open the {string} lens", async ({ page }, title: string) => {
+  await page.getByRole("button", { name: new RegExp(`^${title}`) }).click()
+})
+
+When("I go to the next finding", async ({ page }) => {
+  await page.getByRole("button", { name: "Next finding" }).click()
 })
 
 When("I enable twelfth-proportion snapping", async ({ page }) => {
@@ -26,26 +27,8 @@ When("I enable twelfth-proportion snapping", async ({ page }) => {
   if ((await magnet.getAttribute("aria-pressed")) !== "true") await magnet.click()
 })
 
-When("I go back from network analysis", async ({ page }) => {
+When("I go back to the quick guide", async ({ page }) => {
   await page.getByRole("button", { name: "Back to Quick Guide" }).click()
-})
-
-Then("I should see six recommendation lenses", async ({ page }) => {
-  for (const title of [
-    "Goal fit",
-    "Warm path",
-    "Bridge resilience",
-    "Reciprocity gap",
-    "Dormant tie",
-    "Network coverage",
-  ]) {
-    await expect(page.getByRole("button", { name: new RegExp(title, "i") })).toBeVisible()
-  }
-})
-
-Then("goal fit should recommend {string}", async ({ page }, person: string) => {
-  await page.getByRole("button", { name: /Goal fit/i }).click()
-  await expect(page.getByText(new RegExp(`Prioritize ${person}:`))).toBeVisible()
 })
 
 Then(
@@ -68,11 +51,19 @@ Then("I should see the quick guide", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Quick Guide" })).toBeVisible()
 })
 
-Then(
-  "the warm path should connect {string} to {string}",
-  async ({ page }, intermediary: string, person: string) => {
-    await expect(
-      page.getByText(new RegExp(`Reach ${person} through ${intermediary}`)),
-    ).toBeVisible()
-  },
-)
+Then("I should see the six analysis lenses", async ({ page }) => {
+  for (const title of [
+    "Goal fit",
+    "Warm path",
+    "Bridge resilience",
+    "Reciprocity gap",
+    "Dormant tie",
+    "Network coverage",
+  ]) {
+    await expect(page.getByRole("button", { name: new RegExp(`^${title}`) })).toBeVisible()
+  }
+})
+
+Then("the analysis should say {string}", async ({ page }, text: string) => {
+  await expect(page.getByText(text)).toBeVisible()
+})

@@ -2,7 +2,20 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { BarChart3, Download, Languages, Menu, Plus, RotateCcw, Save, Upload } from "lucide-react"
+import {
+  BarChart3,
+  Download,
+  Languages,
+  ListChecks,
+  Menu,
+  PanelBottom,
+  PanelLeft,
+  PanelRight,
+  Plus,
+  RotateCcw,
+  Save,
+  Upload,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { useGraphFiles } from "@/components/graph/use-graph-files"
@@ -10,6 +23,7 @@ import { CircleLensIcon } from "@/components/top-bar/circlelens-icon"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -20,20 +34,28 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { getLocaleDirection, LOCALE_NAMES, SUPPORTED_LOCALES } from "@/i18n/locales"
 import { usePathname, useRouter } from "@/i18n/navigation"
+import { getWeekProgress } from "@/lib/graph/plan"
 import { DEFAULT_CAMERA } from "@/lib/graph/structure"
 import { cn } from "@/lib/utils"
 import { useGraphStore } from "@/store/use-graph-store"
-import { useWorkspaceStore } from "@/store/use-workspace-store"
+import { INSPECTOR_DOCKS, useWorkspaceStore } from "@/store/use-workspace-store"
 
 import packageJson from "../../../package.json"
 
 import type { AppLocale } from "@/i18n/locales"
+import type { InspectorDock } from "@/store/use-workspace-store"
 import type { LucideIcon } from "lucide-react"
 
 const toolbarButtonClassName =
   "text-text-muted hover:text-text-main text-app-sm inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 transition-colors focus-visible:outline-none"
 const menuTriggerClassName = cn(toolbarButtonClassName, "data-[state=open]:text-text-main")
 const GITHUB_URL = "https://github.com/alixsep/CircleLens"
+
+const DOCK_ICONS = {
+  bottom: PanelBottom,
+  left: PanelLeft,
+  right: PanelRight,
+} as const satisfies Record<InspectorDock, LucideIcon>
 
 function GitHubIcon() {
   return (
@@ -51,12 +73,12 @@ function GitHubIcon() {
 function ToolButton({
   icon: Icon,
   label,
-  className,
+  badge,
   onClick,
 }: {
   icon: LucideIcon
   label: string
-  className?: string
+  badge?: string
   onClick: () => void
 }) {
   return (
@@ -65,11 +87,14 @@ function ToolButton({
         <button
           type="button"
           aria-label={label}
-          className={cn(toolbarButtonClassName, className)}
+          className={toolbarButtonClassName}
           onClick={onClick}
         >
           <Icon className="size-3.5" />
           <span className="hidden md:inline">{label}</span>
+          {badge && (
+            <span className="text-app-xs hidden tabular-nums opacity-70 sm:inline">{badge}</span>
+          )}
         </button>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
@@ -81,6 +106,7 @@ function ToolButton({
 export function TopBar() {
   const locale = useLocale() as AppLocale
   const actionsT = useTranslations("Actions")
+  const actT = useTranslations("Act")
   const navigationT = useTranslations("Navigation")
   const notificationsT = useTranslations("Notifications")
   const graphT = useTranslations("Graph")
@@ -88,6 +114,10 @@ export function TopBar() {
   const router = useRouter()
   const { fileInputRef, exportGraph, importGraph } = useGraphFiles()
   const openAnalysis = useWorkspaceStore((state) => state.openAnalysis)
+  const openAct = useWorkspaceStore((state) => state.openAct)
+  const inspectorDock = useWorkspaceStore((state) => state.inspectorDock)
+  const setInspectorDock = useWorkspaceStore((state) => state.setInspectorDock)
+  const week = useGraphStore((state) => state.plan.week)
 
   const addPerson = () => {
     useGraphStore.getState().addNode(graphT("newNode"))
@@ -131,6 +161,25 @@ export function TopBar() {
               <DropdownMenuItem onSelect={resetView}>
                 <RotateCcw className="size-3.5" /> {actionsT("resetView")}
               </DropdownMenuItem>
+              <DropdownMenuGroup className="inspector:block hidden">
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>{navigationT("dockLabel")}</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={inspectorDock}
+                  onValueChange={(dock) => setInspectorDock(dock as InspectorDock)}
+                >
+                  {INSPECTOR_DOCKS.map((dock) => {
+                    const Icon = DOCK_ICONS[dock]
+
+                    return (
+                      <DropdownMenuRadioItem key={dock} value={dock} className="gap-2">
+                        <Icon className="size-3.5" />
+                        {navigationT(`docks.${dock}`)}
+                      </DropdownMenuRadioItem>
+                    )
+                  })}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => fileInputRef.current?.click()}>
                 <Upload className="size-3.5" /> {actionsT("import")}
@@ -145,6 +194,12 @@ export function TopBar() {
 
           <ToolButton icon={Plus} label={actionsT("addPerson")} onClick={addPerson} />
           <ToolButton icon={BarChart3} label={actionsT("analyze")} onClick={openAnalysis} />
+          <ToolButton
+            icon={ListChecks}
+            label={actionsT("act")}
+            badge={week?.moves.length ? actT("progress", getWeekProgress(week)) : undefined}
+            onClick={openAct}
+          />
         </div>
 
         <div

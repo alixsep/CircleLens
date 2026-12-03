@@ -1,10 +1,20 @@
 {
-  "App": { "metadata": { "title": "CircleLens", "description": "交互式人际关系图谱" } },
+  "App": {
+    "metadata": {
+      "title": "CircleLens",
+      "description": "交互式人际关系图谱"
+    }
+  },
   "Home": {
     "quickGuideTitle": "快速指南",
     "quickGuideIntro": "CircleLens 将你周围的人变成一张实用的关系地图。估计每个人能带来的资源、彼此的连接程度，以及可能存在的下一步行动。",
     "quickGuideFlowLabel": "CircleLens 工作流程",
-    "quickGuideFlow": { "map": "建立地图", "estimate": "估值", "analyze": "分析", "act": "行动" },
+    "quickGuideFlow": {
+      "map": "建立地图",
+      "estimate": "估值",
+      "analyze": "分析",
+      "act": "行动"
+    },
     "quickGuideVisualSelf": "你",
     "quickGuideVisualPerson": "人物",
     "quickGuideVisualCaption": "让人物、关系和周围背景同时保持可见。",
@@ -13,13 +23,21 @@
     "quickGuideMetricsTitle": "2. 估计三个结果",
     "quickGuideMetricsBody": "用 0–5 估计当前状态，不要把它当成固定身份。",
     "quickGuideMetrics": {
-      "wealth": { "label": "财富", "range": "0–5", "description": "资源、机会或赚钱能力" },
+      "wealth": {
+        "label": "财富",
+        "range": "0–5",
+        "description": "资源、机会或赚钱能力"
+      },
       "social": {
         "label": "社交 / 情感",
         "range": "0–5",
         "description": "连接、吸引力和关系触达范围"
       },
-      "status": { "label": "地位", "range": "0–5", "description": "可见度、可信度或影响力" }
+      "status": {
+        "label": "地位",
+        "range": "0–5",
+        "description": "可见度、可信度或影响力"
+      }
     },
     "quickGuideLeverageTitle": "3. 记录有方向的影响力",
     "quickGuideLeverageBody": "记录双方分别如何看待对方，范围为 −2 到 +2。−2 是极度反感，0 是中立，+2 是非常正面的感觉。",
@@ -29,7 +47,7 @@
       "positive": "+2 喜爱"
     },
     "quickGuideAnalysisTitle": "4. 找到下一步有用的行动",
-    "quickGuideAnalysisBody": "分析会比较六个视角：目标匹配、熟人路径、桥接风险、互惠差距、休眠关系和网络覆盖。用结果选择具体且尊重对方的下一步。",
+    "quickGuideAnalysisBody": "分析以六个视角呈现你的人脉:目标匹配、温暖路径、桥梁风险、互惠、沉睡关系和覆盖范围。行动把它们变成本周的一到五个行动。在现实中完成它们,点选对方的反应,地图就会自动更新。",
     "quickGuideControlsTitle": "画布操作",
     "quickGuideControls": "拖动可平移 · 滚动或双指缩放 · 选择人物或连线进行编辑。",
     "quickGuideCaveat": "这些是自我估值和对话提示，不是意图、同意或义务的证明。"
@@ -41,7 +59,7 @@
     "hints": {
       "addPerson": "在画布空白处右键，即可把人物添加在准确位置",
       "editRelationship": "选择一段关系，可编辑强度和双方各自的感受",
-      "analyze": "使用分析查看熟人路径、桥接风险、休眠关系和网络覆盖",
+      "analyze": "用分析查看六个视角,再用行动完成本周的行动",
       "exportBackup": "图谱只保存在此浏览器中，请定期导出 JSON 备份",
       "saveLayout": "物理布局稳定到合适位置后，请保存当前布局",
       "editPerson": "选择任意人物，即可更新姓名和当前的 W/R/S 估值"
@@ -66,7 +84,14 @@
     "github": "GitHub",
     "language": "语言",
     "analysis": "网络分析",
-    "nothingSelected": "选择一个人物或关系"
+    "nothingSelected": "选择一个人物或关系",
+    "act": "每周计划",
+    "dockLabel": "面板位置",
+    "docks": {
+      "bottom": "底部",
+      "left": "左侧",
+      "right": "右侧"
+    }
   },
   "Graph": {
     "nodeName": "姓名",
@@ -79,8 +104,19 @@
     "newNode": "新人物",
     "personEditorHelp": "使用你熟悉的名字。估值仅保存在此浏览器中。",
     "currentEstimates": "当前估值",
-    "initialNodes": { "me": "我", "targetA": "联系人 A", "targetB": "联系人 B" },
-    "attributes": { "wealth": "财富 (W)", "socialRomantic": "社交/情感 (R)", "status": "地位 (S)" },
+    "lastContact": "上次联系",
+    "contactToday": "今天",
+    "contactUnlogged": "未记录联系",
+    "initialNodes": {
+      "me": "我",
+      "targetA": "联系人 A",
+      "targetB": "联系人 B"
+    },
+    "attributes": {
+      "wealth": "财富 (W)",
+      "socialRomantic": "社交/情感 (R)",
+      "status": "地位 (S)"
+    },
     "leverageDirectionLabel": "{source} 对 {target} 的感受",
     "leverageDescriptions": {
       "veryNegative": "{source} 对 {target} 的感受非常负面。",
@@ -122,6 +158,7 @@
     "saveLayout": "保存当前布局",
     "resetView": "居中视图",
     "analyze": "分析",
+    "act": "行动",
     "addPerson": "添加人物",
     "addPersonHere": "在此添加人物",
     "inspectPerson": "查看 {person}",
@@ -138,8 +175,10 @@
   "Analysis": {
     "title": "决策视角",
     "subtitle": "从六个局部、可解释的角度观察你的网络",
-    "lensCount": "6 个视角",
-    "nextMove": "建议行动",
+    "findingCount": "{count, plural, =0 {无问题} other {# 项发现}}",
+    "findingPosition": "{index} / {total}",
+    "previousFinding": "上一项发现",
+    "nextFinding": "下一项发现",
     "preferenceTitle": "兴趣权衡",
     "preferenceHelp": "将圆点移向你目前更重视的方向。",
     "preferenceAriaLabel": "目标权重：财富 {wealth}%，社交 {social}%，地位 {status}%",
@@ -147,41 +186,103 @@
     "socialLabel": "社交",
     "statusLabel": "地位",
     "snapToTwelfths": "吸附到十二分之一比例",
-    "priority": "{score}/100",
-    "clear": "稳定",
-    "notEnoughData": "请至少添加一个人物后开始分析。",
     "disclaimer": "请将这些结果视为对话提示，而非预测。估值不能证明他人的意图、同意或义务。",
-    "types": {
+    "lenses": {
       "goalFit": {
         "title": "目标匹配",
-        "action": "{person} 与你当前的 W/R/S 权重最匹配。为双方确定一次具体且有价值的后续交流。",
+        "direct": "{person} 与你当前目标的匹配度为 {fit}%,你们已以 {strength}/5 的强度相连。提出一个具体、对双方都有用的下一步。",
+        "indirect": "{person} 与你当前目标的匹配度为 {fit}%。你可以通过 {intermediary} 联系到对方;带着明确理由请求引荐。",
+        "unreachable": "{person} 与你当前目标的匹配度为 {fit}%,但目前还没有人把你们连起来。联系之前先寻找共同的背景。",
         "clear": "添加人物和估值后即可比较目标匹配度。"
       },
       "warmPath": {
         "title": "熟人路径",
-        "action": "可通过 {intermediary} 联系到 {person}。有共同背景的介绍比未经请求的接触更合适。",
+        "found": "通过 {intermediary} 联系 {person}(匹配度 {fit}%)。带着具体理由请求引荐;温暖的路径胜过冷冰冰的消息。",
         "clear": "目前没有可见的间接机会；所有可达人物都与你直接相连。"
       },
       "bridgeRisk": {
         "title": "桥接韧性",
-        "action": "{person} 连接着 {first} 与 {second}。若对双方都有益，建立直接联系可以减少对单一中间人的依赖。",
-        "clear": "当前图谱中没有明显的单一中间人依赖。"
+        "found": "{person} 是你通往 {count, plural, other {# 人}}的唯一途径,其中包括 {dependent}。直接认识 {dependent},或建立第二条途径,以免一次不和就把你隔开。",
+        "clear": "没有哪段关系是你通往某人的唯一途径。"
       },
       "reciprocityGap": {
         "title": "互惠差距",
-        "action": "{source} 与 {target} 的双向感受差异最大。重新检查估值，并明确双方的期待或边界。",
+        "credit": "{person} 对你的重视超过你对其的重视。你积累了好感;现在提出一个清晰、公平的请求会受欢迎。",
+        "debt": "你对 {person} 的重视超过对方对你的重视。先别再提要求,先付出。",
         "clear": "当前记录的双向感受较为均衡。"
       },
       "dormantTie": {
         "title": "休眠关系",
-        "action": "{person} 与你的目标相关，但关系强度仅为 {strength}/5。一次无压力的问候可以确认它是否仍有双向价值。",
-        "clear": "目前没有值得优先重新激活的弱关系或熟人关系。"
+        "quiet": "{person}(匹配度 {fit}%)已经 {days} 天没有联系,超过了这段关系通常 {cadence} 天的节奏。发一条具体、没有压力的问候。",
+        "unlogged": "还没有记录与 {person}(匹配度 {fit}%)的联系。问候一下并记录下来,让 CircleLens 跟踪节奏。",
+        "clear": "每段直接关系都在通常的节奏内保持了联系。"
       },
       "coverage": {
         "title": "网络覆盖",
-        "action": "{person} 位于你的主要可达网络之外（共 {components} 个连通部分）。在依赖该估值前，请补充缺失的现实背景。",
+        "found": "{person}(匹配度 {fit}%)在你的地图上,但与你能联系到的任何人都没有连接。添加真实存在的关系,或寻找共同背景。",
         "clear": "图谱中的所有人物都与你的可达网络相连。"
       }
+    }
+  },
+  "Act": {
+    "title": "本周",
+    "day": "第 {day} 天,共 {total} 天",
+    "movesPerWeek": "每周行动数",
+    "capital": "人脉资本",
+    "capitalChange": "本周 {change}",
+    "capitalTrend": "过去 {count} 周的人脉资本:{values}",
+    "streak": "连续",
+    "streakDetail": "{count, plural, other {周连续完成}}",
+    "done": "已完成",
+    "progress": "{done}/{total}",
+    "daysLeft": "{days, plural, other {剩余 # 天}}",
+    "empty": "添加人物并把他们连接到你。你的第一批行动会出现在这里。",
+    "caughtUp": "你和所有人都保持着联系。等到需要维系某段关系时，新的行动会出现在这里。",
+    "weekDone": "所有行动都已完成。新的一周将在{days, plural, other { # 天}}后开始。",
+    "howDidTheyRespond": "对方反应如何?",
+    "markDone": "完成",
+    "skip": "本周跳过",
+    "recorded": "已记录",
+    "undo": "撤销",
+    "undoUnavailable": "进行其他编辑后无法撤销",
+    "nothingToSwap": "本周没有其他合适的行动，这一项会保留",
+    "titles": {
+      "keep": "问候 {person}",
+      "give": "先为 {person} 付出",
+      "ask": "向 {person} 求助",
+      "revive": "重新联系 {person}",
+      "introduce": "请 {partner} 把你介绍给 {person}",
+      "broker": "介绍 {person} 认识 {partner}",
+      "letGo": "与 {person} 保持距离"
+    },
+    "hints": {
+      "keep": "亲近的关系没有联系就会变淡。一条具体的消息就足以让这段关系保持温度。",
+      "give": "合作始于慷慨的第一步。分享一条线索、一次引荐或真正的帮助,暂时不要提任何要求。",
+      "ask": "{person} 对你的重视超过你向其提出的请求。趁好感还在,提出一个清晰具体的请求。",
+      "revive": "沉睡的关系往往带来最新的信息。提起一段共同的回忆,问问有什么变化。",
+      "introduce": "热情的引荐胜过冷冰冰的消息。给 {partner} 一句理由,最好也对 {person} 有帮助。",
+      "broker": "{person} 和 {partner} 处在不同的圈子。把他们连起来,你就成了双方都会记住的桥梁。",
+      "letGo": "这段关系付出多于回报。停止投入;完成此行动会把它降为点头之交。"
+    },
+    "facts": {
+      "fit": "匹配度 {value}%",
+      "worth": "失去将损失 {value} 资本",
+      "quiet": "{value, plural, =0 {今天已联系} other {# 天未联系}}",
+      "unlogged": "未记录联系",
+      "onlyRoute": "{value, plural, other {通往 # 人的唯一途径}}",
+      "via": "经由 {value}",
+      "theyValueYou": "对方更看重你",
+      "youValueThem": "你更看重对方",
+      "separateCircles": "不同圈子",
+      "negative": "总体为负",
+      "reciprocated": "上次反应热情",
+      "secondChance": "冷淡过一次,再试一次",
+      "coldTwice": "连续两次反应冷淡"
+    },
+    "outcomes": {
+      "warm": "反应热情",
+      "neutral": "一般",
+      "cold": "反应冷淡"
     }
   }
 }

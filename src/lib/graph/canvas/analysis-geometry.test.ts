@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { getAnalysisPathPoints, getAnalysisPathStyle } from "@/lib/graph/canvas/analysis-geometry"
+import {
+  getAnalysisPathPoints,
+  measurePolyline,
+  slicePolyline,
+} from "@/lib/graph/canvas/analysis-geometry"
 
 describe("analysis path geometry", () => {
-  it("uses a distinct restrained path style for different analysis lenses", () => {
-    expect(getAnalysisPathStyle("goalFit")).toBe("straight")
-    expect(getAnalysisPathStyle("warmPath")).toBe("wave")
-    expect(getAnalysisPathStyle("bridgeRisk")).toBe("zigzag")
-    expect(getAnalysisPathStyle("reciprocityGap")).toBe("wave")
-  })
-
   it.each(["straight", "zigzag", "wave"] as const)(
     "builds a %s path in a displaced lane instead of on top of the base edge",
     (style) => {
@@ -32,5 +29,26 @@ describe("analysis path geometry", () => {
     expect(getAnalysisPathPoints({ sx: 4, sy: 8, tx: 4, ty: 8 }, "wave", "e2", 3, 22)).toEqual([
       { x: 4, y: 8 },
     ])
+  })
+
+  it("measures a polyline and slices any distance range out of it", () => {
+    const points = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 10 },
+    ]
+    const lengths = measurePolyline(points)
+
+    expect(lengths).toEqual([0, 10, 20])
+    expect(slicePolyline(points, lengths, 5, 15)).toEqual([
+      { x: 5, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 5 },
+    ])
+    expect(slicePolyline(points, lengths, -5, 4)).toEqual([
+      { x: 0, y: 0 },
+      { x: 4, y: 0 },
+    ])
+    expect(slicePolyline(points, lengths, 12, 12)).toEqual([])
   })
 })

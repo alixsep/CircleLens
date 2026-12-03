@@ -1,7 +1,6 @@
-import type { AnalysisKind } from "@/lib/graph/analysis"
+import type { HighlightPattern } from "@/lib/graph/analysis"
 
 export type AnalysisPathPoint = { x: number; y: number }
-export type AnalysisPathStyle = "straight" | "zigzag" | "wave"
 
 export type EdgeSegment = { sx: number; sy: number; tx: number; ty: number }
 
@@ -13,25 +12,10 @@ function hashSeed(seed: string) {
   return hash / 0xffffffff
 }
 
-/** Gives each analysis lens a small, legible line language without broad arcs. */
-export function getAnalysisPathStyle(kind: AnalysisKind): AnalysisPathStyle {
-  switch (kind) {
-    case "goalFit":
-    case "dormantTie":
-      return "straight"
-    case "warmPath":
-    case "reciprocityGap":
-      return "wave"
-    case "bridgeRisk":
-    case "coverage":
-      return "zigzag"
-  }
-}
-
 /** Builds a subtly moving, parallel analysis lane instead of repainting the base edge. */
 export function getAnalysisPathPoints(
   segment: EdgeSegment,
-  style: AnalysisPathStyle,
+  style: HighlightPattern,
   seed: string,
   amplitude: number,
   wavelength: number,
@@ -77,4 +61,48 @@ export function getAnalysisPathPoints(
   }
 
   return points
+}
+
+export function measurePolyline(points: AnalysisPathPoint[]) {
+  const lengths = [0]
+
+  for (let index = 1; index < points.length; index += 1) {
+    const previous = points[index - 1]
+    const point = points[index]
+    lengths.push(lengths[index - 1] + Math.hypot(point.x - previous.x, point.y - previous.y))
+  }
+
+  return lengths
+}
+
+function interpolate(a: AnalysisPathPoint, b: AnalysisPathPoint, ratio: number) {
+  return { x: a.x + (b.x - a.x) * ratio, y: a.y + (b.y - a.y) * ratio }
+}
+
+export function slicePolyline(
+  points: AnalysisPathPoint[],
+  lengths: number[],
+  from: number,
+  to: number,
+) {
+  const start = Math.max(0, from)
+  const end = Math.min(lengths[lengths.length - 1], to)
+  if (end <= start) return []
+
+  const pointAt = (distance: number) => {
+    const index = Math.max(
+      1,
+      lengths.findIndex((length) => length >= distance),
+    )
+    const span = lengths[index] - lengths[index - 1]
+
+    return interpolate(
+      points[index - 1],
+      points[index],
+      span === 0 ? 0 : (distance - lengths[index - 1]) / span,
+    )
+  }
+  const inner = points.filter((_, index) => lengths[index] > start && lengths[index] < end)
+
+  return [pointAt(start), ...inner, pointAt(end)]
 }

@@ -4,14 +4,14 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it } from "vitest"
 
-import { BottomInspector } from "@/components/inspector/bottom-inspector"
+import { DockedInspector } from "@/components/inspector/docked-inspector"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import messages from "@/i18n/messages/en.json"
 import { createInitialGraph, hydrateRuntimeNodes } from "@/lib/graph/structure"
 import { useGraphStore } from "@/store/use-graph-store"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
-describe("BottomInspector", () => {
+describe("DockedInspector", () => {
   beforeEach(() => {
     const graph = createInitialGraph({ me: "Me", targetA: "Ava", targetB: "Bea" })
     useGraphStore.setState({
@@ -34,7 +34,7 @@ describe("BottomInspector", () => {
     render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <TooltipProvider>
-          <BottomInspector />
+          <DockedInspector />
         </TooltipProvider>
       </NextIntlClientProvider>,
     )

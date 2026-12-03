@@ -1,36 +1,62 @@
 import { create } from "zustand"
 
-import { DEFAULT_ANALYSIS_WEIGHTS } from "@/lib/graph/analysis"
+import type { AnalysisHighlight } from "@/lib/graph/analysis"
 
-import type { AnalysisHighlight, AnalysisWeights } from "@/lib/graph/analysis"
+export type InspectorView = "selection" | "analysis" | "act"
+export type InspectorDock = "bottom" | "left" | "right"
 
-export type InspectorView = "selection" | "analysis"
+export const INSPECTOR_DOCKS = ["bottom", "left", "right"] as const satisfies InspectorDock[]
+
+const DOCK_STORAGE_KEY = "circlelens_inspector_dock"
+
+function readStoredDock() {
+  try {
+    return localStorage.getItem(DOCK_STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
+function storeDock(dock: InspectorDock) {
+  try {
+    localStorage.setItem(DOCK_STORAGE_KEY, dock)
+  } catch {
+    return
+  }
+}
 
 interface WorkspaceState {
   inspectorOpen: boolean
   inspectorView: InspectorView
-  analysisWeights: AnalysisWeights
+  inspectorDock: InspectorDock
   analysisHighlight: AnalysisHighlight | null
   setInspectorOpen: (open: boolean) => void
+  setInspectorDock: (dock: InspectorDock) => void
+  restoreInspectorDock: () => void
   openSelection: () => void
-  openGuide: () => void
   openAnalysis: () => void
-  setAnalysisWeights: (weights: AnalysisWeights) => void
+  openAct: () => void
   setAnalysisHighlight: (highlight: AnalysisHighlight | null) => void
   resetWorkspace: () => void
 }
 
-/** Transient shell and analysis presentation state; never persisted with graph data. */
 export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   inspectorOpen: false,
   inspectorView: "selection",
-  analysisWeights: DEFAULT_ANALYSIS_WEIGHTS,
+  inspectorDock: "bottom",
   analysisHighlight: null,
   setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
+  setInspectorDock: (inspectorDock) => {
+    set({ inspectorDock })
+    storeDock(inspectorDock)
+  },
+  restoreInspectorDock: () => {
+    const stored = INSPECTOR_DOCKS.find((dock) => dock === readStoredDock())
+    if (stored) set({ inspectorDock: stored })
+  },
   openSelection: () => set({ inspectorOpen: true, inspectorView: "selection" }),
-  openGuide: () => set({ inspectorOpen: true, inspectorView: "selection" }),
   openAnalysis: () => set({ inspectorOpen: true, inspectorView: "analysis" }),
-  setAnalysisWeights: (analysisWeights) => set({ analysisWeights }),
+  openAct: () => set({ inspectorOpen: true, inspectorView: "act" }),
   setAnalysisHighlight: (analysisHighlight) => set({ analysisHighlight }),
   resetWorkspace: () =>
     set({

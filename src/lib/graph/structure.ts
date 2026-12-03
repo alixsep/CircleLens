@@ -1,6 +1,11 @@
 import { z } from "zod"
 
-export const GRAPH_SCHEMA_VERSION = 2 as const
+import { getMovePeople } from "@/lib/graph/analysis/types"
+import { createInitialPlan, PlanSchema } from "@/lib/graph/plan/schema"
+
+import type { Plan } from "@/lib/graph/plan/schema"
+
+export const GRAPH_SCHEMA_VERSION = 3 as const
 
 export const NODE_METRIC_RANGES = {
   W: { min: 0, max: 5 },
@@ -21,6 +26,7 @@ export const NodeSchema = z.object({
   W: boundedInteger(NODE_METRIC_RANGES.W.min, NODE_METRIC_RANGES.W.max),
   S: boundedInteger(NODE_METRIC_RANGES.S.min, NODE_METRIC_RANGES.S.max),
   R: boundedInteger(NODE_METRIC_RANGES.R.min, NODE_METRIC_RANGES.R.max),
+  lastContact: z.iso.date().optional(),
 })
 
 /** Mutable force-layout state stored separately from person attributes. */
@@ -48,119 +54,153 @@ export const EdgeSchema = z.object({
 
 export const ME_NODE_ID = "n1"
 
-export const GraphSchema = z
-  .object({
-    schemaVersion: z.literal(GRAPH_SCHEMA_VERSION),
-    nodeIdCounter: z.number().int().nonnegative(),
-    nodes: z.array(NodeSchema).max(GRAPH_SIZE_LIMITS.nodes),
-    edges: z.array(EdgeSchema).max(GRAPH_SIZE_LIMITS.edges),
-    layout: z.object({
-      nodes: z.array(NodeLayoutSchema).max(GRAPH_SIZE_LIMITS.nodes),
-    }),
-  })
-  .superRefine((graph, ctx) => {
-    const nodeIds = new Set<string>()
-    const edgeIds = new Set<string>()
-    const edgeKeys = new Set<string>()
-    const layoutNodeIds = new Set<string>()
+const GraphContentSchema = z.object({
+  nodeIdCounter: z.number().int().nonnegative(),
+  nodes: z.array(NodeSchema).max(GRAPH_SIZE_LIMITS.nodes),
+  edges: z.array(EdgeSchema).max(GRAPH_SIZE_LIMITS.edges),
+  layout: z.object({
+    nodes: z.array(NodeLayoutSchema).max(GRAPH_SIZE_LIMITS.nodes),
+  }),
+})
 
-    graph.nodes.forEach((node, index) => {
-      if (nodeIds.has(node.id)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["nodes", index, "id"],
-          message: "Duplicate node id",
-        })
-      }
+const GraphV2Schema = GraphContentSchema.extend({ schemaVersion: z.literal(2) })
 
-      nodeIds.add(node.id)
-    })
+export const GraphSchema = GraphContentSchema.extend({
+  schemaVersion: z.literal(GRAPH_SCHEMA_VERSION),
+  plan: PlanSchema,
+}).superRefine((graph, ctx) => {
+  const nodeIds = new Set<string>()
+  const edgeIds = new Set<string>()
+  const edgeKeys = new Set<string>()
+  const layoutNodeIds = new Set<string>()
 
-    if (!nodeIds.has(ME_NODE_ID)) {
+  graph.nodes.forEach((node, index) => {
+    if (nodeIds.has(node.id)) {
       ctx.addIssue({
         code: "custom",
-        path: ["nodes"],
-        message: "The protected self node is required",
+        path: ["nodes", index, "id"],
+        message: "Duplicate node id",
       })
     }
 
-    graph.layout.nodes.forEach((layoutNode, index) => {
-      if (layoutNodeIds.has(layoutNode.nodeId)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["layout", "nodes", index, "nodeId"],
-          message: "Duplicate node layout",
-        })
-      }
+    nodeIds.add(node.id)
+  })
 
-      if (!nodeIds.has(layoutNode.nodeId)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["layout", "nodes", index, "nodeId"],
-          message: "Unknown layout node",
-        })
-      }
-
-      layoutNodeIds.add(layoutNode.nodeId)
+  if (!nodeIds.has(ME_NODE_ID)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["nodes"],
+      message: "The protected self node is required",
     })
+  }
 
-    graph.nodes.forEach((node, index) => {
-      if (!layoutNodeIds.has(node.id)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["nodes", index, "id"],
-          message: "Missing node layout",
-        })
-      }
-    })
+  graph.layout.nodes.forEach((layoutNode, index) => {
+    if (layoutNodeIds.has(layoutNode.nodeId)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["layout", "nodes", index, "nodeId"],
+        message: "Duplicate node layout",
+      })
+    }
 
-    graph.edges.forEach((edge, index) => {
-      if (edgeIds.has(edge.id)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["edges", index, "id"],
-          message: "Duplicate edge id",
-        })
-      }
+    if (!nodeIds.has(layoutNode.nodeId)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["layout", "nodes", index, "nodeId"],
+        message: "Unknown layout node",
+      })
+    }
 
-      edgeIds.add(edge.id)
+    layoutNodeIds.add(layoutNode.nodeId)
+  })
 
-      if (edge.source === edge.target) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["edges", index],
-          message: "Self-connections are not supported",
-        })
-      }
+  graph.nodes.forEach((node, index) => {
+    if (!layoutNodeIds.has(node.id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["nodes", index, "id"],
+        message: "Missing node layout",
+      })
+    }
+  })
 
-      if (!nodeIds.has(edge.source)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["edges", index, "source"],
-          message: "Unknown source node",
-        })
-      }
+  graph.edges.forEach((edge, index) => {
+    if (edgeIds.has(edge.id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["edges", index, "id"],
+        message: "Duplicate edge id",
+      })
+    }
 
-      if (!nodeIds.has(edge.target)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["edges", index, "target"],
-          message: "Unknown target node",
-        })
-      }
+    edgeIds.add(edge.id)
 
-      const edgeKey = getUndirectedEdgeKey(edge.source, edge.target)
-      if (edgeKeys.has(edgeKey)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["edges", index],
-          message: "Duplicate undirected connection",
-        })
-      }
+    if (edge.source === edge.target) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["edges", index],
+        message: "Self-connections are not supported",
+      })
+    }
 
-      edgeKeys.add(edgeKey)
+    if (!nodeIds.has(edge.source)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["edges", index, "source"],
+        message: "Unknown source node",
+      })
+    }
+
+    if (!nodeIds.has(edge.target)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["edges", index, "target"],
+        message: "Unknown target node",
+      })
+    }
+
+    const edgeKey = getUndirectedEdgeKey(edge.source, edge.target)
+    if (edgeKeys.has(edgeKey)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["edges", index],
+        message: "Duplicate undirected connection",
+      })
+    }
+
+    edgeKeys.add(edgeKey)
+  })
+
+  graph.plan.week?.moves.forEach((move, index) => {
+    if (getMovePeople(move).every((id) => nodeIds.has(id))) return
+
+    ctx.addIssue({
+      code: "custom",
+      path: ["plan", "week", "moves", index],
+      message: "Unknown person in weekly move",
     })
   })
+
+  graph.plan.week?.skipped.forEach((personId, index) => {
+    if (nodeIds.has(personId)) return
+
+    ctx.addIssue({
+      code: "custom",
+      path: ["plan", "week", "skipped", index],
+      message: "Unknown skipped person",
+    })
+  })
+
+  Object.keys(graph.plan.replies).forEach((personId) => {
+    if (nodeIds.has(personId)) return
+
+    ctx.addIssue({
+      code: "custom",
+      path: ["plan", "replies", personId],
+      message: "Unknown person in replies",
+    })
+  })
+})
 
 export type GraphNode = z.infer<typeof NodeSchema>
 export type GraphNodeLayout = z.infer<typeof NodeLayoutSchema>
@@ -248,6 +288,29 @@ export function getOppositeNodeId(edge: GraphEdge, nodeId: string) {
   return null
 }
 
+export function createEdge(
+  edges: GraphEdge[],
+  source: string,
+  target: string,
+  type: GraphEdge["type"] = 3,
+): GraphEdge {
+  const usedIds = new Set(edges.map((edge) => edge.id))
+  const highestId = edges.reduce((highest, edge) => {
+    const match = /^e(\d+)$/.exec(edge.id)
+
+    return match ? Math.max(highest, Number(match[1])) : highest
+  }, 0)
+  let idNumber = highestId + 1
+
+  while (usedIds.has(`e${idNumber}`)) idNumber += 1
+
+  return { id: `e${idNumber}`, source, target, type, leverage: { ...DEFAULT_EDGE_LEVERAGE } }
+}
+
+export function toDomainNode({ id, label, W, S, R, lastContact }: GraphNode): GraphNode {
+  return { id, label, W, S, R, lastContact }
+}
+
 /** Combines validated domain nodes with their mutable canvas layout. */
 export function hydrateRuntimeNodes(graph: GraphData): GraphRuntimeNode[] {
   const layoutByNodeId = new Map(
@@ -273,27 +336,30 @@ export function createGraphData(
   nodeIdCounter: number,
   nodes: GraphRuntimeNode[],
   edges: GraphEdge[],
+  plan: Plan,
 ): GraphData {
   return {
     schemaVersion: GRAPH_SCHEMA_VERSION,
     nodeIdCounter,
-    nodes: nodes.map(({ id, label, W, S, R }) => ({ id, label, W, S, R })),
+    nodes: nodes.map(toDomainNode),
     edges,
     layout: {
       nodes: nodes.map(({ id, x, y, vx, vy }) => ({ nodeId: id, x, y, vx, vy })),
     },
+    plan,
   }
 }
 
-/** Parses current graph data or migrates the pre-v2 combined node format. */
-export function parseGraphData(value: unknown): GraphData | null {
-  const current = GraphSchema.safeParse(value)
-  if (current.success) return current.data
+function migrateGraphData(value: unknown) {
+  const v2 = GraphV2Schema.safeParse(value)
+  if (v2.success) {
+    return { ...v2.data, schemaVersion: GRAPH_SCHEMA_VERSION, plan: createInitialPlan() }
+  }
 
   const legacy = LegacyGraphSchema.safeParse(value)
   if (!legacy.success) return null
 
-  const migrated = {
+  return {
     schemaVersion: GRAPH_SCHEMA_VERSION,
     nodeIdCounter: legacy.data.nodeIdCounter,
     nodes: legacy.data.nodes.map(({ id, label, W, S, R }) => ({ id, label, W, S, R })),
@@ -310,9 +376,16 @@ export function parseGraphData(value: unknown): GraphData | null {
         vy,
       })),
     },
+    plan: createInitialPlan(),
   }
+}
 
-  const validated = GraphSchema.safeParse(migrated)
+/** Parses current graph data or migrates the v2 and pre-v2 formats. */
+export function parseGraphData(value: unknown): GraphData | null {
+  const current = GraphSchema.safeParse(value)
+  if (current.success) return current.data
+
+  const validated = GraphSchema.safeParse(migrateGraphData(value))
   return validated.success ? validated.data : null
 }
 
@@ -353,5 +426,6 @@ export function createInitialGraph(labels: InitialGraphLabels): GraphData {
         { nodeId: INITIAL_TARGET_B_NODE_ID, x: -100, y: 150, vx: 0, vy: 0 },
       ],
     },
+    plan: createInitialPlan(),
   }
 }

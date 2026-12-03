@@ -1,7 +1,8 @@
 import { drawEdge } from "./draw-edge"
+import { drawHighlight } from "./draw-highlight"
 import { drawNode } from "./draw-node"
 
-import type { AnalysisHighlight } from "@/lib/graph/analysis"
+import type { HighlightFrame } from "./draw-highlight"
 import type { Camera, GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
 
 /**
@@ -23,8 +24,7 @@ export function drawGraph(
   selectedEdgeId: string | null,
   direction: CanvasDirection,
   selfBadge: string,
-  analysisHighlight: AnalysisHighlight | null = null,
-  timestamp = 0,
+  highlight: HighlightFrame | null = null,
 ) {
   ctx.clearRect(0, 0, width, height)
 
@@ -34,28 +34,13 @@ export function drawGraph(
   ctx.scale(camera.zoom, camera.zoom)
 
   for (const edge of edges) {
-    drawEdge(
-      ctx,
-      edge,
-      nodeMap,
-      selectedEdgeId,
-      analysisHighlight?.edgeIds.includes(edge.id)
-        ? { color: analysisHighlight.color, kind: analysisHighlight.kind }
-        : undefined,
-      timestamp,
-    )
+    drawEdge(ctx, edge, nodeMap, selectedEdgeId)
   }
 
+  if (highlight) drawHighlight(ctx, highlight, edges, nodeMap)
+
   for (const node of nodes) {
-    drawNode(
-      ctx,
-      node,
-      camera,
-      selectedNodeId,
-      direction,
-      selfBadge,
-      analysisHighlight?.nodeIds.includes(node.id) ? analysisHighlight.color : undefined,
-    )
+    drawNode(ctx, node, camera, selectedNodeId, direction, selfBadge)
   }
 
   ctx.restore()

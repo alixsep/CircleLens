@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vitest"
 
 import { NodeEditor } from "@/components/inspector/node-editor"
 import messages from "@/i18n/messages/en.json"
+import { toIsoDate } from "@/lib/date"
+import { createInitialPlan } from "@/lib/graph/plan"
 import { DEFAULT_CAMERA } from "@/lib/graph/structure"
 
 import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
@@ -39,6 +41,7 @@ function createStore(nodes: GraphRuntimeNode[], edges: GraphEdge[]): GraphState 
     nodeIdCounter: 10,
     nodes,
     edges,
+    plan: createInitialPlan(),
     camera: DEFAULT_CAMERA,
     selectedNodeId: "n1",
     selectedEdgeId: null,
@@ -46,9 +49,11 @@ function createStore(nodes: GraphRuntimeNode[], edges: GraphEdge[]): GraphState 
     draggedNodeId: null,
     connectingMode: false,
     graphDirty: false,
+    graphPersisted: false,
     persistenceIssue: null,
     autoSavePaused: false,
     loadGraph: vi.fn(),
+    reloadSavedGraph: vi.fn(),
     saveGraph: vi.fn(),
     saveGraphIfDirty: vi.fn(),
     importGraph: vi.fn(),
@@ -64,6 +69,12 @@ function createStore(nodes: GraphRuntimeNode[], edges: GraphEdge[]): GraphState 
     updateEdge: vi.fn(),
     updateEdgeLeverage: vi.fn(),
     deleteEdge: vi.fn(),
+    syncPlan: vi.fn(),
+    setMovesPerWeek: vi.fn(),
+    setPlanWeights: vi.fn(),
+    completeMove: vi.fn(),
+    undoMove: vi.fn(),
+    skipMove: vi.fn(),
   }
 }
 
@@ -110,7 +121,7 @@ describe("NodeEditor", () => {
     expect(connectionButtons.every((button) => button.classList.contains("w-full"))).toBe(true)
     expect(connectionButtons[0].parentElement).toHaveClass("grid-cols-2")
     expect(screen.getByPlaceholderText("Node Name").closest("div.grid")).toHaveClass(
-      "inspector:grid-cols-3",
+      "@inspector:grid-cols-3",
     )
   })
 
@@ -134,6 +145,21 @@ describe("NodeEditor", () => {
     await user.keyboard("{Enter}")
 
     expect(store.setSelection).toHaveBeenCalledWith(null, "e1")
+  })
+
+  it("records the last contact for other people but not for the self node", async () => {
+    const user = userEvent.setup()
+    const nodes = [createNode("n1", "Me"), createNode("n2", "Friend")]
+    const store = createStore(nodes, [])
+
+    const { unmount } = renderWithMessages(<NodeEditor node={nodes[1]} store={store} />)
+    expect(screen.getByRole("button", { name: /Last contact/ })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Today" }))
+    expect(store.updateNode).toHaveBeenCalledWith("n2", { lastContact: toIsoDate(new Date()) })
+    unmount()
+
+    renderWithMessages(<NodeEditor node={nodes[0]} store={store} />)
+    expect(screen.queryByRole("button", { name: /Last contact/ })).not.toBeInTheDocument()
   })
 
   it("keeps the self name editable", async () => {

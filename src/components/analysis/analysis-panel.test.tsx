@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { AnalysisPanel } from "@/components/analysis/analysis-panel"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import messages from "@/i18n/messages/en.json"
+import { LENS_STYLES } from "@/lib/graph/analysis"
 import { createInitialGraph, hydrateRuntimeNodes } from "@/lib/graph/structure"
 import { useGraphStore } from "@/store/use-graph-store"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
@@ -24,33 +25,52 @@ function renderPanel() {
 describe("AnalysisPanel", () => {
   beforeEach(() => {
     const graph = createInitialGraph({ me: "Me", targetA: "Wealth", targetB: "Social" })
-    useGraphStore.setState({ nodes: hydrateRuntimeNodes(graph), edges: graph.edges })
-    useWorkspaceStore.setState({
-      analysisWeights: { wealth: 1, social: 0, status: 0 },
+    useGraphStore.setState({
+      nodes: hydrateRuntimeNodes(graph),
+      edges: graph.edges,
+      plan: { ...graph.plan, weights: { wealth: 1, social: 0, status: 0 } },
     })
   })
 
-  it("shows six vertical lenses with a ten-dot priority meter", () => {
+  it("lists all six lenses and opens on the first one with findings", () => {
     renderPanel()
 
-    expect(screen.getAllByRole("button")).toHaveLength(7)
-    expect(screen.getAllByRole("img")).toHaveLength(6)
-    expect(screen.getByRole("button", { name: /Goal fit/i })).toBeVisible()
-    expect(screen.getByText("Suggested move")).toBeVisible()
-    expect(screen.getByRole("application").parentElement).not.toHaveClass("inspector:border-e")
-    expect(screen.getByRole("button", { name: "Snap to twelfth proportions" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    )
+    for (const title of [
+      "Goal fit",
+      "Warm path",
+      "Bridge resilience",
+      "Reciprocity gap",
+      "Dormant tie",
+      "Network coverage",
+    ]) {
+      expect(screen.getByRole("button", { name: new RegExp(title) })).toBeVisible()
+    }
+    expect(screen.getByRole("button", { name: /Goal fit/ })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByText(/Wealth fits what you want right now at 100%/)).toBeVisible()
+    expect(useWorkspaceStore.getState().analysisHighlight).toMatchObject({
+      ...LENS_STYLES.goalFit,
+      nodeIds: ["n1", "n2"],
+    })
   })
 
-  it("shows a practical readout for the selected lens", async () => {
+  it("steps through a lens's findings and highlights each one", async () => {
     const user = userEvent.setup()
     renderPanel()
 
-    await user.click(screen.getByRole("button", { name: /Dormant tie/i }))
+    expect(screen.getByRole("button", { name: "1 of 2" })).toHaveAttribute("aria-current", "true")
+    await user.click(screen.getByRole("button", { name: "Next finding" }))
 
-    expect(screen.getByText(/Reopen contact with/)).toBeVisible()
-    expect(screen.getByText(/let their response update your view/)).toBeVisible()
+    expect(screen.getByText(/Social fits what you want right now at 20%/)).toBeVisible()
+    expect(useWorkspaceStore.getState().analysisHighlight).toMatchObject({ nodeIds: ["n1", "n3"] })
+  })
+
+  it("explains a clear lens instead of inventing a finding", async () => {
+    const user = userEvent.setup()
+    renderPanel()
+
+    await user.click(screen.getByRole("button", { name: /Warm path/ }))
+
+    expect(screen.getByText(/No indirect opportunity is visible yet/)).toBeVisible()
+    expect(useWorkspaceStore.getState().analysisHighlight).toBeNull()
   })
 })

@@ -1,5 +1,5 @@
 import { canvasFontFamily } from "@/lib/fonts"
-import { ANALYSIS_RENDERING, ATTRIBUTE_COLORS, NODE_RENDERING } from "@/lib/graph/canvas/config"
+import { ATTRIBUTE_COLORS, NODE_RENDERING } from "@/lib/graph/canvas/config"
 import { HIT_RADIUS, ME_NODE_ID } from "@/lib/graph/structure"
 
 import type { Camera, GraphRuntimeNode } from "@/lib/graph/structure"
@@ -19,28 +19,10 @@ export function drawNode(
   selectedNodeId: string | null,
   direction: CanvasDirection,
   selfBadge: string,
-  analysisColor?: string,
 ) {
   ctx.save()
 
   const isSelected = n.id === selectedNodeId
-
-  if (analysisColor) {
-    ctx.beginPath()
-    ctx.arc(
-      n.x,
-      n.y,
-      NODE_RENDERING.BASE_RADIUS +
-        NODE_RENDERING.RING_SPACING * 3 +
-        ANALYSIS_RENDERING.NODE_RING_OFFSET,
-      0,
-      Math.PI * 2,
-    )
-    ctx.strokeStyle = analysisColor
-    ctx.globalAlpha = 1
-    ctx.lineWidth = ANALYSIS_RENDERING.NODE_RING_WIDTH
-    ctx.stroke()
-  }
 
   ctx.beginPath()
   ctx.arc(n.x, n.y, NODE_RENDERING.BASE_RADIUS, 0, Math.PI * 2)

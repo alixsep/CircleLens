@@ -15,3 +15,21 @@ const twMerge = extendTailwindMerge({
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
+
+const RTL_LETTER = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/u
+const LTR_LETTER = /(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff])\p{L}/u
+
+/** Isolates values written in the opposite direction so they cannot reorder the sentence. */
+export function isolateBidi<T extends Record<string, string | number>>(
+  values: T,
+  direction: "ltr" | "rtl",
+): T {
+  const foreignLetter = direction === "ltr" ? RTL_LETTER : LTR_LETTER
+
+  return Object.fromEntries(
+    Object.entries(values).map(([key, value]) => [
+      key,
+      typeof value === "string" && foreignLetter.test(value) ? `\u2068${value}\u2069` : value,
+    ]),
+  ) as T
+}

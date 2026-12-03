@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { createInitialPlan } from "@/lib/graph/plan"
 import {
   createInitialGraph,
   DEFAULT_CAMERA,
@@ -27,6 +28,7 @@ function resetStore() {
     nodeIdCounter: INITIAL_NODE_ID_COUNTER,
     nodes: [],
     edges: [],
+    plan: createInitialPlan(),
     camera: DEFAULT_CAMERA,
     selectedNodeId: null,
     selectedEdgeId: null,
@@ -34,6 +36,7 @@ function resetStore() {
     draggedNodeId: null,
     connectingMode: false,
     graphDirty: false,
+    graphPersisted: false,
     persistenceIssue: null,
     autoSavePaused: false,
   })
@@ -44,6 +47,7 @@ function loadGraphIntoStore(graph: GraphData) {
     nodeIdCounter: graph.nodeIdCounter,
     nodes: hydrateRuntimeNodes(graph),
     edges: graph.edges,
+    plan: graph.plan,
     graphDirty: false,
   })
 }
@@ -142,6 +146,38 @@ describe("useGraphStore", () => {
     expect(useGraphStore.getState().graphDirty).toBe(false)
   })
 
+  it("picks up another tab's save while keeping the camera and a surviving selection", () => {
+    const graph = createTestGraph()
+    const camera = { x: 40, y: -20, zoom: 2 }
+    loadGraphIntoStore(graph)
+    useGraphStore.setState({ camera, selectedNodeId: "n2", selectedEdgeId: graph.edges[0].id })
+
+    const otherTab = {
+      ...graph,
+      edges: [],
+      nodes: graph.nodes.map((node) => ({ ...node, label: `${node.label}!` })),
+    }
+    localStorage.setItem(GRAPH_STORAGE_KEY, JSON.stringify(otherTab))
+    useGraphStore.getState().reloadSavedGraph()
+
+    const state = useGraphStore.getState()
+    expect(state.nodes[1].label).toBe("Target A!")
+    expect(state.edges).toEqual([])
+    expect(state.camera).toBe(camera)
+    expect(state.selectedNodeId).toBe("n2")
+    expect(state.selectedEdgeId).toBeNull()
+  })
+
+  it("keeps unsaved local edits instead of reloading another tab's save", () => {
+    loadGraphIntoStore(createTestGraph())
+    localStorage.setItem(GRAPH_STORAGE_KEY, JSON.stringify(createTestGraph()))
+    useGraphStore.getState().updateNode("n2", { label: "Mine" })
+
+    useGraphStore.getState().reloadSavedGraph()
+
+    expect(useGraphStore.getState().nodes[1].label).toBe("Mine")
+  })
+
   it("backs up the previous valid graph before replacing it", () => {
     const previousGraph = createTestGraph()
     localStorage.setItem(GRAPH_STORAGE_KEY, JSON.stringify(previousGraph))
@@ -194,6 +230,25 @@ describe("useGraphStore", () => {
 
     expect(useGraphStore.getState().nodes.find((node) => node.id === "n2")?.W).toBe(5)
     expect(useGraphStore.getState().graphDirty).toBe(false)
+  })
+
+  it("sets and clears the last contact date while rejecting malformed dates", () => {
+    loadGraphIntoStore(createTestGraph())
+    const lastContact = () => useGraphStore.getState().nodes[1].lastContact
+
+    useGraphStore.getState().updateNode("n2", { lastContact: "2026-05-20" })
+    expect(lastContact()).toBe("2026-05-20")
+
+    useGraphStore.getState().updateNode("n2", { lastContact: "20 May" })
+    expect(lastContact()).toBe("2026-05-20")
+
+    useGraphStore.getState().saveGraphIfDirty()
+    expect(JSON.parse(localStorage.getItem(GRAPH_STORAGE_KEY) ?? "{}").nodes[1].lastContact).toBe(
+      "2026-05-20",
+    )
+
+    useGraphStore.getState().updateNode("n2", { lastContact: undefined })
+    expect(lastContact()).toBeUndefined()
   })
 
   it("allows renaming the self node while protecting it from deletion", () => {
@@ -270,7 +325,7 @@ describe("useGraphStore", () => {
       inspectorOpen: true,
       inspectorView: "analysis",
       analysisHighlight: {
-        kind: "warmPath",
+        pattern: "straight",
         nodeIds: ["n2"],
         edgeIds: ["e1"],
         color: "#22d3ee",
@@ -317,5 +372,70 @@ describe("useGraphStore", () => {
       useGraphStore.getState().edges.some((edge) => edge.source === "n2" || edge.target === "n2"),
     ).toBe(false)
     expect(useGraphStore.getState().selectedNodeId).toBeNull()
+  })
+
+  it("opens a weekly plan once and records how they responded", () => {
+    loadGraphIntoStore(createTestGraph())
+    const store = useGraphStore.getState()
+
+    store.syncPlan("2026-06-01")
+    const plan = useGraphStore.getState().plan
+    useGraphStore.getState().syncPlan("2026-06-02")
+
+    expect(plan.week?.moves.length).toBeGreaterThan(0)
+    expect(useGraphStore.getState().plan).toBe(plan)
+    expect(useGraphStore.getState().graphDirty).toBe(false)
+
+    const [move] = plan.week?.moves ?? []
+    useGraphStore.getState().completeMove(0, "warm", "2026-06-02")
+
+    expect(useGraphStore.getState().plan.week?.moves[0].outcome).toBe("warm")
+    expect(
+      useGraphStore.getState().nodes.find((node) => node.id === move.personId)?.lastContact,
+    ).toBe("2026-06-02")
+  })
+
+  it("undoes a recorded move until something else changes the graph", () => {
+    loadGraphIntoStore(createTestGraph())
+    useGraphStore.getState().syncPlan("2026-06-01")
+    const before = useGraphStore.getState()
+
+    const resolution = useGraphStore.getState().completeMove(0, "warm", "2026-06-02")
+    if (!resolution) throw new Error("Expected a resolved move")
+
+    expect(useGraphStore.getState().undoMove(resolution)).toBe(true)
+    expect(useGraphStore.getState().plan.week?.moves).toEqual(before.plan.week?.moves)
+    expect(useGraphStore.getState().edges).toBe(before.edges)
+
+    const again = useGraphStore.getState().completeMove(0, "warm", "2026-06-02")
+    if (!again) throw new Error("Expected a resolved move")
+    useGraphStore.getState().addNode("Later")
+
+    expect(useGraphStore.getState().undoMove(again)).toBe(false)
+  })
+
+  it("saves plan changes only once the graph lives in storage", () => {
+    loadGraphIntoStore(createTestGraph())
+    useGraphStore.getState().syncPlan("2026-06-01")
+
+    expect(useGraphStore.getState().graphDirty).toBe(false)
+
+    useGraphStore.setState({ graphPersisted: true })
+    useGraphStore.getState().syncPlan("2026-06-08")
+
+    expect(useGraphStore.getState().graphDirty).toBe(true)
+  })
+
+  it("clamps the weekly move count and drops moves about deleted people", () => {
+    loadGraphIntoStore(createTestGraph())
+    useGraphStore.getState().syncPlan("2026-06-01")
+    useGraphStore.getState().setMovesPerWeek(9, "2026-06-01")
+
+    expect(useGraphStore.getState().plan.movesPerWeek).toBe(5)
+
+    const personIds = useGraphStore.getState().plan.week?.moves.map((move) => move.personId)
+    personIds?.forEach((id) => useGraphStore.getState().deleteNode(id))
+
+    expect(useGraphStore.getState().plan.week?.moves).toEqual([])
   })
 })

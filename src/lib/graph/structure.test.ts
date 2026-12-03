@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { createInitialPlan } from "@/lib/graph/plan"
 import {
   createInitialGraph,
   edgeConnectsNodes,
@@ -169,7 +170,8 @@ describe("graph structure", () => {
     }
 
     expect(parseGraphData(legacyGraph)).toMatchObject({
-      schemaVersion: 2,
+      schemaVersion: 3,
+      plan: createInitialPlan(),
       nodes: [{ id: "n1" }, { id: "n2" }],
       edges: [
         {
@@ -180,6 +182,23 @@ describe("graph structure", () => {
         nodes: [{ nodeId: "n1" }, { nodeId: "n2", x: 10, y: 20 }],
       },
     })
+  })
+
+  it("migrates v2 graphs by starting an empty weekly plan", () => {
+    const v2Graph = { ...createTestGraph(), schemaVersion: 2, plan: undefined }
+
+    expect(parseGraphData(v2Graph)).toEqual(createTestGraph())
+  })
+
+  it("rejects weekly moves about people who are not in the graph", () => {
+    const graph = createTestGraph()
+    const week = {
+      start: "2026-06-01",
+      capital: { wealth: 0, social: 0, status: 0 },
+      moves: [{ kind: "keep", personId: "n9" }],
+    }
+
+    expect(GraphSchema.safeParse({ ...graph, plan: { ...graph.plan, week } }).success).toBe(false)
   })
 
   it("resolves relationships without depending on edge direction", () => {

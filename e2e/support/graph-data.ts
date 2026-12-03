@@ -1,3 +1,5 @@
+import { toIsoDate } from "../../src/lib/date"
+import { createInitialPlan } from "../../src/lib/graph/plan/schema"
 import {
   createGraphData,
   GRAPH_RECOVERY_STORAGE_KEY,
@@ -50,7 +52,12 @@ export function createNode(
 }
 
 export function createSingleNodeGraph(label: string): GraphData {
-  return createGraphData(3, [createNode("n1", "Me", -180, 0), createNode("n2", label, 180, 0)], [])
+  return createGraphData(
+    3,
+    [createNode("n1", "Me", -180, 0), createNode("n2", label, 180, 0)],
+    [],
+    createInitialPlan(),
+  )
 }
 
 export function createTwoPersonGraph(sourceLabel: string, targetLabel: string): GraphData {
@@ -58,6 +65,7 @@ export function createTwoPersonGraph(sourceLabel: string, targetLabel: string): 
     3,
     [createNode("n1", sourceLabel, -240, 0), createNode("n2", targetLabel, 240, 0)],
     [],
+    createInitialPlan(),
   )
 }
 
@@ -121,6 +129,7 @@ export function createBalancedRelationshipGraph(): GraphData {
         leverage: { ...NEUTRAL_LEVERAGE },
       },
     ],
+    createInitialPlan(),
   )
 }
 
@@ -129,7 +138,10 @@ export function createAnalysisGraph(): GraphData {
     6,
     [
       createNode("n1", "Me", 0, 0),
-      createNode("n2", "Broker", 120, 0, { W: 1, S: 1, R: 1 }),
+      {
+        ...createNode("n2", "Broker", 120, 0, { W: 1, S: 1, R: 1 }),
+        lastContact: toIsoDate(new Date()),
+      },
       createNode("n3", "Wealth", 240, -100, { W: 5, S: 3, R: 0 }),
       createNode("n4", "Social", 240, 100, { W: 0, S: 0, R: 5 }),
       createNode("n5", "Island", -240, 0, { W: 0, S: 5, R: 0 }),
@@ -157,6 +169,7 @@ export function createAnalysisGraph(): GraphData {
         leverage: { ...NEUTRAL_LEVERAGE },
       },
     ],
+    createInitialPlan(),
   )
 }
 

@@ -47,7 +47,7 @@
       "positive": "+2 love"
     },
     "quickGuideAnalysisTitle": "4. Find the next useful move",
-    "quickGuideAnalysisBody": "Analyze compares six lenses: goal fit, warm paths, bridge risk, reciprocity, dormant ties, and network coverage. Use the result to choose a respectful, specific next step.",
+    "quickGuideAnalysisBody": "Analyze shows six lenses on your network: goal fit, warm paths, bridge risk, reciprocity, dormant ties, and coverage. Act turns them into one to five moves for this week. Do them in real life, tap how each person responded, and your map updates itself.",
     "quickGuideControlsTitle": "Canvas controls",
     "quickGuideControls": "Drag to pan · scroll or pinch to zoom · select a person or line to edit it.",
     "quickGuideCaveat": "These are self-estimates and conversation prompts—not proof of intent, consent, or obligation."
@@ -59,7 +59,7 @@
     "hints": {
       "addPerson": "Right-click empty canvas space to add a person exactly there",
       "editRelationship": "Select a relationship to edit its strength and both directional feelings",
-      "analyze": "Use Analyze to reveal warm paths, bridge risk, dormant ties, and network coverage",
+      "analyze": "Use Analyze to explore six lenses, then Act to work through this week's moves",
       "exportBackup": "Your graph stays in this browser—export a JSON backup regularly",
       "saveLayout": "Save the current layout after physics settles into a useful arrangement",
       "editPerson": "Select any person to update their name and current W/R/S estimates"
@@ -84,7 +84,14 @@
     "github": "GitHub",
     "language": "Language",
     "analysis": "Network Analysis",
-    "nothingSelected": "Select a person or relationship"
+    "nothingSelected": "Select a person or relationship",
+    "act": "Weekly Plan",
+    "dockLabel": "Panel position",
+    "docks": {
+      "bottom": "Bottom",
+      "left": "Left",
+      "right": "Right"
+    }
   },
   "Graph": {
     "nodeName": "Node Name",
@@ -97,6 +104,9 @@
     "newNode": "New Node",
     "personEditorHelp": "Use a name you recognize. Estimates are private to this browser.",
     "currentEstimates": "Current estimates",
+    "lastContact": "Last contact",
+    "contactToday": "Today",
+    "contactUnlogged": "No contact logged",
     "initialNodes": {
       "me": "Me",
       "targetA": "Target A",
@@ -148,6 +158,7 @@
     "saveLayout": "Save current layout",
     "resetView": "Center view",
     "analyze": "Analyze",
+    "act": "Act",
     "addPerson": "Add person",
     "addPersonHere": "Add person here",
     "inspectPerson": "Inspect {person}",
@@ -164,8 +175,10 @@
   "Analysis": {
     "title": "Decision lenses",
     "subtitle": "Six local, explainable views of your network",
-    "lensCount": "6 lenses",
-    "nextMove": "Suggested move",
+    "findingCount": "{count, plural, =0 {Clear} one {# finding} other {# findings}}",
+    "findingPosition": "{index} of {total}",
+    "previousFinding": "Previous finding",
+    "nextFinding": "Next finding",
     "preferenceTitle": "Interest balance",
     "preferenceHelp": "Move the point toward what matters more right now.",
     "preferenceAriaLabel": "Goal balance: wealth {wealth} percent, social {social} percent, status {status} percent",
@@ -173,41 +186,103 @@
     "socialLabel": "Social",
     "statusLabel": "Status",
     "snapToTwelfths": "Snap to twelfth proportions",
-    "priority": "{score}/100",
-    "clear": "Clear",
-    "notEnoughData": "Add at least one person to begin analysis.",
     "disclaimer": "Treat these as conversation prompts, not predictions. Estimates cannot establish intent, consent, or obligation.",
-    "types": {
+    "lenses": {
       "goalFit": {
         "title": "Goal fit",
-        "action": "Prioritize {person}: the current W/R/S estimates match what you care about now. Get closer by proposing one specific, mutually useful next step.",
-        "clear": "Add people and estimates to compare goal alignment."
+        "direct": "{person} fits what you want right now at {fit}%, and you are already tied at strength {strength}/5. Propose one specific, mutually useful next step.",
+        "indirect": "{person} fits what you want right now at {fit}%. You can reach them through {intermediary}, so ask for an introduction with a clear reason.",
+        "unreachable": "{person} fits what you want right now at {fit}%, but nobody you know connects you yet. Look for shared context before reaching out.",
+        "clear": "Add people and estimates to compare goal fit."
       },
       "warmPath": {
         "title": "Warm path",
-        "action": "Reach {person} through {intermediary}. Ask for a relevant introduction with context; a warm route is more practical than a cold leap.",
-        "clear": "No indirect opportunity is visible yet; the people reachable from you are already direct ties."
+        "found": "Reach {person} ({fit}% fit) through {intermediary}. Ask for an introduction with a specific reason; a warm route beats a cold message.",
+        "clear": "No indirect opportunity is visible yet; everyone you can reach is already a direct tie."
       },
       "bridgeRisk": {
         "title": "Bridge resilience",
-        "action": "Use {person} to strengthen a direct connection between {first} and {second}. This creates another route and reduces dependence on one broker.",
-        "clear": "No obvious single-broker dependency appears in the current graph."
+        "found": "{person} is your only route to {count, plural, one {# person} other {# people}}, including {dependent}. Meet {dependent} directly or add a second route, so one fallout cannot cut you off.",
+        "clear": "No single tie is your only route to anyone."
       },
       "reciprocityGap": {
         "title": "Reciprocity gap",
-        "action": "Pause before asking more: {source} and {target} have the largest directional gap. Recheck the estimate and clarify expectations or boundaries.",
-        "clear": "Recorded directional sentiment is currently balanced across relationships."
+        "credit": "{person} values you more than you value them. You have goodwill to spend; a clear, fair ask is welcome now.",
+        "debt": "You value {person} more than they value you. Pause before asking for more, and give first.",
+        "clear": "Recorded feelings are balanced across your direct ties."
       },
       "dormantTie": {
         "title": "Dormant tie",
-        "action": "Reopen contact with {person} using a specific, low-pressure check-in. The estimated fit is useful, but the tie is only strength {strength}/5—let their response update your view.",
-        "clear": "No weak or acquaintance tie currently stands out for reactivation."
+        "quiet": "{person} ({fit}% fit) has been quiet for {days} days, past the usual {cadence}-day rhythm for this tie. Send a specific, low-pressure check-in.",
+        "unlogged": "No contact with {person} ({fit}% fit) is logged yet. Check in and log it, so CircleLens can track the rhythm.",
+        "clear": "Every direct tie has been in touch within its usual rhythm."
       },
       "coverage": {
         "title": "Network coverage",
-        "action": "Build a real-world bridge before acting on {person}: they sit outside your reachable network ({components} components total). Look for shared context, not a forced introduction.",
+        "found": "{person} ({fit}% fit) is on your map but not connected to anyone you can reach. Add the relationship that really exists, or look for shared context.",
         "clear": "Everyone in the graph is connected to your reachable network."
       }
+    }
+  },
+  "Act": {
+    "title": "This week",
+    "day": "Day {day} of {total}",
+    "movesPerWeek": "Moves per week",
+    "capital": "Network capital",
+    "capitalChange": "{change} this week",
+    "capitalTrend": "Network capital over the last {count} weeks: {values}",
+    "streak": "Streak",
+    "streakDetail": "{count, plural, one {week in a row} other {weeks in a row}}",
+    "done": "Done",
+    "progress": "{done}/{total}",
+    "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+    "empty": "Add people and connect them to you. Your first moves appear here.",
+    "caughtUp": "You're caught up with everyone. New moves appear as ties come due.",
+    "weekDone": "Every move is done. A new week starts in {days, plural, one {# day} other {# days}}.",
+    "howDidTheyRespond": "How did they respond?",
+    "markDone": "Done",
+    "skip": "Skip this week",
+    "recorded": "Move recorded",
+    "undo": "Undo",
+    "undoUnavailable": "Can't undo after other edits",
+    "nothingToSwap": "Nothing else fits this week, so this move stays",
+    "titles": {
+      "keep": "Check in with {person}",
+      "give": "Give {person} something first",
+      "ask": "Ask {person} for help",
+      "revive": "Reconnect with {person}",
+      "introduce": "Ask {partner} to introduce you to {person}",
+      "broker": "Introduce {person} to {partner}",
+      "letGo": "Step back from {person}"
+    },
+    "hints": {
+      "keep": "Close ties fade without contact. One specific message is enough to keep this one warm.",
+      "give": "Cooperation starts with a generous first move. Share a lead, an introduction, or real help, and ask for nothing yet.",
+      "ask": "{person} values you more than you have asked of them. Make one clear, specific request while the goodwill is there.",
+      "revive": "Dormant ties often carry the newest information. Mention something you remember and ask what has changed.",
+      "introduce": "A warm introduction beats a cold message. Give {partner} a one-line reason that also helps {person}.",
+      "broker": "{person} and {partner} move in separate circles. Connecting them makes you the bridge both sides remember.",
+      "letGo": "This tie costs more than it gives back. Stop investing; completing the move lowers it to an acquaintance."
+    },
+    "facts": {
+      "fit": "{value}% fit",
+      "worth": "Losing them costs {value} capital",
+      "quiet": "{value, plural, =0 {In touch today} one {# day quiet} other {# days quiet}}",
+      "unlogged": "No contact logged",
+      "onlyRoute": "{value, plural, one {Only route to # person} other {Only route to # people}}",
+      "via": "Via {value}",
+      "theyValueYou": "They value you more",
+      "youValueThem": "You value them more",
+      "separateCircles": "Separate circles",
+      "negative": "Net negative",
+      "reciprocated": "Warm last time",
+      "secondChance": "One cold response, try again",
+      "coldTwice": "Two cold responses in a row"
+    },
+    "outcomes": {
+      "warm": "Warm response",
+      "neutral": "Neutral",
+      "cold": "Cold response"
     }
   }
 }

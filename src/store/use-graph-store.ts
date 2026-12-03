@@ -2,6 +2,18 @@ import { create } from "zustand"
 
 import { loadPersistedGraph, persistGraphWithBackup } from "@/lib/graph/persistence"
 import {
+  createInitialPlan,
+  forgetPerson,
+  MOVES_PER_WEEK,
+  replanWeek,
+  resolveMove,
+  revertMove,
+  reweighPlan,
+  skipMove,
+  syncPlan,
+} from "@/lib/graph/plan"
+import {
+  createEdge,
   createGraphData,
   DEFAULT_CAMERA,
   edgeConnectsNodes,
@@ -13,10 +25,13 @@ import {
   ME_NODE_ID,
   NodeSchema,
   parseGraphData,
+  toDomainNode,
 } from "@/lib/graph/structure"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
+import type { AnalysisWeights, MoveOutcome } from "@/lib/graph/analysis"
 import type { PersistenceIssue } from "@/lib/graph/persistence"
+import type { Plan, Resolution } from "@/lib/graph/plan"
 import type {
   Camera,
   EdgeLeverageDirection,
@@ -26,13 +41,12 @@ import type {
   GraphRuntimeNode,
 } from "@/lib/graph/structure"
 
-const NUMERIC_ID_PATTERN = /^([a-z]+)(\d+)$/
-
 function toGraphState(data: GraphData) {
   return {
     nodeIdCounter: data.nodeIdCounter,
     nodes: hydrateRuntimeNodes(data),
     edges: data.edges,
+    plan: data.plan,
   }
 }
 
@@ -47,33 +61,6 @@ function getNextNodeIdentity(nodes: GraphRuntimeNode[], preferredCounter: number
   return {
     id: `n${counter}`,
     nextCounter: counter + 1,
-  }
-}
-
-function getNextEdgeId(edges: GraphEdge[]) {
-  const usedIds = new Set(edges.map((edge) => edge.id))
-  const highestNumericEdgeId = edges.reduce((highest, edge) => {
-    const match = NUMERIC_ID_PATTERN.exec(edge.id)
-    if (!match || match[1] !== "e") return highest
-
-    return Math.max(highest, Number(match[2]))
-  }, 0)
-  let nextIdNumber = highestNumericEdgeId + 1
-
-  while (usedIds.has(`e${nextIdNumber}`)) {
-    nextIdNumber += 1
-  }
-
-  return `e${nextIdNumber}`
-}
-
-function getDomainNode(node: GraphRuntimeNode): GraphNode {
-  return {
-    id: node.id,
-    label: node.label,
-    W: node.W,
-    S: node.S,
-    R: node.R,
   }
 }
 
@@ -93,6 +80,7 @@ export interface GraphState {
   nodeIdCounter: number
   nodes: GraphRuntimeNode[]
   edges: GraphEdge[]
+  plan: Plan
   camera: Camera
   selectedNodeId: string | null
   selectedEdgeId: string | null
@@ -100,9 +88,11 @@ export interface GraphState {
   draggedNodeId: string | null
   connectingMode: boolean
   graphDirty: boolean
+  graphPersisted: boolean
   persistenceIssue: PersistenceIssue | null
   autoSavePaused: boolean
   loadGraph: (fallbackGraph: GraphData) => void
+  reloadSavedGraph: () => void
   /** Saves domain data and the current layout frame, even when the graph is clean. */
   saveGraph: () => boolean
   /** Flushes ordinary graph edits without treating physics movement as dirty. */
@@ -120,6 +110,16 @@ export interface GraphState {
   updateEdge: (id: string, type: GraphEdge["type"]) => void
   updateEdgeLeverage: (id: string, direction: EdgeLeverageDirection, value: number) => void
   deleteEdge: (id: string) => void
+  syncPlan: (today: string) => void
+  setMovesPerWeek: (count: number, today: string) => void
+  setPlanWeights: (weights: AnalysisWeights, today: string) => void
+  completeMove: (
+    index: number,
+    outcome: MoveOutcome,
+    today: string,
+  ) => Resolution<GraphRuntimeNode> | null
+  skipMove: (index: number, today: string) => boolean
+  undoMove: (resolution: Resolution<GraphRuntimeNode>) => boolean
 }
 
 /** Central Zustand store for graph data, transient interaction state, and persistence. */
@@ -127,6 +127,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
   nodeIdCounter: INITIAL_NODE_ID_COUNTER,
   nodes: [],
   edges: [],
+  plan: createInitialPlan(),
   camera: DEFAULT_CAMERA,
   selectedNodeId: null,
   selectedEdgeId: null,
@@ -134,6 +135,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
   draggedNodeId: null,
   connectingMode: false,
   graphDirty: false,
+  graphPersisted: false,
   persistenceIssue: null,
   autoSavePaused: false,
 
@@ -147,6 +149,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
         ...toGraphState(fallbackGraph),
         ...getCleanTransientState(),
         graphDirty: false,
+        graphPersisted: false,
       })
     }
 
@@ -165,21 +168,45 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       ...toGraphState(persisted.graph),
       ...getCleanTransientState(),
       graphDirty: persisted.issue === "recoveredBackup",
+      graphPersisted: true,
       persistenceIssue: persisted.issue,
       autoSavePaused: persisted.issue === "saveFailed" || persisted.issue === "storageUnavailable",
     })
   },
 
+  reloadSavedGraph: () => {
+    const { graph } = loadPersistedGraph(localStorage)
+    if (!graph) return
+
+    set((state) => {
+      if (state.graphDirty) return state
+
+      const next = toGraphState(graph)
+      const keep = (id: string | null, items: { id: string }[]) =>
+        items.some((item) => item.id === id) ? id : null
+
+      return {
+        ...next,
+        selectedNodeId: keep(state.selectedNodeId, next.nodes),
+        selectedEdgeId: keep(state.selectedEdgeId, next.edges),
+        edgeReturnNodeId: keep(state.edgeReturnNodeId, next.nodes),
+        draggedNodeId: null,
+        connectingMode: false,
+        graphPersisted: true,
+      }
+    })
+  },
+
   saveGraph: () => {
-    const { nodeIdCounter, nodes, edges } = get()
-    const graph = createGraphData(nodeIdCounter, nodes, edges)
+    const { nodeIdCounter, nodes, edges, plan } = get()
+    const graph = createGraphData(nodeIdCounter, nodes, edges, plan)
 
     if (!persistGraphWithBackup(localStorage, graph)) {
       set({ persistenceIssue: "saveFailed", autoSavePaused: true })
       return false
     }
 
-    set({ graphDirty: false, persistenceIssue: null, autoSavePaused: false })
+    set({ graphDirty: false, graphPersisted: true, persistenceIssue: null, autoSavePaused: false })
     return true
   },
 
@@ -298,19 +325,24 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 
       const node = state.nodes[nodeIndex]
       const nextDomainNode = NodeSchema.safeParse({
-        ...getDomainNode(node),
+        ...toDomainNode(node),
         ...data,
         id: node.id,
       })
 
       if (!nextDomainNode.success) return state
 
-      const nextNode = { ...node, ...nextDomainNode.data }
+      const nextNode = {
+        ...node,
+        ...nextDomainNode.data,
+        lastContact: nextDomainNode.data.lastContact,
+      }
       if (
         nextNode.label === node.label &&
         nextNode.W === node.W &&
         nextNode.S === node.S &&
-        nextNode.R === node.R
+        nextNode.R === node.R &&
+        nextNode.lastContact === node.lastContact
       ) {
         return state
       }
@@ -327,6 +359,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     set((state) => ({
       nodes: state.nodes.filter((node) => node.id !== id),
       edges: state.edges.filter((edge) => edge.source !== id && edge.target !== id),
+      plan: forgetPerson(state.plan, id),
       selectedNodeId: state.selectedNodeId === id ? null : state.selectedNodeId,
       selectedEdgeId:
         state.selectedEdgeId &&
@@ -355,18 +388,8 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       return false
     }
 
-    const newEdge: GraphEdge = {
-      id: getNextEdgeId(edges),
-      source,
-      target,
-      type: 3,
-      leverage: {
-        sourceToTarget: 0,
-        targetToSource: 0,
-      },
-    }
     set((state) => ({
-      edges: [...state.edges, newEdge],
+      edges: [...state.edges, createEdge(state.edges, source, target)],
       graphDirty: true,
       connectingMode: false,
       edgeReturnNodeId: null,
@@ -424,5 +447,57 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       connectingMode: false,
       graphDirty: true,
     }))
+  },
+
+  syncPlan: (today) =>
+    set((state) => {
+      const plan = syncPlan(state.plan, state, today)
+
+      return plan === state.plan
+        ? state
+        : { plan, graphDirty: state.graphDirty || state.graphPersisted }
+    }),
+
+  setMovesPerWeek: (count, today) => {
+    const movesPerWeek = Math.min(MOVES_PER_WEEK.max, Math.max(MOVES_PER_WEEK.min, count))
+
+    set((state) => ({
+      plan: replanWeek({ ...state.plan, movesPerWeek }, state, today),
+      graphDirty: true,
+    }))
+  },
+
+  setPlanWeights: (weights, today) =>
+    set((state) => ({
+      plan: reweighPlan(state.plan, state, weights, today),
+      graphDirty: true,
+    })),
+
+  completeMove: (index, outcome, today) => {
+    const state = get()
+    const resolution = resolveMove(state.plan, state, index, outcome, today)
+    if (!resolution) return null
+
+    const { nodes, edges, plan } = resolution
+    set({ nodes, edges, plan, graphDirty: true })
+    return resolution
+  },
+
+  skipMove: (index, today) => {
+    const state = get()
+    const plan = skipMove(state.plan, state, index, today)
+    if (plan === state.plan) return false
+
+    set({ plan, graphDirty: true })
+    return true
+  },
+
+  undoMove: (resolution) => {
+    const state = get()
+    const reverted = revertMove(state.plan, state, resolution)
+    if (!reverted) return false
+
+    set({ ...reverted, graphDirty: true })
+    return true
   },
 }))

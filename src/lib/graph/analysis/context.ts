@@ -1,53 +1,70 @@
+import { getDaysBetween } from "@/lib/date"
 import { ME_NODE_ID } from "@/lib/graph/structure"
 
-import { DEFAULT_ANALYSIS_WEIGHTS } from "./types"
+import { getContinuation, getStance } from "./strategy"
+import { ANALYSIS_THRESHOLDS, CONTACT_CADENCE_DAYS, DEFAULT_ANALYSIS_WEIGHTS, GOALS } from "./types"
 
-import type { AnalysisWeights } from "./types"
-import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
+import type { AnalysisWeights, CapitalByGoal, Goal, Reply, Stance } from "./types"
+import type { GraphEdge, GraphNode } from "@/lib/graph/structure"
 
-export type AdjacencyItem = { nodeId: string; edge: GraphEdge }
+type Step = { nodeId: string; edge: GraphEdge }
 
-export type ShortestPaths = {
-  distance: Map<string, number>
-  previous: Map<string, { nodeId: string; edgeId: string }>
+type Adjacency = Map<string, Step[]>
+
+export type Tie = {
+  edge: GraphEdge
+  person: GraphNode
+  fit: number
+  given: number
+  received: number
+  overdue: number
+  daysSinceContact?: number
+  stance?: Stance
+  future: number
+  stranded: GraphNode[]
+  value: number
 }
 
 export type AnalysisContext = {
-  nodes: GraphRuntimeNode[]
-  edges: GraphEdge[]
   weights: AnalysisWeights
-  nodeById: Map<string, GraphRuntimeNode>
-  adjacency: Map<string, AdjacencyItem[]>
-  people: GraphRuntimeNode[]
-  selfNode?: GraphRuntimeNode
-  shortestFromSelf: ShortestPaths
+  nodeById: Map<string, GraphNode>
+  adjacency: Adjacency
+  people: GraphNode[]
+  fit: Map<string, number>
+  ties: Tie[]
+  tieByPersonId: Map<string, Tie>
+  reach: Map<string, number>
+  previousStep: Map<string, Step>
+  circleOf: Map<string, string>
 }
 
-export function normalizeWeights(weights: AnalysisWeights): AnalysisWeights {
-  const positive = {
-    wealth: Math.max(0, weights.wealth),
-    social: Math.max(0, weights.social),
-    status: Math.max(0, weights.status),
-  }
-  const sum = positive.wealth + positive.social + positive.status
+function normalizeWeights(weights: AnalysisWeights): AnalysisWeights {
+  const wealth = Math.max(0, weights.wealth)
+  const social = Math.max(0, weights.social)
+  const status = Math.max(0, weights.status)
+  const sum = wealth + social + status
 
   if (sum <= 0) return DEFAULT_ANALYSIS_WEIGHTS
 
-  return {
-    wealth: positive.wealth / sum,
-    social: positive.social / sum,
-    status: positive.status / sum,
-  }
+  return { wealth: wealth / sum, social: social / sum, status: status / sum }
 }
 
-export function getGoalFit(node: GraphRuntimeNode, weights: AnalysisWeights) {
-  return (
-    (node.W / 5) * weights.wealth + (node.R / 5) * weights.social + (node.S / 5) * weights.status
-  )
+const GOAL_METRICS: Record<Goal, "W" | "R" | "S"> = { wealth: "W", social: "R", status: "S" }
+
+function getGoalScore(node: GraphNode, goal: Goal) {
+  return node[GOAL_METRICS[goal]] / 5
 }
 
-function createAdjacency(nodes: GraphRuntimeNode[], edges: GraphEdge[]) {
-  const adjacency = new Map(nodes.map((node) => [node.id, [] as AdjacencyItem[]]))
+function weigh(score: (goal: Goal) => number, weights: AnalysisWeights) {
+  return GOALS.reduce((sum, goal) => sum + score(goal) * weights[goal], 0)
+}
+
+function getFit(node: GraphNode, weights: AnalysisWeights) {
+  return weigh((goal) => getGoalScore(node, goal), weights)
+}
+
+function createAdjacency(nodes: GraphNode[], edges: GraphEdge[]) {
+  const adjacency: Adjacency = new Map(nodes.map((node) => [node.id, []]))
 
   for (const edge of edges) {
     adjacency.get(edge.source)?.push({ nodeId: edge.target, edge })
@@ -57,99 +74,240 @@ function createAdjacency(nodes: GraphRuntimeNode[], edges: GraphEdge[]) {
   return adjacency
 }
 
-function getShortestPaths(startId: string, adjacency: Map<string, AdjacencyItem[]>): ShortestPaths {
-  const distance = new Map<string, number>([[startId, 0]])
-  const previous = new Map<string, { nodeId: string; edgeId: string }>()
-  const queue = [startId]
+function findStranded(adjacency: Adjacency) {
+  const order: string[] = []
+  const indexOf = new Map<string, number>()
+  const low: number[] = []
+  const subtrees = new Map<string, [number, number][]>()
+  const enter = (id: string) => {
+    const index = order.length
+    indexOf.set(id, index)
+    low.push(index)
+    order.push(id)
 
-  while (queue.length > 0) {
-    const current = queue.shift()
-    if (!current) break
+    return { id, index, next: 0 }
+  }
+  const stack = [enter(ME_NODE_ID)]
 
-    for (const item of adjacency.get(current) ?? []) {
-      if (distance.has(item.nodeId)) continue
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1]
+    const neighbor = adjacency.get(frame.id)?.[frame.next]
 
-      distance.set(item.nodeId, (distance.get(current) ?? 0) + 1)
-      previous.set(item.nodeId, { nodeId: current, edgeId: item.edge.id })
-      queue.push(item.nodeId)
+    if (neighbor) {
+      frame.next += 1
+      const seen = indexOf.get(neighbor.nodeId)
+
+      if (seen === undefined) stack.push(enter(neighbor.nodeId))
+      else low[frame.index] = Math.min(low[frame.index], seen)
+      continue
+    }
+
+    stack.pop()
+    const parent = stack.at(-1)
+    if (!parent) continue
+
+    low[parent.index] = Math.min(low[parent.index], low[frame.index])
+    if (parent.id !== ME_NODE_ID && low[frame.index] >= parent.index) {
+      subtrees.set(parent.id, [...(subtrees.get(parent.id) ?? []), [frame.index, order.length]])
     }
   }
 
-  return { distance, previous }
+  return (personId: string) =>
+    (subtrees.get(personId) ?? []).flatMap(([start, end]) => order.slice(start, end))
+}
+
+function getFeeling(edge: GraphEdge, fromId: string) {
+  return edge.source === fromId ? edge.leverage.sourceToTarget : edge.leverage.targetToSource
+}
+
+function getStepReach(fromId: string, { nodeId, edge }: Step) {
+  const strength = edge.type / 5
+
+  return fromId === ME_NODE_ID
+    ? strength * (1 + getFeeling(edge, nodeId) * ANALYSIS_THRESHOLDS.warmth)
+    : strength * ANALYSIS_THRESHOLDS.indirectDecay
+}
+
+function getWarmestRoutes(adjacency: Adjacency) {
+  const reach = new Map<string, number>()
+  const previousStep = new Map<string, Step>()
+  const pending = new Map([[ME_NODE_ID, 1]])
+
+  while (pending.size > 0) {
+    const [current, currentReach] = [...pending].reduce((best, entry) =>
+      entry[1] > best[1] ? entry : best,
+    )
+    pending.delete(current)
+    reach.set(current, currentReach)
+
+    for (const step of adjacency.get(current) ?? []) {
+      if (reach.has(step.nodeId)) continue
+
+      const stepReach = currentReach * getStepReach(current, step)
+      const best = pending.get(step.nodeId) ?? 0
+      const previous = previousStep.get(step.nodeId)
+      if (stepReach < best || (stepReach === best && previous && previous.nodeId < current)) {
+        continue
+      }
+
+      pending.set(step.nodeId, stepReach)
+      previousStep.set(step.nodeId, { nodeId: current, edge: step.edge })
+    }
+  }
+
+  return { reach, previousStep }
+}
+
+function getContribution({ fit, reach }: Pick<AnalysisContext, "fit" | "reach">, id: string) {
+  return (fit.get(id) ?? 0) * (reach.get(id) ?? 0)
+}
+
+function createTies(
+  network: Pick<AnalysisContext, "nodeById" | "adjacency" | "fit" | "reach">,
+  replies: Record<string, Reply[]>,
+  today: string,
+): Tie[] {
+  const { nodeById, adjacency, fit } = network
+  const strandedBy = findStranded(adjacency)
+
+  return (adjacency.get(ME_NODE_ID) ?? []).flatMap(({ nodeId, edge }) => {
+    const person = nodeById.get(nodeId)
+    if (!person) return []
+
+    const strandedIds = strandedBy(nodeId)
+    const daysSinceContact = person.lastContact
+      ? getDaysBetween(person.lastContact, today)
+      : undefined
+    const overdue =
+      (daysSinceContact ?? CONTACT_CADENCE_DAYS[edge.type]) / CONTACT_CADENCE_DAYS[edge.type]
+
+    return {
+      edge,
+      person,
+      fit: fit.get(nodeId) ?? 0,
+      given: getFeeling(edge, ME_NODE_ID),
+      received: getFeeling(edge, nodeId),
+      overdue,
+      daysSinceContact,
+      stance: getStance(replies[nodeId] ?? [], today),
+      future: getContinuation(edge.type, overdue),
+      stranded: strandedIds.flatMap((id) => nodeById.get(id) ?? []),
+      value: [nodeId, ...strandedIds].reduce((sum, id) => sum + getContribution(network, id), 0),
+    }
+  })
+}
+
+function getCircles(people: GraphNode[], adjacency: Adjacency) {
+  const circleOf = new Map<string, string>()
+
+  for (const person of people) {
+    if (circleOf.has(person.id)) continue
+
+    const circle = [person.id]
+    circleOf.set(person.id, person.id)
+
+    for (let index = 0; index < circle.length; index += 1) {
+      for (const { nodeId } of adjacency.get(circle[index]) ?? []) {
+        if (nodeId === ME_NODE_ID || circleOf.has(nodeId)) continue
+
+        circleOf.set(nodeId, person.id)
+        circle.push(nodeId)
+      }
+    }
+  }
+
+  return circleOf
 }
 
 export function createAnalysisContext(
-  nodes: GraphRuntimeNode[],
+  nodes: GraphNode[],
   edges: GraphEdge[],
-  requestedWeights: AnalysisWeights,
+  weights: AnalysisWeights,
+  today: string,
+  replies: Record<string, Reply[]> = {},
 ): AnalysisContext {
+  const normalizedWeights = normalizeWeights(weights)
   const nodeById = new Map(nodes.map((node) => [node.id, node]))
   const adjacency = createAdjacency(nodes, edges)
+  const people = nodes.filter((node) => node.id !== ME_NODE_ID)
+  const fit = new Map(people.map((person) => [person.id, getFit(person, normalizedWeights)]))
+  const { reach, previousStep } = getWarmestRoutes(adjacency)
+  const ties = createTies({ nodeById, adjacency, fit, reach }, replies, today)
 
   return {
-    nodes,
-    edges,
-    weights: normalizeWeights(requestedWeights),
+    weights: normalizedWeights,
     nodeById,
     adjacency,
-    people: nodes.filter((node) => node.id !== ME_NODE_ID),
-    selfNode: nodeById.get(ME_NODE_ID),
-    shortestFromSelf: getShortestPaths(ME_NODE_ID, adjacency),
+    people,
+    fit,
+    ties,
+    tieByPersonId: new Map(ties.map((tie) => [tie.person.id, tie])),
+    reach,
+    previousStep,
+    circleOf: getCircles(people, adjacency),
   }
 }
 
-export function resolvePath(
-  startId: string,
-  targetId: string,
-  previous: ShortestPaths["previous"],
-) {
+export function findEdge({ adjacency }: AnalysisContext, fromId: string, toId: string) {
+  return adjacency.get(fromId)?.find(({ nodeId }) => nodeId === toId)?.edge
+}
+
+export function getPathFromSelf({ previousStep }: AnalysisContext, targetId: string) {
   const nodeIds = [targetId]
   const edgeIds: string[] = []
-  let current = targetId
+  let step = previousStep.get(targetId)
 
-  while (current !== startId) {
-    const step = previous.get(current)
-    if (!step) return { nodeIds: [] as string[], edgeIds: [] as string[] }
-
-    edgeIds.unshift(step.edgeId)
+  while (step) {
     nodeIds.unshift(step.nodeId)
-    current = step.nodeId
+    edgeIds.unshift(step.edge.id)
+    step = previousStep.get(step.nodeId)
   }
 
   return { nodeIds, edgeIds }
 }
 
-export function getDirectedLeverage(edge: GraphEdge, sourceId: string) {
-  return edge.source === sourceId ? edge.leverage.sourceToTarget : edge.leverage.targetToSource
+export function toCapital(value: number) {
+  return Math.round(value * 100)
 }
 
-export function getComponents(context: AnalysisContext) {
-  const unseen = new Set(context.nodes.map((node) => node.id))
-  const components: string[][] = []
+export function getCapitalByGoal({ people, reach }: AnalysisContext): CapitalByGoal {
+  const total = (goal: Goal) =>
+    toCapital(
+      people.reduce(
+        (sum, person) => sum + getGoalScore(person, goal) * (reach.get(person.id) ?? 0),
+        0,
+      ),
+    )
 
-  while (unseen.size > 0) {
-    const first = unseen.values().next().value as string
-    const component: string[] = []
-    const queue = [first]
-    unseen.delete(first)
-
-    while (queue.length > 0) {
-      const current = queue.shift()
-      if (!current) break
-      component.push(current)
-
-      for (const neighbor of context.adjacency.get(current) ?? []) {
-        if (!unseen.delete(neighbor.nodeId)) continue
-        queue.push(neighbor.nodeId)
-      }
-    }
-
-    components.push(component)
-  }
-
-  return components
+  return { wealth: total("wealth"), social: total("social"), status: total("status") }
 }
 
-export function clampPriority(value: number) {
-  return Math.max(0, Math.min(100, Math.round(value)))
+export function weighCapital(capital: CapitalByGoal, weights: AnalysisWeights) {
+  return Math.round(weigh((goal) => capital[goal], normalizeWeights(weights)))
+}
+
+export function getNetworkCapital(context: AnalysisContext) {
+  return weighCapital(getCapitalByGoal(context), context.weights)
+}
+
+export function getReachThrough({ reach }: AnalysisContext, fromId: string, step: Step) {
+  return (reach.get(fromId) ?? 0) * getStepReach(fromId, step)
+}
+
+export function getFitPercent({ fit }: AnalysisContext, personId: string) {
+  return Math.round((fit.get(personId) ?? 0) * 100)
+}
+
+type Person = Pick<GraphNode, "id" | "label">
+
+export function rankBy<T>(items: T[], score: (item: T) => number, personOf: (item: T) => Person) {
+  return [...items].sort((a, b) => {
+    const [first, second] = [personOf(a), personOf(b)]
+
+    return (
+      score(b) - score(a) ||
+      first.label.localeCompare(second.label) ||
+      first.id.localeCompare(second.id)
+    )
+  })
 }

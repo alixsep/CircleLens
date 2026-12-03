@@ -88,7 +88,7 @@ export function SliderField({
   }
 
   return (
-    <div className="mb-4 w-full overflow-x-hidden">
+    <div className="mb-4 w-full overflow-x-hidden last:mb-0">
       <div className="text-text-muted text-app-sm flex justify-between tracking-[0.5px] uppercase">
         <span style={{ color }}>{label}</span>
         <span className="font-bold" style={{ color }}>

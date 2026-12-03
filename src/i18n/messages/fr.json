@@ -1,6 +1,9 @@
 {
   "App": {
-    "metadata": { "title": "CircleLens", "description": "Graphe interactif de votre cercle social" }
+    "metadata": {
+      "title": "CircleLens",
+      "description": "Graphe interactif de votre cercle social"
+    }
   },
   "Home": {
     "quickGuideTitle": "Guide rapide",
@@ -44,7 +47,7 @@
       "positive": "+2 affection"
     },
     "quickGuideAnalysisTitle": "4. Trouvez la prochaine action utile",
-    "quickGuideAnalysisBody": "L’analyse compare six angles : adéquation aux objectifs, chemins chauds, risque de pont, réciprocité, liens dormants et couverture du réseau. Utilisez le résultat pour choisir une étape précise et respectueuse.",
+    "quickGuideAnalysisBody": "Analyser propose six lentilles sur votre réseau : adéquation, voies chaleureuses, risque de pont, réciprocité, liens dormants et couverture. Agir les transforme en une à cinq actions pour la semaine. Faites-les dans la vraie vie, indiquez comment chaque personne a réagi et votre carte se met à jour toute seule.",
     "quickGuideControlsTitle": "Commandes du canevas",
     "quickGuideControls": "Faites glisser pour déplacer · molette ou pincement pour zoomer · sélectionnez une personne ou une ligne pour la modifier.",
     "quickGuideCaveat": "Ce sont des estimations personnelles et des pistes de dialogue, pas des preuves d’intention, de consentement ou d’obligation."
@@ -56,7 +59,7 @@
     "hints": {
       "addPerson": "Faites un clic droit dans un espace vide pour ajouter une personne à cet endroit",
       "editRelationship": "Sélectionnez une relation pour modifier sa force et les sentiments dans les deux sens",
-      "analyze": "Analysez le réseau pour révéler chemins chauds, risques de pont, liens dormants et couverture",
+      "analyze": "Explorez six lentilles avec Analyser, puis avancez dans les actions de la semaine avec Agir",
       "exportBackup": "Votre graphe reste dans ce navigateur : exportez régulièrement une sauvegarde JSON",
       "saveLayout": "Enregistrez la disposition actuelle une fois la physique stabilisée",
       "editPerson": "Sélectionnez une personne pour modifier son nom et ses estimations W/R/S actuelles"
@@ -81,7 +84,14 @@
     "github": "GitHub",
     "language": "Langue",
     "analysis": "Analyse du réseau",
-    "nothingSelected": "Sélectionnez une personne ou une relation"
+    "nothingSelected": "Sélectionnez une personne ou une relation",
+    "act": "Plan de la semaine",
+    "dockLabel": "Position du panneau",
+    "docks": {
+      "bottom": "En bas",
+      "left": "À gauche",
+      "right": "À droite"
+    }
   },
   "Graph": {
     "nodeName": "Nom",
@@ -94,7 +104,14 @@
     "newNode": "Nouvelle personne",
     "personEditorHelp": "Utilisez un nom reconnaissable. Les estimations restent dans ce navigateur.",
     "currentEstimates": "Estimations actuelles",
-    "initialNodes": { "me": "Moi", "targetA": "Contact A", "targetB": "Contact B" },
+    "lastContact": "Dernier contact",
+    "contactToday": "Aujourd'hui",
+    "contactUnlogged": "Aucun contact noté",
+    "initialNodes": {
+      "me": "Moi",
+      "targetA": "Contact A",
+      "targetB": "Contact B"
+    },
     "attributes": {
       "wealth": "Richesse (W)",
       "socialRomantic": "Social/Romantique (R)",
@@ -141,6 +158,7 @@
     "saveLayout": "Enregistrer la disposition",
     "resetView": "Recentrer",
     "analyze": "Analyser",
+    "act": "Agir",
     "addPerson": "Ajouter",
     "addPersonHere": "Ajouter une personne ici",
     "inspectPerson": "Examiner {person}",
@@ -157,8 +175,10 @@
   "Analysis": {
     "title": "Angles de décision",
     "subtitle": "Six lectures locales et explicables de votre réseau",
-    "lensCount": "6 angles",
-    "nextMove": "Action suggérée",
+    "findingCount": "{count, plural, =0 {RAS} one {# constat} other {# constats}}",
+    "findingPosition": "{index} sur {total}",
+    "previousFinding": "Constat précédent",
+    "nextFinding": "Constat suivant",
     "preferenceTitle": "Équilibre des intérêts",
     "preferenceHelp": "Déplacez le point vers ce qui compte le plus maintenant.",
     "preferenceAriaLabel": "Équilibre : richesse {wealth} %, social {social} %, statut {status} %",
@@ -166,41 +186,103 @@
     "socialLabel": "Social",
     "statusLabel": "Statut",
     "snapToTwelfths": "Aligner sur des proportions en douzièmes",
-    "priority": "{score}/100",
-    "clear": "Stable",
-    "notEnoughData": "Ajoutez au moins une personne pour commencer l’analyse.",
     "disclaimer": "Considérez ces résultats comme des pistes de réflexion, pas des prédictions. Les estimations ne prouvent ni intention, ni consentement, ni obligation.",
-    "types": {
+    "lenses": {
       "goalFit": {
         "title": "Alignement",
-        "action": "{person} correspond le mieux à votre équilibre W/R/S. Définissez une prochaine conversation concrète et mutuellement utile.",
+        "direct": "{person} correspond à {fit} % à ce que vous cherchez, et vous êtes déjà liés avec une force de {strength}/5. Proposez une prochaine étape précise et utile aux deux.",
+        "indirect": "{person} correspond à {fit} % à ce que vous cherchez. Vous pouvez l’atteindre via {intermediary} ; demandez une présentation avec une raison claire.",
+        "unreachable": "{person} correspond à {fit} % à ce que vous cherchez, mais personne ne vous relie encore. Cherchez un contexte commun avant de prendre contact.",
         "clear": "Ajoutez des personnes et des estimations pour comparer l’alignement."
       },
       "warmPath": {
         "title": "Chemin chaud",
-        "action": "{person} est accessible via {intermediary}. Une présentation contextualisée est préférable à une approche non sollicitée.",
+        "found": "Atteignez {person} ({fit} % d’adéquation) via {intermediary}. Demandez une présentation avec une raison précise ; une voie chaleureuse vaut mieux qu’un message à froid.",
         "clear": "Aucune occasion indirecte n’est visible ; toutes les personnes accessibles sont déjà des liens directs."
       },
       "bridgeRisk": {
         "title": "Résilience des ponts",
-        "action": "{person} relie {first} et {second}. Si cela profite aux deux, un lien direct peut réduire la dépendance à un seul intermédiaire.",
-        "clear": "Aucune dépendance évidente à un intermédiaire unique dans le graphe actuel."
+        "found": "{person} est votre seul accès à {count, plural, one {# personne} other {# personnes}}, dont {dependent}. Rencontrez {dependent} directement ou créez un second accès, pour qu’une brouille ne vous coupe pas.",
+        "clear": "Aucun lien n’est votre seul accès à quelqu’un."
       },
       "reciprocityGap": {
         "title": "Écart de réciprocité",
-        "action": "{source} et {target} présentent le plus grand écart de sentiment directionnel. Revérifiez vos estimations et clarifiez attentes ou limites.",
+        "credit": "{person} vous apprécie plus que l’inverse. Vous avez de la bienveillance en réserve ; une demande claire et juste est bienvenue maintenant.",
+        "debt": "Vous appréciez {person} plus que l’inverse. Attendez avant de demander davantage, et donnez d’abord.",
         "clear": "Les sentiments directionnels enregistrés sont actuellement équilibrés."
       },
       "dormantTie": {
         "title": "Lien dormant",
-        "action": "{person} est pertinent pour vos objectifs, mais ce lien n’est qu’à {strength}/5. Un message sans pression peut révéler sa valeur mutuelle actuelle.",
-        "clear": "Aucun lien faible ou de connaissance ne ressort pour une réactivation."
+        "quiet": "{person} ({fit} % d’adéquation) est sans contact depuis {days} jours, au-delà du rythme habituel de {cadence} jours pour ce lien. Envoyez un message précis et sans pression.",
+        "unlogged": "Aucun contact avec {person} ({fit} % d’adéquation) n’est encore noté. Prenez des nouvelles et notez-le, pour que CircleLens suive le rythme.",
+        "clear": "Chaque lien direct a eu un contact dans son rythme habituel."
       },
       "coverage": {
         "title": "Couverture du réseau",
-        "action": "{person} se trouve hors de votre composante principale accessible ({components} composantes). Ajoutez le contexte réel manquant avant de vous fier à cette estimation.",
+        "found": "{person} ({fit} % d’adéquation) est sur votre carte mais relié à personne que vous pouvez atteindre. Ajoutez la relation qui existe vraiment, ou cherchez un contexte commun.",
         "clear": "Toutes les personnes du graphe sont reliées à votre réseau accessible."
       }
+    }
+  },
+  "Act": {
+    "title": "Cette semaine",
+    "day": "Jour {day} sur {total}",
+    "movesPerWeek": "Actions par semaine",
+    "capital": "Capital réseau",
+    "capitalChange": "{change} cette semaine",
+    "capitalTrend": "Capital réseau sur les {count} dernières semaines : {values}",
+    "streak": "Série",
+    "streakDetail": "{count, plural, one {semaine d’affilée} other {semaines d’affilée}}",
+    "done": "Fait",
+    "progress": "{done}/{total}",
+    "daysLeft": "{days, plural, one {# jour restant} other {# jours restants}}",
+    "empty": "Ajoutez des personnes et reliez-les à vous. Vos premières actions apparaîtront ici.",
+    "caughtUp": "Vous êtes à jour avec tout le monde. De nouvelles actions apparaîtront quand un lien sera à entretenir.",
+    "weekDone": "Toutes les actions sont faites. Une nouvelle semaine commence dans {days, plural, one {# jour} other {# jours}}.",
+    "howDidTheyRespond": "Quelle a été la réaction ?",
+    "markDone": "Fait",
+    "skip": "Passer cette semaine",
+    "recorded": "Action enregistrée",
+    "undo": "Annuler",
+    "undoUnavailable": "Impossible d'annuler après d'autres modifications",
+    "nothingToSwap": "Rien d'autre ne convient cette semaine, cette action reste",
+    "titles": {
+      "keep": "Prenez des nouvelles de {person}",
+      "give": "Donnez d’abord quelque chose à {person}",
+      "ask": "Demandez de l’aide à {person}",
+      "revive": "Reprenez contact avec {person}",
+      "introduce": "Demandez à {partner} de vous présenter à {person}",
+      "broker": "Présentez {person} à {partner}",
+      "letGo": "Prenez du recul avec {person}"
+    },
+    "hints": {
+      "keep": "Les liens proches s’effacent sans contact. Un message précis suffit à garder celui-ci chaleureux.",
+      "give": "La coopération commence par un premier geste généreux. Partagez une piste, une mise en relation ou une vraie aide, sans rien demander pour l’instant.",
+      "ask": "{person} vous apprécie plus que vous ne l’avez sollicité. Formulez une demande claire et précise tant que la bienveillance est là.",
+      "revive": "Les liens dormants apportent souvent les informations les plus neuves. Évoquez un souvenir commun et demandez ce qui a changé.",
+      "introduce": "Une présentation chaleureuse vaut mieux qu’un message à froid. Donnez à {partner} une raison en une phrase qui aide aussi {person}.",
+      "broker": "{person} et {partner} évoluent dans des cercles séparés. Les relier fait de vous le pont dont les deux se souviendront.",
+      "letGo": "Ce lien coûte plus qu’il ne rapporte. Cessez d’investir ; terminer l’action le ramène au rang de connaissance."
+    },
+    "facts": {
+      "fit": "{value} % d’adéquation",
+      "worth": "Perdre ce lien coûte {value} de capital",
+      "quiet": "{value, plural, =0 {En contact aujourd’hui} one {# jour sans contact} other {# jours sans contact}}",
+      "unlogged": "Aucun contact noté",
+      "onlyRoute": "{value, plural, one {Seul accès à # personne} other {Seul accès à # personnes}}",
+      "via": "Via {value}",
+      "theyValueYou": "Vous apprécie davantage",
+      "youValueThem": "Vous l’appréciez davantage",
+      "separateCircles": "Cercles séparés",
+      "negative": "Bilan négatif",
+      "reciprocated": "Chaleureux la dernière fois",
+      "secondChance": "Une réponse froide, réessayez",
+      "coldTwice": "Deux réponses froides de suite"
+    },
+    "outcomes": {
+      "warm": "Réponse chaleureuse",
+      "neutral": "Neutre",
+      "cold": "Réponse froide"
     }
   }
 }

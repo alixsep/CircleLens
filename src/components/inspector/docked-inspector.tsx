@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { ChevronDown, ChevronLeft } from "lucide-react"
 
+import { ActPanel } from "@/components/act/act-panel"
 import { AnalysisPanel } from "@/components/analysis/analysis-panel"
 import {
   InspectorBar,
@@ -19,25 +20,33 @@ import { useWorkspaceStore } from "@/store/use-workspace-store"
 import { EdgeEditor } from "./edge-editor"
 import { NodeEditor } from "./node-editor"
 
-const INSPECTOR_CONTENT_ID = "circlelens-bottom-inspector-content"
+import type { InspectorDock } from "@/store/use-workspace-store"
 
-/**
- * Collapsible bottom inspector for selection editing and network analysis.
- */
-export function BottomInspector() {
+const INSPECTOR_CONTENT_ID = "circlelens-inspector-content"
+const SIDE_DOCK_CLASS_NAME =
+  "inspector:top-12 inspector:bottom-3 inspector:mx-0 inspector:h-auto inspector:w-100 inspector:translate-y-0 inspector:rounded-2xl inspector:shadow-[0_18px_60px_rgba(0,0,0,0.4)]"
+const SIDE_EXPANDED_CLASS_NAME = "inspector:max-h-[calc(100dvh-3.75rem)]"
+const SIDE_COLLAPSED_CLASS_NAME = "inspector:max-h-12"
+
+const DOCK_CLASS_NAMES = {
+  bottom: "",
+  left: `${SIDE_DOCK_CLASS_NAME} inspector:right-auto inspector:left-3`,
+  right: `${SIDE_DOCK_CLASS_NAME} inspector:left-auto inspector:right-3`,
+} as const satisfies Record<InspectorDock, string>
+
+export function DockedInspector() {
   const actionsT = useTranslations("Actions")
   const navigationT = useTranslations("Navigation")
   const nodes = useGraphStore((state) => state.nodes)
   const edges = useGraphStore((state) => state.edges)
   const selectedNodeId = useGraphStore((state) => state.selectedNodeId)
   const selectedEdgeId = useGraphStore((state) => state.selectedEdgeId)
-  useGraphStore((state) => state.connectingMode)
   const edgeReturnNodeId = useGraphStore((state) => state.edgeReturnNodeId)
   const isExpanded = useWorkspaceStore((state) => state.inspectorOpen)
   const view = useWorkspaceStore((state) => state.inspectorView)
+  const dock = useWorkspaceStore((state) => state.inspectorDock)
   const setExpanded = useWorkspaceStore((state) => state.setInspectorOpen)
   const openSelection = useWorkspaceStore((state) => state.openSelection)
-  const openGuide = useWorkspaceStore((state) => state.openGuide)
   const setHighlight = useWorkspaceStore((state) => state.setAnalysisHighlight)
   const previousSelectionRef = useRef<string | null>(null)
   const previousViewRef = useRef(view)
@@ -75,22 +84,25 @@ export function BottomInspector() {
     previousViewRef.current = view
   }, [openSelection, selectionKey, setExpanded, view])
 
+  const isPanelView = view !== "selection"
   const title =
     view === "analysis"
       ? navigationT("analysis")
-      : activeNode
-        ? activeNode.label
-        : activeEdge
-          ? navigationT("edgeInspector")
-          : navigationT("nothingSelected")
+      : view === "act"
+        ? navigationT("act")
+        : activeNode
+          ? activeNode.label
+          : activeEdge
+            ? navigationT("edgeInspector")
+            : navigationT("nothingSelected")
 
-  const hasBackButton = view === "analysis" || Boolean(activeEdge && returnNodeId)
+  const hasBackButton = isPanelView || Boolean(activeEdge && returnNodeId)
 
   const handleBack = () => {
-    if (view === "analysis") {
+    if (isPanelView) {
       setHighlight(null)
       store.setSelection(null, null)
-      openGuide()
+      openSelection()
       return
     }
 
@@ -99,16 +111,19 @@ export function BottomInspector() {
 
   return (
     <section
-      className={`bg-shade-1 max-w-max-inspector-width fixed inset-x-0 bottom-0 z-70 mx-auto flex h-[min(68dvh,340px)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-t-2xl shadow-[0_-18px_60px_rgba(0,0,0,0.4)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        isExpanded ? "translate-y-0" : "translate-y-[calc(100%-3rem)]"
-      }`}
+      className={cn(
+        "bg-shade-1 max-w-max-inspector-width @container fixed inset-x-0 bottom-0 z-70 mx-auto flex h-[min(68dvh,340px)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-t-2xl shadow-[0_-18px_60px_rgba(0,0,0,0.4)] transition-[translate,max-height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        isExpanded ? "translate-y-0" : "translate-y-[calc(100%-3rem)]",
+        DOCK_CLASS_NAMES[dock],
+        dock !== "bottom" && (isExpanded ? SIDE_EXPANDED_CLASS_NAME : SIDE_COLLAPSED_CLASS_NAME),
+      )}
     >
       <InspectorBar>
         {hasBackButton ? (
           <InspectorBarButton
             type="button"
-            aria-label={view === "analysis" ? actionsT("backToGuide") : actionsT("backToNode")}
-            data-testid={view === "analysis" ? "analysis-back-button" : undefined}
+            aria-label={isPanelView ? actionsT("backToGuide") : actionsT("backToNode")}
+            data-testid={isPanelView ? `${view}-back-button` : undefined}
             className="w-12 shrink-0 justify-center rounded-tl-2xl rtl:rounded-tl-none rtl:rounded-tr-2xl"
             onClick={handleBack}
           >
@@ -119,7 +134,7 @@ export function BottomInspector() {
           type="button"
           aria-controls={INSPECTOR_CONTENT_ID}
           aria-expanded={isExpanded}
-          data-testid="bottom-inspector-toggle"
+          data-testid="inspector-toggle"
           className={cn(
             "min-w-0 flex-1 justify-between text-start",
             hasBackButton ? "ps-0" : "ps-5",
@@ -141,11 +156,13 @@ export function BottomInspector() {
 
       <InspectorContent
         id={INSPECTOR_CONTENT_ID}
-        data-testid="bottom-inspector-content"
+        data-testid="inspector-content"
         isExpanded={isExpanded}
       >
         {view === "analysis" ? (
           <AnalysisPanel />
+        ) : view === "act" ? (
+          <ActPanel />
         ) : activeNode && !activeEdge ? (
           <NodeEditor node={activeNode} store={store} />
         ) : activeEdge ? (

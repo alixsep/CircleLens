@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest"
 import { EdgeEditor } from "@/components/inspector/edge-editor"
 import messages from "@/i18n/messages/en.json"
 import faMessages from "@/i18n/messages/fa.json"
+import { createInitialPlan } from "@/lib/graph/plan"
 import { DEFAULT_CAMERA } from "@/lib/graph/structure"
 
 import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
@@ -49,6 +50,7 @@ function createStore(edgeReturnNodeId: string | null): GraphState {
     nodeIdCounter: 3,
     nodes,
     edges: [edge],
+    plan: createInitialPlan(),
     camera: DEFAULT_CAMERA,
     selectedNodeId: null,
     selectedEdgeId: edge.id,
@@ -56,9 +58,11 @@ function createStore(edgeReturnNodeId: string | null): GraphState {
     draggedNodeId: null,
     connectingMode: false,
     graphDirty: false,
+    graphPersisted: false,
     persistenceIssue: null,
     autoSavePaused: false,
     loadGraph: vi.fn(),
+    reloadSavedGraph: vi.fn(),
     saveGraph: vi.fn(),
     saveGraphIfDirty: vi.fn(),
     importGraph: vi.fn(),
@@ -74,6 +78,12 @@ function createStore(edgeReturnNodeId: string | null): GraphState {
     updateEdge: vi.fn(),
     updateEdgeLeverage: vi.fn(),
     deleteEdge: vi.fn(),
+    syncPlan: vi.fn(),
+    setMovesPerWeek: vi.fn(),
+    setPlanWeights: vi.fn(),
+    completeMove: vi.fn(),
+    undoMove: vi.fn(),
+    skipMove: vi.fn(),
   }
 }
 
@@ -99,7 +109,7 @@ describe("EdgeEditor", () => {
     const strengthSection = screen.getByRole("slider", { name: "Strength" }).closest("section")
     expect(strengthSection).toContainElement(screen.getByRole("button", { name: "Delete" }))
     expect(screen.getByRole("slider", { name: "Strength" }).closest("div.grid")).toHaveClass(
-      "inspector:grid-cols-2",
+      "@inspector:grid-cols-2",
     )
   })
 

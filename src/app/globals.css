@@ -28,6 +28,7 @@
   --tracking-control: 0.125rem;
   --container-max-inspector-width: 1140px;
   --breakpoint-inspector: 720px;
+  --container-inspector: 42rem;
 }
 
 @layer base {

@@ -1,4 +1,4 @@
-Feature: Bottom inspector relationships
+Feature: Inspector relationships
 
   Scenario: Connections are undirected and sorted strongest first
     Given I open the English workspace with balanced relationships

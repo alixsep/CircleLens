@@ -47,7 +47,7 @@
       "positive": "+2 Zuneigung"
     },
     "quickGuideAnalysisTitle": "4. Den nächsten sinnvollen Schritt finden",
-    "quickGuideAnalysisBody": "Die Analyse vergleicht sechs Perspektiven: Zielpassung, warme Pfade, Brückenrisiko, Gegenseitigkeit, ruhende Bindungen und Netzwerkabdeckung. Nutze das Ergebnis für einen konkreten, respektvollen nächsten Schritt.",
+    "quickGuideAnalysisBody": "Analysieren zeigt sechs Linsen auf dein Netzwerk: Passung, warme Wege, Brückenrisiko, Gegenseitigkeit, ruhende Kontakte und Abdeckung. Handeln macht daraus ein bis fünf Züge für diese Woche. Setze sie im echten Leben um, tippe an, wie die Person reagiert hat, und deine Karte aktualisiert sich selbst.",
     "quickGuideControlsTitle": "Canvas-Steuerung",
     "quickGuideControls": "Ziehen zum Verschieben · scrollen oder pinch-zoomen · Person oder Linie auswählen, um sie zu bearbeiten.",
     "quickGuideCaveat": "Das sind eigene Schätzungen und Gesprächsimpulse – kein Beleg für Absicht, Zustimmung oder Verpflichtung."
@@ -59,7 +59,7 @@
     "hints": {
       "addPerson": "Rechtsklicke auf eine freie Stelle, um dort eine Person hinzuzufügen",
       "editRelationship": "Wähle eine Beziehung, um Stärke und Gefühle in beide Richtungen zu bearbeiten",
-      "analyze": "Analysiere warme Pfade, Brückenrisiken, ruhende Bindungen und Netzwerkabdeckung",
+      "analyze": "Erkunde mit Analysieren sechs Linsen und arbeite dann mit Handeln die Züge dieser Woche ab",
       "exportBackup": "Dein Graph bleibt in diesem Browser – exportiere regelmäßig eine JSON-Sicherung",
       "saveLayout": "Speichere das aktuelle Layout, sobald sich die Physik sinnvoll stabilisiert hat",
       "editPerson": "Wähle eine Person, um Namen und aktuelle W/R/S-Schätzungen zu ändern"
@@ -84,7 +84,14 @@
     "github": "GitHub",
     "language": "Sprache",
     "analysis": "Netzwerkanalyse",
-    "nothingSelected": "Person oder Beziehung auswählen"
+    "nothingSelected": "Person oder Beziehung auswählen",
+    "act": "Wochenplan",
+    "dockLabel": "Panelposition",
+    "docks": {
+      "bottom": "Unten",
+      "left": "Links",
+      "right": "Rechts"
+    }
   },
   "Graph": {
     "nodeName": "Name",
@@ -97,7 +104,14 @@
     "newNode": "Neue Person",
     "personEditorHelp": "Nutze einen vertrauten Namen. Schätzungen bleiben in diesem Browser.",
     "currentEstimates": "Aktuelle Schätzungen",
-    "initialNodes": { "me": "Ich", "targetA": "Kontakt A", "targetB": "Kontakt B" },
+    "lastContact": "Letzter Kontakt",
+    "contactToday": "Heute",
+    "contactUnlogged": "Kein Kontakt erfasst",
+    "initialNodes": {
+      "me": "Ich",
+      "targetA": "Kontakt A",
+      "targetB": "Kontakt B"
+    },
     "attributes": {
       "wealth": "Vermögen (W)",
       "socialRomantic": "Sozial/Romantisch (R)",
@@ -144,6 +158,7 @@
     "saveLayout": "Aktuelles Layout speichern",
     "resetView": "Ansicht zentrieren",
     "analyze": "Analysieren",
+    "act": "Handeln",
     "addPerson": "Person hinzufügen",
     "addPersonHere": "Person hier hinzufügen",
     "inspectPerson": "{person} ansehen",
@@ -160,8 +175,10 @@
   "Analysis": {
     "title": "Entscheidungsperspektiven",
     "subtitle": "Sechs lokale, nachvollziehbare Sichtweisen auf dein Netzwerk",
-    "lensCount": "6 Perspektiven",
-    "nextMove": "Vorgeschlagener Schritt",
+    "findingCount": "{count, plural, =0 {Klar} one {# Befund} other {# Befunde}}",
+    "findingPosition": "{index} von {total}",
+    "previousFinding": "Vorheriger Befund",
+    "nextFinding": "Nächster Befund",
     "preferenceTitle": "Interessenbalance",
     "preferenceHelp": "Bewege den Punkt zu dem, was gerade wichtiger ist.",
     "preferenceAriaLabel": "Zielbalance: Vermögen {wealth} Prozent, Sozial {social} Prozent, Status {status} Prozent",
@@ -169,41 +186,103 @@
     "socialLabel": "Sozial",
     "statusLabel": "Status",
     "snapToTwelfths": "Auf Zwölftel-Anteile einrasten",
-    "priority": "{score}/100",
-    "clear": "Stabil",
-    "notEnoughData": "Füge mindestens eine Person hinzu, um die Analyse zu starten.",
     "disclaimer": "Nutze diese Hinweise als Gesprächsimpulse, nicht als Vorhersagen. Schätzungen belegen weder Absicht noch Zustimmung oder Verpflichtung.",
-    "types": {
+    "lenses": {
       "goalFit": {
         "title": "Zielpassung",
-        "action": "{person} passt am besten zu deiner aktuellen W/R/S-Balance. Plane ein konkretes nächstes Gespräch mit beiderseitigem Nutzen.",
+        "direct": "{person} passt zu {fit} % zu deinem aktuellen Ziel, und ihr seid bereits mit Stärke {strength}/5 verbunden. Schlage einen konkreten, beidseitig nützlichen nächsten Schritt vor.",
+        "indirect": "{person} passt zu {fit} % zu deinem aktuellen Ziel. Du erreichst die Person über {intermediary}; bitte mit klarem Grund um eine Vorstellung.",
+        "unreachable": "{person} passt zu {fit} % zu deinem aktuellen Ziel, aber noch verbindet euch niemand. Suche einen gemeinsamen Kontext, bevor du dich meldest.",
         "clear": "Füge Personen und Schätzungen hinzu, um die Zielpassung zu vergleichen."
       },
       "warmPath": {
         "title": "Warmer Pfad",
-        "action": "{person} ist über {intermediary} erreichbar. Eine kontextbezogene Vorstellung ist besser als eine unaufgeforderte Kontaktaufnahme.",
+        "found": "Erreiche {person} ({fit} % Passung) über {intermediary}. Bitte mit konkretem Grund um eine Vorstellung; ein warmer Weg schlägt eine kalte Nachricht.",
         "clear": "Noch keine indirekte Gelegenheit sichtbar; alle erreichbaren Personen sind direkte Verbindungen."
       },
       "bridgeRisk": {
         "title": "Brückenresilienz",
-        "action": "{person} verbindet {first} und {second}. Wenn beide profitieren, kann eine direkte Verbindung die Abhängigkeit von einer Vermittlung reduzieren.",
-        "clear": "Im aktuellen Graph ist keine klare Abhängigkeit von einer einzigen Vermittlung erkennbar."
+        "found": "{person} ist dein einziger Weg zu {count, plural, one {# Person} other {# Personen}}, darunter {dependent}. Lerne {dependent} direkt kennen oder schaffe einen zweiten Weg, damit ein Zerwürfnis dich nicht abschneidet.",
+        "clear": "Keine einzelne Beziehung ist dein einziger Weg zu jemandem."
       },
       "reciprocityGap": {
         "title": "Gegenseitigkeitslücke",
-        "action": "{source} und {target} haben die größte gerichtete Gefühlsdifferenz. Prüfe deine Schätzungen und kläre Erwartungen oder Grenzen.",
+        "credit": "{person} schätzt dich mehr als umgekehrt. Du hast Wohlwollen gut; eine klare, faire Bitte ist jetzt willkommen.",
+        "debt": "Du schätzt {person} mehr als umgekehrt. Halte dich mit Bitten zurück und gib zuerst.",
         "clear": "Die erfassten gerichteten Gefühle sind derzeit ausgeglichen."
       },
       "dormantTie": {
         "title": "Ruhende Bindung",
-        "action": "{person} ist zielrelevant, doch die Bindung liegt nur bei {strength}/5. Eine unverbindliche Nachricht kann den heutigen gegenseitigen Wert klären.",
-        "clear": "Keine schwache oder Bekanntschaftsbindung fällt zur Reaktivierung auf."
+        "quiet": "{person} ({fit} % Passung) ist seit {days} Tagen still, länger als der übliche {cadence}-Tage-Rhythmus dieser Beziehung. Melde dich konkret und ohne Druck.",
+        "unlogged": "Mit {person} ({fit} % Passung) ist noch kein Kontakt erfasst. Melde dich und trage ihn ein, damit CircleLens den Rhythmus verfolgen kann.",
+        "clear": "Jede direkte Beziehung war innerhalb ihres üblichen Rhythmus in Kontakt."
       },
       "coverage": {
         "title": "Netzwerkabdeckung",
-        "action": "{person} liegt außerhalb deiner erreichbaren Hauptkomponente (insgesamt {components}). Ergänze den fehlenden realen Kontext, bevor du dich auf diese Schätzung stützt.",
+        "found": "{person} ({fit} % Passung) ist auf deiner Karte, aber mit niemandem verbunden, den du erreichst. Füge die Beziehung hinzu, die wirklich besteht, oder suche einen gemeinsamen Kontext.",
         "clear": "Alle Personen im Graph sind mit deinem erreichbaren Netzwerk verbunden."
       }
+    }
+  },
+  "Act": {
+    "title": "Diese Woche",
+    "day": "Tag {day} von {total}",
+    "movesPerWeek": "Züge pro Woche",
+    "capital": "Netzwerkkapital",
+    "capitalChange": "{change} diese Woche",
+    "capitalTrend": "Netzwerkkapital der letzten {count} Wochen: {values}",
+    "streak": "Serie",
+    "streakDetail": "{count, plural, one {Woche in Folge} other {Wochen in Folge}}",
+    "done": "Erledigt",
+    "progress": "{done}/{total}",
+    "daysLeft": "{days, plural, one {# Tag übrig} other {# Tage übrig}}",
+    "empty": "Füge Personen hinzu und verbinde sie mit dir. Deine ersten Züge erscheinen hier.",
+    "caughtUp": "Du bist mit allen auf dem Laufenden. Neue Züge erscheinen, sobald Kontakte fällig werden.",
+    "weekDone": "Alle Züge sind erledigt. Eine neue Woche beginnt in {days, plural, one {# Tag} other {# Tagen}}.",
+    "howDidTheyRespond": "Wie war die Reaktion?",
+    "markDone": "Erledigt",
+    "skip": "Diese Woche überspringen",
+    "recorded": "Schritt erfasst",
+    "undo": "Rückgängig",
+    "undoUnavailable": "Nach weiteren Änderungen nicht mehr rückgängig zu machen",
+    "nothingToSwap": "Diese Woche passt nichts anderes, der Zug bleibt",
+    "titles": {
+      "keep": "Melde dich bei {person}",
+      "give": "Gib {person} zuerst etwas",
+      "ask": "Bitte {person} um Hilfe",
+      "revive": "Knüpfe wieder an {person} an",
+      "introduce": "Bitte {partner}, dich {person} vorzustellen",
+      "broker": "Stelle {person} und {partner} einander vor",
+      "letGo": "Tritt bei {person} zurück"
+    },
+    "hints": {
+      "keep": "Enge Beziehungen verblassen ohne Kontakt. Eine konkrete Nachricht reicht, um diese warm zu halten.",
+      "give": "Kooperation beginnt mit einem großzügigen ersten Zug. Teile einen Hinweis, eine Vorstellung oder echte Hilfe und bitte noch um nichts.",
+      "ask": "{person} schätzt dich mehr, als du bisher erbeten hast. Stelle eine klare, konkrete Bitte, solange das Wohlwollen da ist.",
+      "revive": "Ruhende Kontakte bringen oft die neuesten Informationen. Erwähne etwas Gemeinsames und frage, was sich geändert hat.",
+      "introduce": "Eine warme Vorstellung schlägt eine kalte Nachricht. Gib {partner} einen Satz Begründung, der auch {person} nützt.",
+      "broker": "{person} und {partner} bewegen sich in getrennten Kreisen. Wenn du sie verbindest, bist du die Brücke, an die sich beide erinnern.",
+      "letGo": "Diese Beziehung kostet mehr, als sie zurückgibt. Investiere nicht weiter; der Abschluss stuft sie zur Bekanntschaft herab."
+    },
+    "facts": {
+      "fit": "{value} % Passung",
+      "worth": "Ohne diese Person {value} Kapital weniger",
+      "quiet": "{value, plural, =0 {Heute in Kontakt} one {# Tag still} other {# Tage still}}",
+      "unlogged": "Kein Kontakt erfasst",
+      "onlyRoute": "{value, plural, one {Einziger Weg zu # Person} other {Einziger Weg zu # Personen}}",
+      "via": "Über {value}",
+      "theyValueYou": "Schätzt dich mehr",
+      "youValueThem": "Du schätzt mehr",
+      "separateCircles": "Getrennte Kreise",
+      "negative": "Unterm Strich negativ",
+      "reciprocated": "Zuletzt herzlich",
+      "secondChance": "Einmal kühl, noch ein Versuch",
+      "coldTwice": "Zweimal in Folge kühl"
+    },
+    "outcomes": {
+      "warm": "Herzliche Reaktion",
+      "neutral": "Neutral",
+      "cold": "Kühle Reaktion"
     }
   }
 }

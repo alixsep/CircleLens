@@ -1,4 +1,4 @@
-Feature: Bottom inspector person editor
+Feature: Inspector person editor
 
   Scenario: User creates and rates a new contact
     Given I start with a fresh browser graph

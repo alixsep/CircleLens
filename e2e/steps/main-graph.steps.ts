@@ -58,10 +58,7 @@ When(
 )
 
 Then("I should return to the network overview", async ({ page }) => {
-  await expect(page.getByTestId("bottom-inspector-toggle")).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  )
+  await expect(page.getByTestId("inspector-toggle")).toHaveAttribute("aria-expanded", "false")
   await expect(page.getByRole("heading", { name: "Select a person or relationship" })).toBeVisible()
 })
 

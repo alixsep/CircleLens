@@ -1,75 +1,48 @@
-import { getOppositeNodeId, ME_NODE_ID } from "@/lib/graph/structure"
+import { ME_NODE_ID } from "@/lib/graph/structure"
 
-import { clampPriority, getDirectedLeverage, getGoalFit } from "./context"
-import { ANALYSIS_COLORS } from "./types"
+import { getFitPercent, rankBy } from "./context"
+import { CONTACT_CADENCE_DAYS, LENS_FINDING_LIMIT } from "./types"
 
-import type { AnalysisContext } from "./context"
-import type { AnalysisRecommendation } from "./types"
-import type { GraphRuntimeNode } from "@/lib/graph/structure"
+import type { AnalysisContext, Tie } from "./context"
+import type { Finding } from "./types"
 
-export function analyzeReciprocityGap(context: AnalysisContext): AnalysisRecommendation {
-  const candidate = [...context.edges]
-    .map((edge) => ({
-      edge,
-      gap: Math.abs(edge.leverage.sourceToTarget - edge.leverage.targetToSource),
-    }))
-    .sort(
-      (a, b) => b.gap - a.gap || b.edge.type - a.edge.type || a.edge.id.localeCompare(b.edge.id),
-    )[0]
-  const source = candidate ? context.nodeById.get(candidate.edge.source) : undefined
-  const target = candidate ? context.nodeById.get(candidate.edge.target) : undefined
-
-  return {
-    id: "reciprocityGap",
-    kind: "reciprocityGap",
-    state: candidate && candidate.gap > 0 ? "action" : "clear",
-    priority: candidate && candidate.gap > 0 ? clampPriority(40 + candidate.gap * 15) : 0,
-    values: {
-      source: source?.label ?? "",
-      target: target?.label ?? "",
-      gap: candidate?.gap ?? 0,
-    },
-    nodeIds: candidate ? [candidate.edge.source, candidate.edge.target] : [],
-    edgeIds: candidate ? [candidate.edge.id] : [],
-    color: ANALYSIS_COLORS.reciprocityGap,
-  }
+function pointAtTie(tie: Tie) {
+  return { nodeIds: [ME_NODE_ID, tie.person.id], edgeIds: [tie.edge.id] }
 }
 
-export function analyzeDormantTie(context: AnalysisContext): AnalysisRecommendation {
-  const candidate = [...context.edges]
-    .filter((edge) => edge.type <= 2)
-    .map((edge) => {
-      const source = context.nodeById.get(edge.source)
-      const target = context.nodeById.get(edge.target)
-      const focus = [source, target]
-        .filter((node): node is GraphRuntimeNode => Boolean(node && node.id !== ME_NODE_ID))
-        .sort((a, b) => getGoalFit(b, context.weights) - getGoalFit(a, context.weights))[0]
-      const incoming = focus
-        ? getDirectedLeverage(edge, getOppositeNodeId(edge, focus.id) ?? edge.source)
-        : 0
+export function findReciprocityGaps({ ties }: AnalysisContext): Finding[] {
+  const uneven = ties.filter((tie) => tie.given !== tie.received)
 
-      return {
-        edge,
-        focus,
-        score:
-          (focus ? getGoalFit(focus, context.weights) : 0) * 60 +
-          (3 - edge.type) * 12 +
-          incoming * 3,
-      }
-    })
-    .sort((a, b) => b.score - a.score || a.edge.id.localeCompare(b.edge.id))[0]
+  return rankBy(
+    uneven,
+    (tie) => Math.abs(tie.given - tie.received) + tie.fit,
+    (tie) => tie.person,
+  )
+    .slice(0, LENS_FINDING_LIMIT)
+    .map((tie) => ({
+      message: tie.received > tie.given ? "reciprocityGap.credit" : "reciprocityGap.debt",
+      ...pointAtTie(tie),
+      values: { person: tie.person.label },
+    }))
+}
 
-  return {
-    id: "dormantTie",
-    kind: "dormantTie",
-    state: candidate ? "action" : "clear",
-    priority: candidate ? clampPriority(30 + candidate.score) : 0,
-    values: {
-      person: candidate?.focus?.label ?? "",
-      strength: candidate?.edge.type ?? 0,
-    },
-    nodeIds: candidate ? [candidate.edge.source, candidate.edge.target] : [],
-    edgeIds: candidate ? [candidate.edge.id] : [],
-    color: ANALYSIS_COLORS.dormantTie,
-  }
+export function findDormantTies(context: AnalysisContext): Finding[] {
+  const quiet = context.ties.filter((tie) => tie.overdue >= 1)
+
+  return rankBy(
+    quiet,
+    (tie) => tie.fit * Math.min(tie.overdue, 3),
+    (tie) => tie.person,
+  )
+    .slice(0, LENS_FINDING_LIMIT)
+    .map((tie) => ({
+      message: tie.daysSinceContact === undefined ? "dormantTie.unlogged" : "dormantTie.quiet",
+      ...pointAtTie(tie),
+      values: {
+        person: tie.person.label,
+        fit: getFitPercent(context, tie.person.id),
+        days: tie.daysSinceContact ?? 0,
+        cadence: CONTACT_CADENCE_DAYS[tie.edge.type],
+      },
+    }))
 }
