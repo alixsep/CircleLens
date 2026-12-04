@@ -1,6 +1,4 @@
-export type { AnalysisContext } from "./context"
 export { createAnalysisContext, getCapitalByGoal, getNetworkCapital, weighCapital } from "./context"
-export type { Route } from "./focus"
 export { findRoutes, getStrongestGoal } from "./focus"
 export { analyzeLenses } from "./lenses"
 export { describeMove, isPlayable, planMoves } from "./moves"

@@ -79,10 +79,7 @@ async function saveCurrentLayout(page: Page) {
   await page.getByRole("menuitem", { name: "Save current layout" }).click()
 }
 
-export async function waitForSavedGraphNode(
-  page: Page,
-  label: string,
-): Promise<PositionedGraphNode> {
+async function waitForSavedGraphNode(page: Page, label: string): Promise<PositionedGraphNode> {
   await expect
     .poll(async () => {
       const graph = await getSavedGraph(page)

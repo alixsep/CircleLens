@@ -12,7 +12,7 @@ export const SUPPORTED_LOCALES = [
 ] as const
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number]
 export const DEFAULT_LOCALE = "en" satisfies AppLocale
-export const RTL_LOCALES = ["fa", "ar"] as const satisfies readonly AppLocale[]
+const RTL_LOCALES = ["fa", "ar"] as const satisfies readonly AppLocale[]
 
 export const LOCALE_NAMES = {
   en: "English",
@@ -27,6 +27,6 @@ export const LOCALE_NAMES = {
   ja: "日本語",
 } as const satisfies Record<AppLocale, string>
 
-/** Returns the document direction for a supported locale. */
-export const getLocaleDirection = (locale: AppLocale) =>
-  (RTL_LOCALES as readonly AppLocale[]).includes(locale) ? "rtl" : "ltr"
+export function getLocaleDirection(locale: AppLocale) {
+  return (RTL_LOCALES as readonly AppLocale[]).includes(locale) ? "rtl" : "ltr"
+}

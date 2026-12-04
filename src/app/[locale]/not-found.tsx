@@ -2,7 +2,6 @@ import { useTranslations } from "next-intl"
 
 import { ButtonLink } from "@/components/ui/button"
 
-/** Localized 404 page for valid locale segments. */
 export default function NotFoundPage() {
   const t = useTranslations("NotFoundPage")
 

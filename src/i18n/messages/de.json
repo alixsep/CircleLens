@@ -191,7 +191,7 @@
     "relationshipAdded": "Beziehung hinzugefügt",
     "relationshipExists": "Diese Beziehung besteht bereits",
     "selectRelationshipTarget": "Wähle eine weitere Person, um die Beziehung abzuschließen",
-    "invalidSavedGraphPreserved": "Gespeicherte Daten waren ungültig. Sie wurden zur Wiederherstellung bewahrt und ein sauberer Startgraph geöffnet.",
+    "invalidSavedGraph": "Gespeicherte Daten waren ungültig. Sie wurden zur Wiederherstellung bewahrt und ein sauberer Startgraph geöffnet.",
     "recoveredBackup": "Die letzte gültige Sicherung wurde wiederhergestellt. Beschädigte Daten wurden separat bewahrt.",
     "storageUnavailable": "Der Browserspeicher ist nicht verfügbar. Änderungen können derzeit nicht gespeichert werden.",
     "saveFailed": "Speichern fehlgeschlagen. Der aktuelle Graph bleibt geöffnet; automatisches Speichern ist pausiert.",

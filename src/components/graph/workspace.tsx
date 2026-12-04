@@ -13,38 +13,23 @@ import { DockedInspector } from "@/components/inspector/docked-inspector"
 import { TopBar } from "@/components/top-bar"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { GRAPH_STORAGE_KEY } from "@/lib/graph/structure"
+import { GRAPH_STORAGE_KEY } from "@/lib/graph/persistence"
 import { useGraphStore } from "@/store/use-graph-store"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import type { GraphData } from "@/lib/graph/structure"
 
-type GraphWorkspaceProps = {
-  fallbackGraph: GraphData
-}
-
-/**
- * Loads the persisted graph, then renders the canvas-first application shell.
- *
- * @remarks
- * The fallback graph is created on the server with localized labels. Client
- * storage wins when available.
- */
-export function GraphWorkspace({ fallbackGraph }: GraphWorkspaceProps) {
+export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) {
   const notificationsT = useTranslations("Notifications")
   const persistenceIssue = useGraphStore((state) => state.persistenceIssue)
-  const clearPersistenceIssue = useGraphStore((state) => state.clearPersistenceIssue)
   usePlanSync()
   useHistoryShortcuts()
   useBackupReminder()
 
   useEffect(() => {
     useGraphStore.getState().loadGraph(fallbackGraph)
-  }, [fallbackGraph])
-
-  useEffect(() => {
     useWorkspaceStore.getState().restoreInspectorDock()
-  }, [])
+  }, [fallbackGraph])
 
   useEffect(() => {
     const reloadFromOtherTab = ({ key }: StorageEvent) => {
@@ -58,23 +43,10 @@ export function GraphWorkspace({ fallbackGraph }: GraphWorkspaceProps) {
   useEffect(() => {
     if (!persistenceIssue) return
 
-    switch (persistenceIssue) {
-      case "invalidSavedGraph":
-        toast.error(notificationsT("invalidSavedGraphPreserved"))
-        break
-      case "recoveredBackup":
-        toast(notificationsT("recoveredBackup"))
-        break
-      case "storageUnavailable":
-        toast.error(notificationsT("storageUnavailable"))
-        break
-      case "saveFailed":
-        toast.error(notificationsT("saveFailed"))
-        break
-    }
-
-    clearPersistenceIssue()
-  }, [clearPersistenceIssue, notificationsT, persistenceIssue])
+    const notify = persistenceIssue === "recoveredBackup" ? toast : toast.error
+    notify(notificationsT(persistenceIssue))
+    useGraphStore.getState().clearPersistenceIssue()
+  }, [notificationsT, persistenceIssue])
 
   return (
     <TooltipProvider>

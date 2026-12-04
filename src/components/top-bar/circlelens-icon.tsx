@@ -10,13 +10,6 @@ type CircleLensIconProps = SVGProps<SVGSVGElement> & {
   animateIntro?: boolean
 }
 
-/**
- * CircleLens brand mark shared by the app chrome and loading splash.
- *
- * @remarks
- * Filter ids are derived from `useId` so multiple icons can render on the same
- * page without SVG definition collisions.
- */
 export function CircleLensIcon({
   showBackground = true,
   title = "CircleLens",
@@ -47,7 +40,7 @@ export function CircleLensIcon({
 
       {showBackground && <rect width="64" height="64" rx="14" fill="#050505" />}
 
-      <g className="circlelens-icon-rings" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="32" cy="32" r="24" stroke="#ffffff22" strokeWidth="3" />
         <circle cx="32" cy="32" r="18" stroke="#ffffff22" strokeWidth="3" />
         <circle cx="32" cy="32" r="12" stroke="#ffffff22" strokeWidth="3" />
@@ -79,7 +72,7 @@ export function CircleLensIcon({
         />
       </g>
 
-      <g className="circlelens-icon-lens" filter={`url(#${glowId})`}>
+      <g filter={`url(#${glowId})`}>
         <circle
           className={animateIntro ? "animate-loading-lens-settle opacity-0" : undefined}
           cx="32"
@@ -90,11 +83,7 @@ export function CircleLensIcon({
           strokeWidth="1.5"
         />
         <path
-          className={
-            animateIntro
-              ? "animate-loading-handle-appear-disappear opacity-0"
-              : "circlelens-icon-handle"
-          }
+          className={animateIntro ? "animate-loading-handle-appear-disappear opacity-0" : undefined}
           d="M38.06 35.5 L47.59 41"
           fill="none"
           stroke="#333333"

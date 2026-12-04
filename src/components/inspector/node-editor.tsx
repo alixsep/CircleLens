@@ -11,101 +11,91 @@ import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
 import {
   getOppositeNodeId,
   ME_NODE_ID,
-  NODE_METRIC_RANGES,
+  NODE_METRIC_RANGE,
   NODE_NOTE_LENGTH,
 } from "@/lib/graph/structure"
 import { useGraphStore } from "@/store/use-graph-store"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import { ConnectionCard } from "./connection-card"
-import { InspectorFooter, InspectorGrid, InspectorSection } from "./inspector-shell"
+import { InspectorFooter, InspectorGrid, InspectorSection, SectionLabel } from "./inspector-shell"
 
-import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
-import type { GraphState } from "@/store/use-graph-store"
-import type { FC } from "react"
+import type { GraphRuntimeNode } from "@/lib/graph/structure"
 
-type NodeEditorProps = {
-  node: GraphRuntimeNode
-  store: GraphState
-}
+const METRICS = [
+  { metric: "W", label: "attributes.wealth" },
+  { metric: "R", label: "attributes.socialRomantic" },
+  { metric: "S", label: "attributes.status" },
+] as const
 
-/** Selection inspector for a person's name, notes, estimates, and connections. */
-export const NodeEditor: FC<NodeEditorProps> = ({ node, store }) => {
+export function NodeEditor({ node }: { node: GraphRuntimeNode }) {
   const actionsT = useTranslations("Actions")
-  const graphT = useTranslations("Graph")
+  const t = useTranslations("Graph")
+  const nodes = useGraphStore((state) => state.nodes)
+  const edges = useGraphStore((state) => state.edges)
   const connectingMode = useGraphStore((state) => state.connectingMode)
-  const openHistory = useWorkspaceStore((state) => state.openHistory)
+  const updateNode = useGraphStore((state) => state.updateNode)
+  const deleteNode = useGraphStore((state) => state.deleteNode)
+  const setConnectingMode = useGraphStore((state) => state.setConnectingMode)
+  const openView = useWorkspaceStore((state) => state.openView)
   const focusOn = useFocusOn()
-  const getConnectionTarget = (edge: GraphEdge) => {
-    const targetId = getOppositeNodeId(edge, node.id)
-
-    return store.nodes.find((candidate: GraphRuntimeNode) => candidate.id === targetId)
-  }
-  const connectedEdges = store.edges
-    .filter((edge: GraphEdge) => getOppositeNodeId(edge, node.id) !== null)
-    .sort((a: GraphEdge, b: GraphEdge) => {
-      const strengthOrder = b.type - a.type
-      if (strengthOrder !== 0) return strengthOrder
-
-      const aLabel = getConnectionTarget(a)?.label ?? ""
-      const bLabel = getConnectionTarget(b)?.label ?? ""
-
-      return aLabel.localeCompare(bLabel)
+  const isMe = node.id === ME_NODE_ID
+  const connections = edges
+    .flatMap((edge) => {
+      const targetId = getOppositeNodeId(edge, node.id)
+      return targetId ? [{ edge, target: nodes.find(({ id }) => id === targetId) }] : []
     })
+    .sort(
+      (a, b) =>
+        b.edge.type - a.edge.type || (a.target?.label ?? "").localeCompare(b.target?.label ?? ""),
+    )
 
   return (
     <InspectorGrid className="@inspector:h-62 @inspector:grid-cols-3">
       <InspectorSection className="flex min-h-0 flex-col">
-        <div className="text-text-muted text-app-sm tracking-control mb-1 uppercase">
-          <span>{graphT("nodeName")}</span>
-        </div>
+        <SectionLabel>{t("nodeName")}</SectionLabel>
         <TextInput
           type="text"
           className="w-full"
           value={node.label}
-          onChange={(e) => store.updateNode(node.id, { label: e.target.value })}
-          placeholder={graphT("nodeName")}
+          placeholder={t("nodeName")}
           spellCheck="false"
+          onChange={(event) => updateNode(node.id, { label: event.target.value })}
         />
         <div className="mt-2 grid grid-cols-2 gap-1.5">
-          <Button icon={<History size={12} />} onClick={openHistory}>
+          <Button icon={<History size={12} />} onClick={() => openView("history")}>
             {actionsT("history")}
           </Button>
           <Button
             className="disabled:text-text-muted disabled:hover:bg-shade-2 disabled:cursor-default"
             icon={<Crosshair size={12} />}
-            disabled={node.id === ME_NODE_ID}
+            disabled={isMe}
             onClick={() => focusOn(node)}
           >
             {actionsT("focus")}
           </Button>
         </div>
-        {node.id !== ME_NODE_ID && (
+        {!isMe && (
           <>
-            <label
-              htmlFor="person-note"
-              className="text-text-muted text-app-sm tracking-control mt-3 mb-1 uppercase"
-            >
-              {graphT("notes")}
-            </label>
+            <SectionLabel htmlFor="person-note" className="mt-3">
+              {t("notes")}
+            </SectionLabel>
             <TextArea
               id="person-note"
               className="@inspector:min-h-0 min-h-20 w-full flex-1"
               value={node.note ?? ""}
               maxLength={NODE_NOTE_LENGTH}
-              placeholder={graphT("notesPlaceholder")}
-              onChange={(event) =>
-                store.updateNode(node.id, { note: event.target.value || undefined })
-              }
+              placeholder={t("notesPlaceholder")}
+              onChange={(event) => updateNode(node.id, { note: event.target.value || undefined })}
             />
             <InspectorFooter>
               <ConfirmableButton
                 fullWidth
                 confirmLabel={actionsT("confirmDelete")}
                 icon={<Trash2 size={12} />}
-                onConfirm={() => store.deleteNode(node.id)}
+                onConfirm={() => deleteNode(node.id)}
               >
-                <span>{actionsT("deleteNode")}</span>
+                {actionsT("deleteNode")}
               </ConfirmableButton>
             </InspectorFooter>
           </>
@@ -113,65 +103,40 @@ export const NodeEditor: FC<NodeEditorProps> = ({ node, store }) => {
       </InspectorSection>
 
       <InspectorSection className="min-h-0">
-        <div className="text-text-muted text-app-sm tracking-control mb-2 uppercase">
-          {graphT("currentEstimates")}
-        </div>
-        <SliderField
-          label={graphT("attributes.wealth")}
-          sliderId="slider-W"
-          value={node.W}
-          min={NODE_METRIC_RANGES.W.min}
-          max={NODE_METRIC_RANGES.W.max}
-          color={ATTRIBUTE_COLORS.W}
-          onChange={(v) => store.updateNode(node.id, { W: v })}
-        />
-        <SliderField
-          label={graphT("attributes.socialRomantic")}
-          sliderId="slider-R"
-          value={node.R}
-          min={NODE_METRIC_RANGES.R.min}
-          max={NODE_METRIC_RANGES.R.max}
-          color={ATTRIBUTE_COLORS.R}
-          onChange={(v) => store.updateNode(node.id, { R: v })}
-        />
-        <SliderField
-          label={graphT("attributes.status")}
-          sliderId="slider-S"
-          value={node.S}
-          min={NODE_METRIC_RANGES.S.min}
-          max={NODE_METRIC_RANGES.S.max}
-          color={ATTRIBUTE_COLORS.S}
-          onChange={(v) => store.updateNode(node.id, { S: v })}
-        />
+        <SectionLabel className="mb-2">{t("currentEstimates")}</SectionLabel>
+        {METRICS.map(({ metric, label }) => (
+          <SliderField
+            key={metric}
+            label={t(label)}
+            value={node[metric]}
+            min={NODE_METRIC_RANGE.min}
+            max={NODE_METRIC_RANGE.max}
+            color={ATTRIBUTE_COLORS[metric]}
+            onChange={(value) => updateNode(node.id, { [metric]: value })}
+          />
+        ))}
       </InspectorSection>
 
       <InspectorSection className="@inspector:min-h-0 flex min-h-48 flex-col">
-        <div className="text-text-muted text-app-sm tracking-control mb-2 uppercase">
-          {graphT("connections")}
-        </div>
+        <SectionLabel className="mb-2">{t("connections")}</SectionLabel>
         <div className="mb-2 grid min-h-0 min-w-0 flex-1 scrollbar-thin grid-cols-2 content-start gap-1.5 overflow-y-auto pb-1">
-          {connectedEdges.length === 0 ? (
+          {connections.length === 0 ? (
             <div className="bg-shade-2 text-text-muted flex min-h-24 w-full items-center justify-center rounded-xl p-3 text-center italic">
-              {graphT("noOutgoingConnections")}
+              {t("noOutgoingConnections")}
             </div>
           ) : (
-            connectedEdges.map((e: GraphEdge) => (
-              <ConnectionCard key={e.id} edge={e} store={store} target={getConnectionTarget(e)} />
+            connections.map(({ edge, target }) => (
+              <ConnectionCard key={edge.id} edge={edge} target={target} />
             ))
           )}
         </div>
-
         <Button
           active={connectingMode}
           fullWidth
           icon={connectingMode ? undefined : <Plus size={12} />}
-          onClick={() => store.setConnectingMode(!connectingMode)}
+          onClick={() => setConnectingMode(!connectingMode)}
         >
-          {connectingMode ? (
-            <span>{actionsT("selectTarget")}</span>
-          ) : (
-            <span>{actionsT("addConnection")}</span>
-          )}
+          {actionsT(connectingMode ? "selectTarget" : "addConnection")}
         </Button>
       </InspectorSection>
     </InspectorGrid>

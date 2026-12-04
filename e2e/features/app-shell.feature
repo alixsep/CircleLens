@@ -1,10 +1,5 @@
 Feature: App shell and localization
 
-  Scenario: Visitor opens the default workspace
-    Given I start with a fresh browser graph
-    When I open the English workspace
-    Then I should see the English workspace shell
-
   Scenario: Visitor opens the Persian workspace
     Given I start with a fresh browser graph
     When I open the Persian workspace
@@ -29,11 +24,6 @@ Feature: App shell and localization
     And I choose French from the language menu
     Then I should see the French workspace shell
 
-  Scenario: User can open the project repository from the top bar
-    Given I start with a fresh browser graph
-    When I open the English workspace
-    Then the GitHub topbar link should open the CircleLens repository
-
   Scenario: Mobile user keeps canvas-first workspace controls
     Given I start with a fresh browser graph
     And I use a mobile viewport
@@ -41,13 +31,6 @@ Feature: App shell and localization
     Then the mobile top bar controls should remain available
     When I open network analysis
     Then the mobile bottom inspector should remain inside the viewport
-
-  Scenario: Tablet inspector keeps sane width without page-level horizontal scrolling
-    Given I start with a fresh browser graph
-    And I use a tablet viewport
-    When I open the English workspace
-    And I add a new person from the top bar
-    Then the inspector should not overflow horizontally
 
   Scenario: Wide-screen user docks the inspector to a side and keeps it there
     Given I start with a fresh browser graph

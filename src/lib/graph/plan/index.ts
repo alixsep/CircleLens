@@ -17,7 +17,6 @@ import type { Contact, Move, Plan, Week, WeekRecord } from "./schema"
 import type { CapitalByGoal, MoveOutcome } from "@/lib/graph/analysis"
 import type { GraphNode } from "@/lib/graph/structure"
 
-export type { Network } from "./outcome"
 export * from "./schema"
 
 export function getPlanContext(plan: Plan, { nodes, edges }: Network, date: string) {

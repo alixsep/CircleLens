@@ -33,10 +33,6 @@ Then("I should inspect node {string}", async ({ page }, label: string) => {
   await expect(page.getByRole("heading", { name: label })).toBeVisible()
 })
 
-Then("I should see the node inspector empty connections message", async ({ page }) => {
-  await expect(page.getByText("No connections.")).toBeVisible()
-})
-
 Then("the self node name should be editable", async ({ page }) => {
   await expect(page.getByPlaceholder("Node Name")).toBeEnabled()
 })

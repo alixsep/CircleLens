@@ -41,12 +41,5 @@ export default defineConfig({
       name: "firefox",
       use: { ...devices["Desktop Firefox"] },
     },
-    // Disabled locally: Playwright WebKit currently has unresolved runtime
-    // dependency issues on Fedora. Chromium and Firefox are still covered.
-    // Re-enable when WebKit launches successfully on this environment.
-    // {
-    //   name: "webkit",
-    //   use: { ...devices["Desktop Safari"] },
-    // },
   ],
 })

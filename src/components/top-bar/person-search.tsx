@@ -7,8 +7,8 @@ import { Crosshair, Search } from "lucide-react"
 
 import { useFocusOn } from "@/components/focus/use-focus"
 import { MiniNodeVisual } from "@/components/graph/mini-node-visual"
+import { IconButton } from "@/components/ui/icon-button"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { searchPeople } from "@/lib/graph/search"
 import { ME_NODE_ID } from "@/lib/graph/structure"
 import { cn } from "@/lib/utils"
@@ -23,7 +23,7 @@ export function PersonSearch() {
   const actionsT = useTranslations("Actions")
   const nodes = useGraphStore((state) => state.nodes)
   const revealNode = useGraphStore((state) => state.revealNode)
-  const openSelection = useWorkspaceStore((state) => state.openSelection)
+  const openView = useWorkspaceStore((state) => state.openView)
   const focusOn = useFocusOn()
   const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
@@ -53,7 +53,7 @@ export function PersonSearch() {
 
   const reveal = (person: GraphNode) => {
     revealNode(person.id)
-    openSelection()
+    openView("selection")
     close()
   }
 
@@ -133,24 +133,18 @@ export function PersonSearch() {
                 <MiniNodeVisual node={person} className="size-4 shrink-0" />
                 <span className="flex-1 truncate">{person.label}</span>
                 {person.id !== ME_NODE_ID && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        aria-label={actionsT("focusOn", { person: person.label })}
-                        aria-keyshortcuts="Shift+Enter"
-                        className="text-text-muted hover:text-text-main hover:bg-shade-3 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md opacity-0 transition-[opacity,color,background-color] group-aria-selected/option:opacity-100"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          focus(person)
-                        }}
-                      >
-                        <Crosshair className="size-3.5" aria-hidden="true" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>{actionsT("focusOn", { person: person.label })}</TooltipContent>
-                  </Tooltip>
+                  <IconButton
+                    icon={Crosshair}
+                    iconClassName="size-3.5"
+                    label={actionsT("focusOn", { person: person.label })}
+                    tabIndex={-1}
+                    aria-keyshortcuts="Shift+Enter"
+                    className="size-6 rounded-md opacity-0 transition-[opacity,color,background-color] group-aria-selected/option:opacity-100"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      focus(person)
+                    }}
+                  />
                 )}
               </li>
             ))}

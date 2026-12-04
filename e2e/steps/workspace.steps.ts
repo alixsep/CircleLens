@@ -7,7 +7,6 @@ import {
   createSingleNodeGraph,
   createTwoPersonGraph,
   MALFORMED_GRAPH_STORAGE,
-  toEdgeStrength,
 } from "../support/graph-data"
 import {
   openWorkspace,
@@ -15,6 +14,8 @@ import {
   seedRawGraphStorage,
   waitForEnglishWorkspace,
 } from "../support/workspace"
+
+import type { GraphEdge } from "../support/graph-data"
 
 const { Given, When } = createBdd()
 
@@ -47,10 +48,7 @@ Given(
 Given(
   "I open the English workspace with a saved reversed-orientation connection between {string} and {string}",
   async ({ page }, sourceLabel: string, targetLabel: string) => {
-    await seedGraph(
-      page,
-      createRelationshipGraph(sourceLabel, targetLabel, { reversedStoredOrientation: true }),
-    )
+    await seedGraph(page, createRelationshipGraph(sourceLabel, targetLabel, { reversed: true }))
     await openWorkspace(page)
     await waitForEnglishWorkspace(page)
   },
@@ -73,7 +71,9 @@ Given(
   async ({ page }, strength: number, sourceLabel: string, targetLabel: string) => {
     await seedGraph(
       page,
-      createRelationshipGraph(sourceLabel, targetLabel, { strength: toEdgeStrength(strength) }),
+      createRelationshipGraph(sourceLabel, targetLabel, {
+        strength: strength as GraphEdge["type"],
+      }),
     )
     await openWorkspace(page)
     await waitForEnglishWorkspace(page)

@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useLocale, useTranslations } from "next-intl"
+import { useMemo, useState } from "react"
+import { useTranslations } from "next-intl"
 
 import {
   Blend,
@@ -15,15 +15,13 @@ import {
 } from "lucide-react"
 
 import { PreferenceTriangle } from "@/components/analysis/preference-triangle"
-import { useLenses } from "@/components/analysis/use-lenses"
-import { useToday } from "@/components/graph/use-today"
-import { getLocaleDirection } from "@/i18n/locales"
-import { LENS_STYLES } from "@/lib/graph/analysis"
+import { useHighlight } from "@/components/graph/use-highlight"
+import { usePlanContext } from "@/components/graph/use-plan-context"
+import { useDirection } from "@/i18n/use-direction"
+import { analyzeLenses, LENS_STYLES } from "@/lib/graph/analysis"
 import { cn, isolateBidi } from "@/lib/utils"
 import { useGraphStore } from "@/store/use-graph-store"
-import { useWorkspaceStore } from "@/store/use-workspace-store"
 
-import type { AppLocale } from "@/i18n/locales"
 import type { LensKind } from "@/lib/graph/analysis"
 import type { LucideIcon } from "lucide-react"
 
@@ -41,12 +39,10 @@ const stepButtonClassName =
 
 export function AnalysisPanel() {
   const t = useTranslations("Analysis")
-  const direction = getLocaleDirection(useLocale() as AppLocale)
-  const lenses = useLenses()
-  const today = useToday()
-  const weights = useGraphStore((state) => state.plan.weights)
+  const direction = useDirection()
+  const { context, plan, today } = usePlanContext()
+  const lenses = useMemo(() => analyzeLenses(context), [context])
   const setPlanWeights = useGraphStore((state) => state.setPlanWeights)
-  const setHighlight = useWorkspaceStore((state) => state.setAnalysisHighlight)
   const [selectedKind, setSelectedKind] = useState<LensKind | null>(null)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const active =
@@ -59,13 +55,7 @@ export function AnalysisPanel() {
   const { color } = LENS_STYLES[active.kind]
   const ActiveIcon = LENS_ICONS[active.kind]
 
-  useEffect(() => {
-    setHighlight(finding)
-  }, [finding, setHighlight])
-
-  useEffect(() => {
-    return () => setHighlight(null)
-  }, [setHighlight])
+  useHighlight(finding)
 
   const selectLens = (kind: LensKind) => {
     setSelectedKind(kind)
@@ -75,7 +65,7 @@ export function AnalysisPanel() {
   return (
     <div className="@inspector:h-full @inspector:grid-cols-[230px_minmax(0,1fr)] grid min-h-0 max-w-full grid-cols-1 gap-0">
       <PreferenceTriangle
-        value={weights}
+        value={plan.weights}
         onChange={(nextWeights) => setPlanWeights(nextWeights, today)}
       />
 

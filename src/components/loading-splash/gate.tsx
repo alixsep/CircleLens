@@ -4,56 +4,43 @@ import { useEffect, useState } from "react"
 
 import { LoadingSplash } from "@/components/loading-splash"
 import { LOADING_SPLASH_TIMING } from "@/lib/loading-splash/splash-screen"
+import { cn } from "@/lib/utils"
 
 import type { LoadingSplashCopy } from "@/lib/loading-splash/splash-screen"
 import type { ReactNode } from "react"
 
-type SplashPhase = "intro" | "exit" | "done"
-
-type LoadingSplashGateProps = {
+/** The app mounts as the splash starts leaving, so the canvas never renders behind an opaque screen. */
+export function LoadingSplashGate({
+  children,
+  copy,
+}: {
   children: ReactNode
   copy: LoadingSplashCopy
-}
-
-/**
- * Holds app content behind the branded splash until the intro and exit timings
- * have completed.
- *
- * @remarks
- * Application children mount when the splash begins exiting, so the main
- * canvas does not spend the intro rendering behind an opaque screen.
- */
-export function LoadingSplashGate({ children, copy }: LoadingSplashGateProps) {
-  const [splashPhase, setSplashPhase] = useState<SplashPhase>("intro")
+}) {
+  const [phase, setPhase] = useState<"intro" | "exit" | "done">("intro")
 
   useEffect(() => {
-    const introTimer = window.setTimeout(() => {
-      setSplashPhase("exit")
-    }, LOADING_SPLASH_TIMING.minDurationMs)
+    const { minDurationMs, exitDurationMs } = LOADING_SPLASH_TIMING
+    const timers = [
+      setTimeout(() => setPhase("exit"), minDurationMs),
+      setTimeout(() => setPhase("done"), minDurationMs + exitDurationMs),
+    ]
 
-    const exitTimer = window.setTimeout(() => {
-      setSplashPhase("done")
-    }, LOADING_SPLASH_TIMING.minDurationMs + LOADING_SPLASH_TIMING.exitDurationMs)
-
-    return () => {
-      window.clearTimeout(introTimer)
-      window.clearTimeout(exitTimer)
-    }
+    return () => timers.forEach(clearTimeout)
   }, [])
 
   return (
     <>
       <div
-        className={`min-h-dvh overflow-hidden transition-[opacity,filter] duration-900 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          splashPhase === "intro"
-            ? "pointer-events-none opacity-0 blur-[18px]"
-            : "blur-0 opacity-100"
-        }`}
-        aria-hidden={splashPhase !== "done"}
+        className={cn(
+          "blur-0 min-h-dvh overflow-hidden transition-[opacity,filter] duration-900 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          phase === "intro" && "pointer-events-none opacity-0 blur-[18px]",
+        )}
+        aria-hidden={phase !== "done"}
       >
-        {splashPhase === "intro" ? null : children}
+        {phase !== "intro" && children}
       </div>
-      {splashPhase !== "done" && <LoadingSplash copy={copy} isExiting={splashPhase === "exit"} />}
+      {phase !== "done" && <LoadingSplash copy={copy} isExiting={phase === "exit"} />}
     </>
   )
 }

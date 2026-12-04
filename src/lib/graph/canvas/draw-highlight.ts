@@ -1,9 +1,9 @@
 import { edgeConnectsNodes } from "@/lib/graph/structure"
 
-import { getAnalysisPathPoints, measurePolyline, slicePolyline } from "./analysis-geometry"
+import { getLanePoints, measurePolyline, slicePolyline } from "./analysis-geometry"
 import { ANALYSIS_RENDERING, NODE_RENDERING } from "./config"
 
-import type { AnalysisPathPoint } from "./analysis-geometry"
+import type { Point } from "./camera"
 import type { AnalysisHighlight } from "@/lib/graph/analysis"
 import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
 
@@ -13,10 +13,9 @@ export type HighlightFrame = {
   animated: boolean
 }
 
-type Leg = { points: AnalysisPathPoint[]; lengths: number[]; start: number }
+type Leg = { points: Point[]; lengths: number[]; start: number }
 
-const RING_RADIUS =
-  NODE_RENDERING.BASE_RADIUS + NODE_RENDERING.RING_SPACING * 3 + ANALYSIS_RENDERING.NODE_RING_OFFSET
+const RING_RADIUS = NODE_RENDERING.RINGS[2].radius + ANALYSIS_RENDERING.NODE_RING_OFFSET
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 const easeOut = (value: number) => 1 - (1 - value) ** 3
@@ -58,7 +57,7 @@ function buildRoute(
     const segment = from && to && edge ? insetSegment(from, to) : null
 
     if (segment && edge) {
-      const points = getAnalysisPathPoints(
+      const points = getLanePoints(
         segment,
         pattern,
         edge.id,
@@ -108,7 +107,6 @@ function drawRing(
   ctx.stroke()
 }
 
-/** Draws the selected insight as a route that draws itself in, then pulses toward its last person. */
 export function drawHighlight(
   ctx: CanvasRenderingContext2D,
   { highlight, age, animated }: HighlightFrame,

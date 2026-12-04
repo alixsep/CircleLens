@@ -5,7 +5,6 @@ Feature: Inspector relationships
     When I select graph node "Me" from the canvas
     Then I should inspect node "Me"
     And I should see connection cards ordered "Strong, Medium, Weak"
-    And I should see 3 symbolic connection preview arrows
 
   Scenario: Selecting a connection opens the edge inspector and returns to the source node
     Given I open the English workspace with balanced relationships

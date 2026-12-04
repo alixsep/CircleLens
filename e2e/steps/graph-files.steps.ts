@@ -27,10 +27,6 @@ When("I import a graph containing node {string}", async ({ page }, label: string
   await importGraphFile(page, createSingleNodeGraph(label))
 })
 
-When("I try to import an invalid graph file", async ({ page }) => {
-  await importGraphFile(page, "{not-json", "invalid-graph.json")
-})
-
 When("I try to import a graph file with out-of-range metrics", async ({ page }) => {
   const graph = createSingleNodeGraph("Invalid Metric")
   graph.nodes[0].W = 9

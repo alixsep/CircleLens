@@ -1,6 +1,6 @@
 import type { GraphNode } from "@/lib/graph/structure"
 
-export const SEARCH_RESULT_LIMIT = 6
+const SEARCH_RESULT_LIMIT = 6
 
 const fold = (text: string) =>
   text

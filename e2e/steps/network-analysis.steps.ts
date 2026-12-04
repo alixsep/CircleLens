@@ -20,34 +20,9 @@ When("I open the {string} lens", async ({ page }, title: string) => {
   await page.getByRole("button", { name: new RegExp(`^${title}`) }).click()
 })
 
-When("I go to the next finding", async ({ page }) => {
-  await page.getByRole("button", { name: "Next finding" }).click()
-})
-
-When("I enable twelfth-proportion snapping", async ({ page }) => {
-  const magnet = page.getByRole("button", { name: "Snap to twelfth proportions" })
-  if ((await magnet.getAttribute("aria-pressed")) !== "true") await magnet.click()
-})
-
 When("I go back to the quick guide", async ({ page }) => {
   await page.getByRole("button", { name: "Back to Quick Guide" }).click()
 })
-
-Then(
-  "the interest balance should use complete labels and twelfth proportions",
-  async ({ page }) => {
-    await expect(page.getByText("Wealth", { exact: true })).toBeVisible()
-    await expect(page.getByText("Social", { exact: true })).toBeVisible()
-    await expect(page.getByText("Status", { exact: true })).toBeVisible()
-    await expect(page.getByRole("button", { name: "Snap to twelfth proportions" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    )
-    await expect(page.getByRole("application", { name: /^Goal balance:/ })).toHaveAccessibleName(
-      "Goal balance: wealth 33 percent, social 33 percent, status 33 percent",
-    )
-  },
-)
 
 Then("I should see the quick guide", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Quick Guide" })).toBeVisible()

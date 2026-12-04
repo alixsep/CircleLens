@@ -8,7 +8,7 @@ import type { AnalysisContext, Tie } from "./context"
 import type { Aim, Focus, Goal, PlannedMove } from "./types"
 import type { GraphNode } from "@/lib/graph/structure"
 
-export type Route = { nodeIds: string[]; edgeIds: string[]; next: PlannedMove }
+type Route = { nodeIds: string[]; edgeIds: string[]; next: PlannedMove }
 
 const routeCache = new WeakMap<AnalysisContext, Map<string, Route[]>>()
 

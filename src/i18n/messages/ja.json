@@ -191,7 +191,7 @@
     "relationshipAdded": "関係を追加しました",
     "relationshipExists": "その関係はすでに存在します",
     "selectRelationshipTarget": "関係を完成する別の人物を選択してください",
-    "invalidSavedGraphPreserved": "保存データが無効でした。復元用に保持し、正常な初期グラフを開きました。",
+    "invalidSavedGraph": "保存データが無効でした。復元用に保持し、正常な初期グラフを開きました。",
     "recoveredBackup": "最後の有効なバックアップを復元しました。破損データは別に保持されています。",
     "storageUnavailable": "ブラウザストレージを利用できません。現在は変更を保存できません。",
     "saveFailed": "保存に失敗しました。現在のグラフは開いたまま、自動保存を一時停止しました。",

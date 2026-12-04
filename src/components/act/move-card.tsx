@@ -1,4 +1,4 @@
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 
 import {
   CalendarClock,
@@ -15,13 +15,12 @@ import {
   Waypoints,
 } from "lucide-react"
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { getLocaleDirection } from "@/i18n/locales"
+import { IconButton } from "@/components/ui/icon-button"
+import { useDirection } from "@/i18n/use-direction"
 import { MOVE_OUTCOMES } from "@/lib/graph/analysis"
 import { cn, isolateBidi } from "@/lib/utils"
 
 import type { WeekMove } from "@/components/act/use-week"
-import type { AppLocale } from "@/i18n/locales"
 import type { MoveKind, MoveOutcome } from "@/lib/graph/analysis"
 import type { LucideIcon } from "lucide-react"
 
@@ -49,37 +48,9 @@ type MoveCardProps = {
   onSkip: () => void
 }
 
-function ActionButton({
-  icon: Icon,
-  iconClassName,
-  label,
-  onClick,
-}: {
-  icon: LucideIcon
-  iconClassName?: string
-  label: string
-  onClick: () => void
-}) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          className="text-text-muted hover:text-text-main hover:bg-shade-4 flex size-7 cursor-pointer items-center justify-center rounded-lg transition-colors"
-          onClick={onClick}
-        >
-          <Icon className={cn("size-4", iconClassName)} />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
-  )
-}
-
 export function MoveCard({ move, active, onSelect, onResolve, onSkip }: MoveCardProps) {
   const t = useTranslations("Act")
-  const direction = getLocaleDirection(useLocale() as AppLocale)
+  const direction = useDirection()
   const done = move.outcome !== undefined
   const Icon = done ? Check : MOVE_ICONS[move.kind]
   const OutcomeIcon = move.outcome && move.kind !== "letGo" ? OUTCOME_ICONS[move.outcome] : Check
@@ -155,7 +126,8 @@ export function MoveCard({ move, active, onSelect, onResolve, onSkip }: MoveCard
         ) : (
           <span className="@inspector:justify-start flex flex-1 items-center justify-between">
             {move.kind === "letGo" ? (
-              <ActionButton
+              <IconButton
+                className="hover:bg-shade-4"
                 icon={Check}
                 label={t("markDone")}
                 onClick={() => onResolve("neutral")}
@@ -163,8 +135,9 @@ export function MoveCard({ move, active, onSelect, onResolve, onSkip }: MoveCard
             ) : (
               <span className="flex" role="group" aria-label={t("howDidTheyRespond")}>
                 {MOVE_OUTCOMES.map((outcome) => (
-                  <ActionButton
+                  <IconButton
                     key={outcome}
+                    className="hover:bg-shade-4"
                     icon={OUTCOME_ICONS[outcome]}
                     label={t(`outcomes.${outcome}`)}
                     onClick={() => onResolve(outcome)}
@@ -173,7 +146,8 @@ export function MoveCard({ move, active, onSelect, onResolve, onSkip }: MoveCard
               </span>
             )}
             <span className="bg-shade-4 @inspector:block mx-1 hidden h-4 w-px" aria-hidden="true" />
-            <ActionButton
+            <IconButton
+              className="hover:bg-shade-4"
               icon={SkipForward}
               iconClassName="rtl:rotate-180"
               label={t("skip")}

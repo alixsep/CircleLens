@@ -1,17 +1,9 @@
 import { cn } from "@/lib/utils"
 
-import type { LucideIcon } from "lucide-react"
-
-type SegmentedOption<T> = {
-  value: T
-  label: string
-  icon?: LucideIcon
-}
-
 type SegmentedControlProps<T> = {
   label: string
   showLabel?: boolean
-  options: readonly SegmentedOption<T>[]
+  options: readonly { value: T; label: string }[]
   value: T
   className?: string
   onChange: (value: T) => void
@@ -36,19 +28,18 @@ export function SegmentedControl<T extends string | number>({
           {label}
         </span>
       )}
-      {options.map(({ value: optionValue, label: optionLabel, icon: Icon }) => (
+      {options.map(({ value: optionValue, label: optionLabel }) => (
         <button
           key={optionValue}
           type="button"
           role="radio"
           aria-checked={optionValue === value}
           className={cn(
-            "text-text-muted hover:text-text-main text-app-xs flex h-6 min-w-6 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 font-medium tabular-nums transition-colors",
+            "text-text-muted hover:text-text-main text-app-xs flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-md px-1.5 font-medium tabular-nums transition-colors",
             optionValue === value && "bg-shade-4 text-text-main",
           )}
           onClick={() => onChange(optionValue)}
         >
-          {Icon && <Icon className="size-3" aria-hidden="true" />}
           {optionLabel}
         </button>
       ))}

@@ -4,7 +4,6 @@ import { Toaster as Sonner } from "sonner"
 
 import type { ComponentProps } from "react"
 
-/** Borderless, low-noise toast viewport used for workspace feedback. */
 export function Toaster(props: ComponentProps<typeof Sonner>) {
   return (
     <Sonner

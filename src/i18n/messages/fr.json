@@ -191,7 +191,7 @@
     "relationshipAdded": "Relation ajoutée",
     "relationshipExists": "Cette relation existe déjà",
     "selectRelationshipTarget": "Sélectionnez une autre personne pour terminer la relation",
-    "invalidSavedGraphPreserved": "Les données enregistrées étaient invalides. Elles ont été préservées pour récupération et un graphe initial a été ouvert.",
+    "invalidSavedGraph": "Les données enregistrées étaient invalides. Elles ont été préservées pour récupération et un graphe initial a été ouvert.",
     "recoveredBackup": "La dernière sauvegarde valide a été restaurée. Les données endommagées ont été conservées séparément.",
     "storageUnavailable": "Le stockage du navigateur est indisponible. Les modifications ne peuvent pas être enregistrées.",
     "saveFailed": "Échec de l’enregistrement. Le graphe reste ouvert et l’enregistrement automatique est suspendu.",

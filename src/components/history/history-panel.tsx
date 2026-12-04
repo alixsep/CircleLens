@@ -7,7 +7,9 @@ import { History, Users } from "lucide-react"
 
 import { OUTCOME_ICONS } from "@/components/act/move-card"
 import { useToday } from "@/components/graph/use-today"
+import { SectionLabel } from "@/components/inspector/inspector-shell"
 import { Button } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
 import { TextArea } from "@/components/ui/text-input"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { MOVE_OUTCOMES } from "@/lib/graph/analysis"
@@ -17,13 +19,10 @@ import { cn } from "@/lib/utils"
 import { useGraphStore } from "@/store/use-graph-store"
 
 import { ContactEntry } from "./contact-entry"
-import { ContactField } from "./contact-field"
 
 import type { MoveOutcome } from "@/lib/graph/analysis"
 import type { Contact } from "@/lib/graph/plan"
 import type { GraphNode } from "@/lib/graph/structure"
-
-const SECTION_LABEL_CLASS_NAME = "text-text-muted text-app-sm tracking-control mb-1 uppercase"
 
 function Composer({ person }: { person: GraphNode }) {
   const t = useTranslations("Graph")
@@ -40,14 +39,23 @@ function Composer({ person }: { person: GraphNode }) {
 
   return (
     <section className="flex min-h-0 flex-col">
-      <div className={SECTION_LABEL_CLASS_NAME}>{t("lastContact")}</div>
-      <ContactField
-        value={person.lastContact}
-        onChange={(lastContact) => updateNode(person.id, { lastContact })}
-      />
-      <label htmlFor="contact-note" className={cn(SECTION_LABEL_CLASS_NAME, "mt-3")}>
+      <SectionLabel>{t("lastContact")}</SectionLabel>
+      <div className="flex gap-1.5">
+        <DatePicker
+          label={t("lastContact")}
+          placeholder={t("contactUnlogged")}
+          className="flex-1"
+          value={person.lastContact}
+          max={today}
+          onChange={(lastContact) => updateNode(person.id, { lastContact })}
+        />
+        <Button onClick={() => updateNode(person.id, { lastContact: today })}>
+          {t("contactToday")}
+        </Button>
+      </div>
+      <SectionLabel htmlFor="contact-note" className="mt-3">
         {t("logContact")}
-      </label>
+      </SectionLabel>
       <TextArea
         id="contact-note"
         className="min-h-16 w-full flex-1"

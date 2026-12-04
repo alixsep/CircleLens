@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test"
 import { createBdd } from "playwright-bdd"
 
-import { getEdgesBetweenLabels, toEdgeStrength } from "../support/graph-data"
+import { getEdgesBetweenLabels } from "../support/graph-data"
 import { getSavedGraph, setSliderValue } from "../support/workspace"
 
 const { When, Then } = createBdd()
@@ -44,12 +44,6 @@ Then("I should see connection cards ordered {string}", async ({ page }, expected
   )
 
   expect(connectionLabels).toEqual(expectedLabels)
-})
-
-Then("I should see {int} symbolic connection preview arrows", async ({ page }, count: number) => {
-  const connectionCards = page.getByRole("button", { name: /^Connections:/ })
-
-  await expect(connectionCards.locator('[data-testid="edge-preview-arrow"]')).toHaveCount(count)
 })
 
 Then("I should inspect a connection", async ({ page }) => {
@@ -95,7 +89,7 @@ Then(
 
         return edges.length === 1 ? edges[0].type : null
       })
-      .toBe(toEdgeStrength(strength))
+      .toBe(strength)
   },
 )
 

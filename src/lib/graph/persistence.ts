@@ -1,93 +1,63 @@
 import { getDaysBetween } from "@/lib/date"
-import {
-  GRAPH_BACKUP_STORAGE_KEY,
-  GRAPH_RECOVERY_STORAGE_KEY,
-  GRAPH_STORAGE_KEY,
-  LEGACY_GRAPH_STORAGE_KEY,
-  parseGraphData,
-} from "@/lib/graph/structure"
+import { parseGraphData } from "@/lib/graph/structure"
+import { readItem, writeItem } from "@/lib/storage"
 
 import type { GraphData } from "@/lib/graph/structure"
 
-export const BACKUP_REMINDER = {
-  storageKey: "circlelens_backup_reminded",
-  days: 30,
-  people: 6,
-} as const
+export const GRAPH_STORAGE_KEY = "network_graph_state_v2"
+const BACKUP_STORAGE_KEY = "network_graph_backup_v2"
+export const GRAPH_RECOVERY_STORAGE_KEY = "network_graph_recovery_v2"
+const LEGACY_STORAGE_KEY = "network_graph_state_v1"
+
+const BACKUP_REMINDER = { storageKey: "circlelens_backup_reminded", days: 30, people: 6 }
 
 export type PersistenceIssue =
   "invalidSavedGraph" | "recoveredBackup" | "storageUnavailable" | "saveFailed"
 
-export type PersistedGraphLoad = {
-  graph: GraphData | null
-  issue: PersistenceIssue | null
-}
+type PersistedGraphLoad = { graph: GraphData | null; issue: PersistenceIssue | null }
 
 function parseRawGraph(raw: string | null) {
-  if (!raw) return null
-
   try {
-    return parseGraphData(JSON.parse(raw))
+    return raw ? parseGraphData(JSON.parse(raw)) : null
   } catch {
     return null
   }
 }
 
-function preserveRawRecovery(storage: Storage, raw: string) {
-  storage.setItem(GRAPH_RECOVERY_STORAGE_KEY, raw)
-}
-
-/** Loads current data without deleting malformed input, falling back to the last valid backup. */
+/** Never deletes unreadable data: it is moved aside for recovery and the last valid save is used. */
 export function loadPersistedGraph(storage: Storage): PersistedGraphLoad {
   try {
-    const currentRaw = storage.getItem(GRAPH_STORAGE_KEY)
-    const legacyRaw = currentRaw ? null : storage.getItem(LEGACY_GRAPH_STORAGE_KEY)
-    const primaryRaw = currentRaw ?? legacyRaw
-
-    if (primaryRaw) {
-      const graph = parseRawGraph(primaryRaw)
-      if (graph) {
-        if (legacyRaw) {
-          const migrated = persistGraphWithBackup(storage, graph)
-          return { graph, issue: migrated ? null : "saveFailed" }
-        }
-
-        return { graph, issue: null }
+    const current = storage.getItem(GRAPH_STORAGE_KEY)
+    const legacy = current ? null : storage.getItem(LEGACY_STORAGE_KEY)
+    const raw = current ?? legacy
+    const graph = parseRawGraph(raw)
+    if (graph) {
+      return {
+        graph,
+        issue: legacy && !persistGraphWithBackup(storage, graph) ? "saveFailed" : null,
       }
-
-      try {
-        preserveRawRecovery(storage, primaryRaw)
-      } catch {
-        return {
-          graph: parseRawGraph(storage.getItem(GRAPH_BACKUP_STORAGE_KEY)),
-          issue: "storageUnavailable",
-        }
-      }
-
-      const backup = parseRawGraph(storage.getItem(GRAPH_BACKUP_STORAGE_KEY))
-      return backup
-        ? { graph: backup, issue: "recoveredBackup" }
-        : { graph: null, issue: "invalidSavedGraph" }
     }
 
-    const backup = parseRawGraph(storage.getItem(GRAPH_BACKUP_STORAGE_KEY))
-    return backup ? { graph: backup, issue: "recoveredBackup" } : { graph: null, issue: null }
+    const backup = parseRawGraph(storage.getItem(BACKUP_STORAGE_KEY))
+    if (raw && !writeItem(storage, GRAPH_RECOVERY_STORAGE_KEY, raw)) {
+      return { graph: backup, issue: "storageUnavailable" }
+    }
+    if (backup) return { graph: backup, issue: "recoveredBackup" }
+
+    return { graph: null, issue: raw ? "invalidSavedGraph" : null }
   } catch {
     return { graph: null, issue: "storageUnavailable" }
   }
 }
 
-/** Writes a validated graph while retaining the previous valid save or malformed raw data. */
 export function persistGraphWithBackup(storage: Storage, graph: GraphData) {
   try {
-    const currentRaw = storage.getItem(GRAPH_STORAGE_KEY)
-
-    if (currentRaw) {
-      if (parseRawGraph(currentRaw)) {
-        storage.setItem(GRAPH_BACKUP_STORAGE_KEY, currentRaw)
-      } else {
-        preserveRawRecovery(storage, currentRaw)
-      }
+    const current = storage.getItem(GRAPH_STORAGE_KEY)
+    if (current) {
+      storage.setItem(
+        parseRawGraph(current) ? BACKUP_STORAGE_KEY : GRAPH_RECOVERY_STORAGE_KEY,
+        current,
+      )
     }
 
     storage.setItem(GRAPH_STORAGE_KEY, JSON.stringify(graph))
@@ -100,18 +70,10 @@ export function persistGraphWithBackup(storage: Storage, graph: GraphData) {
 export function isBackupDue(storage: Storage, peopleCount: number, today: string) {
   if (peopleCount < BACKUP_REMINDER.people) return false
 
-  try {
-    const reminded = storage.getItem(BACKUP_REMINDER.storageKey)
-    return !reminded || getDaysBetween(reminded, today) >= BACKUP_REMINDER.days
-  } catch {
-    return false
-  }
+  const reminded = readItem(storage, BACKUP_REMINDER.storageKey)
+  return !reminded || getDaysBetween(reminded, today) >= BACKUP_REMINDER.days
 }
 
 export function deferBackupReminder(storage: Storage, today: string) {
-  try {
-    storage.setItem(BACKUP_REMINDER.storageKey, today)
-  } catch {
-    return
-  }
+  writeItem(storage, BACKUP_REMINDER.storageKey, today)
 }

@@ -191,7 +191,7 @@
     "relationshipAdded": "Relação adicionada",
     "relationshipExists": "Essa relação já existe",
     "selectRelationshipTarget": "Selecione outra pessoa para concluir a relação",
-    "invalidSavedGraphPreserved": "Os dados salvos eram inválidos. Foram preservados para recuperação e um grafo inicial limpo foi aberto.",
+    "invalidSavedGraph": "Os dados salvos eram inválidos. Foram preservados para recuperação e um grafo inicial limpo foi aberto.",
     "recoveredBackup": "A última cópia válida foi recuperada. Os dados danificados foram preservados separadamente.",
     "storageUnavailable": "O armazenamento do navegador está indisponível. As alterações não podem ser salvas agora.",
     "saveFailed": "Falha ao salvar. O grafo atual permanece aberto e o salvamento automático foi pausado.",

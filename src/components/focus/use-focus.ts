@@ -2,9 +2,9 @@
 
 import { useMemo } from "react"
 
+import { usePlanContext } from "@/components/graph/use-plan-context"
 import { useToday } from "@/components/graph/use-today"
 import { describeMove, findRoutes, getStrongestGoal } from "@/lib/graph/analysis"
-import { getPlanContext } from "@/lib/graph/plan"
 import { ME_NODE_ID } from "@/lib/graph/structure"
 import { useGraphStore } from "@/store/use-graph-store"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
@@ -12,16 +12,12 @@ import { useWorkspaceStore } from "@/store/use-workspace-store"
 import type { GraphNode } from "@/lib/graph/structure"
 
 export function useFocus() {
-  const nodes = useGraphStore((state) => state.nodes)
-  const edges = useGraphStore((state) => state.edges)
-  const plan = useGraphStore((state) => state.plan)
-  const today = useToday()
+  const { context, plan, today } = usePlanContext()
+  const { focus } = plan
 
   return useMemo(() => {
-    const { focus } = plan
     if (!focus) return null
 
-    const context = getPlanContext(plan, { nodes, edges }, today)
     const labelOf = (id: string) => context.nodeById.get(id)?.label ?? ""
     const tie = context.tieByPersonId.get(focus.personId)
 
@@ -39,7 +35,7 @@ export function useFocus() {
         next: describeMove(next, context, focus),
       })),
     }
-  }, [nodes, edges, plan, today])
+  }, [context, focus, today])
 }
 
 export type FocusRoute = NonNullable<ReturnType<typeof useFocus>>["routes"][number]
@@ -47,13 +43,13 @@ export type FocusRoute = NonNullable<ReturnType<typeof useFocus>>["routes"][numb
 export function useFocusOn() {
   const today = useToday()
   const setFocus = useGraphStore((state) => state.setFocus)
-  const openFocus = useWorkspaceStore((state) => state.openFocus)
+  const openView = useWorkspaceStore((state) => state.openView)
 
   return (person: GraphNode) => {
     if (useGraphStore.getState().plan.focus?.personId !== person.id) {
       setFocus({ personId: person.id, goal: getStrongestGoal(person) }, today)
     }
 
-    openFocus()
+    openView("focus")
   }
 }

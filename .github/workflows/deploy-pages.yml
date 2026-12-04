@@ -34,7 +34,7 @@ jobs:
 
       - name: Setup Pages
         id: pages
-        # next.config.ts owns the static-export and image settings directly.
+        # next.config.ts owns the static-export settings directly.
         uses: actions/configure-pages@v5
 
       - name: Restore Next.js cache

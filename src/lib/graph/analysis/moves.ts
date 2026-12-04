@@ -155,7 +155,6 @@ function getChain(move: PlannedMove) {
 }
 
 export function describeMove(move: PlannedMove, context: AnalysisContext, focus?: Focus): MoveView {
-  const category = MOVE_CATEGORY[move.kind]
   const chain = getChain(move)
   const [, partnerId = ""] = getMovePeople(move)
   const aim = focus && getAim(move, context, focus)
@@ -168,8 +167,7 @@ export function describeMove(move: PlannedMove, context: AnalysisContext, focus?
 
   return {
     kind: move.kind,
-    category,
-    ...CATEGORY_STYLES[category],
+    ...CATEGORY_STYLES[MOVE_CATEGORY[move.kind]],
     nodeIds: chain,
     edgeIds: chain.slice(1).flatMap((id, index) => findEdge(context, chain[index], id)?.id ?? []),
     person: context.nodeById.get(move.personId)?.label ?? "",

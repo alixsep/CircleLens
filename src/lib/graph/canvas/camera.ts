@@ -1,8 +1,30 @@
-import { CAMERA_MOTION } from "./config"
+import { CAMERA_MOTION, ZOOM_RANGE } from "./config"
 
-import type { Camera } from "@/lib/graph/structure"
+export type Camera = { x: number; y: number; zoom: number }
+export type Point = { x: number; y: number }
+export type Viewport = { width: number; height: number }
 
-export function centerCameraOn(camera: Camera, point: { x: number; y: number }): Camera {
+export const DEFAULT_CAMERA: Camera = { x: 0, y: 0, zoom: 1 }
+
+export function toWorld(camera: Camera, { width, height }: Viewport, screen: Point): Point {
+  return {
+    x: (screen.x - width / 2 - camera.x) / camera.zoom,
+    y: (screen.y - height / 2 - camera.y) / camera.zoom,
+  }
+}
+
+export function zoomAt(camera: Camera, viewport: Viewport, screen: Point, factor: number): Camera {
+  const anchor = toWorld(camera, viewport, screen)
+  const zoom = Math.min(ZOOM_RANGE.max, Math.max(ZOOM_RANGE.min, camera.zoom * factor))
+
+  return {
+    x: screen.x - viewport.width / 2 - anchor.x * zoom,
+    y: screen.y - viewport.height / 2 - anchor.y * zoom,
+    zoom,
+  }
+}
+
+export function centerCameraOn(camera: Camera, point: Point): Camera {
   return { ...camera, x: -point.x * camera.zoom, y: -point.y * camera.zoom }
 }
 

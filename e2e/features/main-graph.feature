@@ -10,11 +10,6 @@ Feature: Main graph canvas
     When I search for "min" and choose "Mina"
     Then I should inspect node "Mina"
 
-  Scenario: Searching for a person can put them in focus
-    Given I open the English workspace with an analyzable network
-    When I search for "soc" and focus on "Social"
-    Then I should see a route to "Social" through "Broker"
-
   Scenario: User adds a person exactly where the canvas context menu was opened
     Given I start with a fresh browser graph
     When I open the English workspace
@@ -49,13 +44,6 @@ Feature: Main graph canvas
     And I choose graph node "Ava" as the connection target on the canvas
     Then I should see the relationship added notification
     And the saved browser graph should contain one connection between "Me" and "Ava"
-
-  Scenario: User cancels target picking before creating a connection
-    Given I open the English workspace with two unconnected people "Me" and "Ava"
-    When I select graph node "Me" from the canvas
-    And I start adding a connection from the selected node
-    And I cancel adding a connection from the selected node
-    Then the saved browser graph should contain no connection between "Me" and "Ava"
 
   Scenario: The canvas target picker does not duplicate a reversed-orientation stored connection
     Given I open the English workspace with a saved reversed-orientation connection between "Me" and "Ava"

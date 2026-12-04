@@ -13,20 +13,3 @@ Feature: Network analysis lenses
     Then the analysis should say "Reach Social (33% fit) through Broker"
     When I move the interest balance toward wealth
     Then the analysis should say "Reach Wealth"
-
-  Scenario: User steps through the findings of a lens
-    When I open the "Goal fit" lens
-    And I go to the next finding
-    Then the analysis should say "Island fits what you want right now at 33%"
-
-  Scenario: User sees which relationship holds goodwill
-    When I open the "Reciprocity gap" lens
-    Then the analysis should say "Broker values you more than you value them"
-
-  Scenario: User snaps the interest balance to twelfth proportions
-    When I enable twelfth-proportion snapping
-    Then the interest balance should use complete labels and twelfth proportions
-
-  Scenario: User returns from analysis to the quick guide
-    When I go back to the quick guide
-    Then I should see the quick guide

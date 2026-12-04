@@ -5,34 +5,31 @@ import { createInitialPlan, PlanSchema } from "@/lib/graph/plan/schema"
 
 import type { Plan } from "@/lib/graph/plan/schema"
 
-export const GRAPH_SCHEMA_VERSION = 3 as const
-
-export const NODE_METRIC_RANGES = {
-  W: { min: 0, max: 5 },
-  S: { min: 0, max: 5 },
-  R: { min: 0, max: 5 },
-} as const
-
+const GRAPH_SCHEMA_VERSION = 3
+export const ME_NODE_ID = "n1"
+export const NODE_METRIC_RANGE = { min: 0, max: 5 } as const
 export const LEVERAGE_RANGE = { min: -2, max: 2 } as const
-export const GRAPH_SIZE_LIMITS = { nodes: 2000, edges: 20000 } as const
 export const NODE_NOTE_LENGTH = 2000
+const GRAPH_SIZE_LIMITS = { nodes: 2000, edges: 20000 } as const
+const NEUTRAL_LEVERAGE = { sourceToTarget: 0, targetToSource: 0 } as const
 
 const finiteNumber = z.number().finite()
-const boundedInteger = (min: number, max: number) => z.number().int().min(min).max(max)
+const boundedInteger = ({ min, max }: { min: number; max: number }) =>
+  z.number().int().min(min).max(max)
+const metric = boundedInteger(NODE_METRIC_RANGE)
+const leverage = boundedInteger(LEVERAGE_RANGE)
 
-/** Domain data describing one person independently of canvas layout. */
 export const NodeSchema = z.object({
   id: z.string().min(1),
   label: z.string(),
-  W: boundedInteger(NODE_METRIC_RANGES.W.min, NODE_METRIC_RANGES.W.max),
-  S: boundedInteger(NODE_METRIC_RANGES.S.min, NODE_METRIC_RANGES.S.max),
-  R: boundedInteger(NODE_METRIC_RANGES.R.min, NODE_METRIC_RANGES.R.max),
+  W: metric,
+  S: metric,
+  R: metric,
   lastContact: z.iso.date().optional(),
   note: z.string().max(NODE_NOTE_LENGTH).optional(),
 })
 
-/** Mutable force-layout state stored separately from person attributes. */
-export const NodeLayoutSchema = z.object({
+const NodeLayoutSchema = z.object({
   nodeId: z.string().min(1),
   x: finiteNumber,
   y: finiteNumber,
@@ -40,12 +37,8 @@ export const NodeLayoutSchema = z.object({
   vy: finiteNumber,
 })
 
-export const EdgeLeverageSchema = z.object({
-  sourceToTarget: boundedInteger(LEVERAGE_RANGE.min, LEVERAGE_RANGE.max),
-  targetToSource: boundedInteger(LEVERAGE_RANGE.min, LEVERAGE_RANGE.max),
-})
+export const EdgeLeverageSchema = z.object({ sourceToTarget: leverage, targetToSource: leverage })
 
-/** A symmetric relationship with independent leverage in each direction. */
 export const EdgeSchema = z.object({
   id: z.string().min(1),
   source: z.string().min(1),
@@ -54,248 +47,72 @@ export const EdgeSchema = z.object({
   leverage: EdgeLeverageSchema,
 })
 
-export const ME_NODE_ID = "n1"
-
 const GraphContentSchema = z.object({
   nodeIdCounter: z.number().int().nonnegative(),
   nodes: z.array(NodeSchema).max(GRAPH_SIZE_LIMITS.nodes),
   edges: z.array(EdgeSchema).max(GRAPH_SIZE_LIMITS.edges),
-  layout: z.object({
-    nodes: z.array(NodeLayoutSchema).max(GRAPH_SIZE_LIMITS.nodes),
-  }),
+  layout: z.object({ nodes: z.array(NodeLayoutSchema).max(GRAPH_SIZE_LIMITS.nodes) }),
 })
 
-export const GraphSchema = GraphContentSchema.extend({
+const GraphSchema = GraphContentSchema.extend({
   schemaVersion: z.literal(GRAPH_SCHEMA_VERSION),
   plan: PlanSchema,
-}).superRefine((graph, ctx) => {
-  const nodeIds = new Set<string>()
-  const edgeIds = new Set<string>()
-  const edgeKeys = new Set<string>()
-  const layoutNodeIds = new Set<string>()
+}).superRefine(({ nodes, edges, layout, plan }, ctx) => {
+  const fail = (path: (string | number)[], message: string) =>
+    ctx.addIssue({ code: "custom", path, message })
+  const nodeIds = new Set(nodes.map((node) => node.id))
+  const layoutIds = new Set(layout.nodes.map((node) => node.nodeId))
+  const edgeIds = new Set(edges.map((edge) => edge.id))
+  const edgeKeys = new Set(edges.map((edge) => getUndirectedEdgeKey(edge.source, edge.target)))
 
-  graph.nodes.forEach((node, index) => {
-    if (nodeIds.has(node.id)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["nodes", index, "id"],
-        message: "Duplicate node id",
-      })
-    }
+  if (nodeIds.size < nodes.length) fail(["nodes"], "Duplicate node id")
+  if (layoutIds.size < layout.nodes.length) fail(["layout", "nodes"], "Duplicate node layout")
+  if (edgeIds.size < edges.length) fail(["edges"], "Duplicate edge id")
+  if (edgeKeys.size < edges.length) fail(["edges"], "Duplicate undirected connection")
+  if (!nodeIds.has(ME_NODE_ID)) fail(["nodes"], "The protected self node is required")
 
-    nodeIds.add(node.id)
+  nodes.forEach(({ id }, index) => {
+    if (!layoutIds.has(id)) fail(["nodes", index, "id"], "Missing node layout")
   })
-
-  if (!nodeIds.has(ME_NODE_ID)) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["nodes"],
-      message: "The protected self node is required",
-    })
-  }
-
-  graph.layout.nodes.forEach((layoutNode, index) => {
-    if (layoutNodeIds.has(layoutNode.nodeId)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["layout", "nodes", index, "nodeId"],
-        message: "Duplicate node layout",
-      })
-    }
-
-    if (!nodeIds.has(layoutNode.nodeId)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["layout", "nodes", index, "nodeId"],
-        message: "Unknown layout node",
-      })
-    }
-
-    layoutNodeIds.add(layoutNode.nodeId)
+  layout.nodes.forEach(({ nodeId }, index) => {
+    if (!nodeIds.has(nodeId)) fail(["layout", "nodes", index, "nodeId"], "Unknown layout node")
   })
-
-  graph.nodes.forEach((node, index) => {
-    if (!layoutNodeIds.has(node.id)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["nodes", index, "id"],
-        message: "Missing node layout",
-      })
+  edges.forEach(({ source, target }, index) => {
+    if (source === target) fail(["edges", index], "Self-connections are not supported")
+    if (!nodeIds.has(source) || !nodeIds.has(target)) fail(["edges", index], "Unknown node")
+  })
+  plan.week?.moves.forEach((move, index) => {
+    if (!getMovePeople(move).every((id) => nodeIds.has(id))) {
+      fail(["plan", "week", "moves", index], "Unknown person in weekly move")
     }
   })
-
-  graph.edges.forEach((edge, index) => {
-    if (edgeIds.has(edge.id)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["edges", index, "id"],
-        message: "Duplicate edge id",
-      })
-    }
-
-    edgeIds.add(edge.id)
-
-    if (edge.source === edge.target) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["edges", index],
-        message: "Self-connections are not supported",
-      })
-    }
-
-    if (!nodeIds.has(edge.source)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["edges", index, "source"],
-        message: "Unknown source node",
-      })
-    }
-
-    if (!nodeIds.has(edge.target)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["edges", index, "target"],
-        message: "Unknown target node",
-      })
-    }
-
-    const edgeKey = getUndirectedEdgeKey(edge.source, edge.target)
-    if (edgeKeys.has(edgeKey)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["edges", index],
-        message: "Duplicate undirected connection",
-      })
-    }
-
-    edgeKeys.add(edgeKey)
+  plan.week?.skipped.forEach((id, index) => {
+    if (!nodeIds.has(id)) fail(["plan", "week", "skipped", index], "Unknown skipped person")
+  })
+  Object.keys(plan.replies).forEach((id) => {
+    if (!nodeIds.has(id)) fail(["plan", "replies", id], "Unknown person in replies")
   })
 
-  graph.plan.week?.moves.forEach((move, index) => {
-    if (getMovePeople(move).every((id) => nodeIds.has(id))) return
-
-    ctx.addIssue({
-      code: "custom",
-      path: ["plan", "week", "moves", index],
-      message: "Unknown person in weekly move",
-    })
-  })
-
-  graph.plan.week?.skipped.forEach((personId, index) => {
-    if (nodeIds.has(personId)) return
-
-    ctx.addIssue({
-      code: "custom",
-      path: ["plan", "week", "skipped", index],
-      message: "Unknown skipped person",
-    })
-  })
-
-  const focusId = graph.plan.focus?.personId
+  const focusId = plan.focus?.personId
   if (focusId && (focusId === ME_NODE_ID || !nodeIds.has(focusId))) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["plan", "focus", "personId"],
-      message: "Unknown focus person",
-    })
+    fail(["plan", "focus", "personId"], "Unknown focus person")
   }
-
-  Object.keys(graph.plan.replies).forEach((personId) => {
-    if (nodeIds.has(personId)) return
-
-    ctx.addIssue({
-      code: "custom",
-      path: ["plan", "replies", personId],
-      message: "Unknown person in replies",
-    })
-  })
 })
 
 export type GraphNode = z.infer<typeof NodeSchema>
-export type GraphNodeLayout = z.infer<typeof NodeLayoutSchema>
 export type GraphEdge = z.infer<typeof EdgeSchema>
 export type GraphData = z.infer<typeof GraphSchema>
 export type EdgeLeverageDirection = keyof GraphEdge["leverage"]
+export type GraphRuntimeNode = GraphNode & { x: number; y: number; vx: number; vy: number }
 
-/** Runtime canvas node composed from domain and layout data. */
-export type GraphRuntimeNode = GraphNode & Omit<GraphNodeLayout, "nodeId">
-
-export interface Camera {
-  x: number
-  y: number
-  zoom: number
-}
-
-export const HIT_RADIUS = 35
-export const DEFAULT_CAMERA = { x: 0, y: 0, zoom: 1 } satisfies Camera
-const INITIAL_TARGET_A_NODE_ID = "n2"
-const INITIAL_TARGET_B_NODE_ID = "n3"
-const INITIAL_TARGET_A_EDGE_ID = "e1"
-const INITIAL_TARGET_B_EDGE_ID = "e2"
-export const INITIAL_NODE_IDS = [
-  ME_NODE_ID,
-  INITIAL_TARGET_A_NODE_ID,
-  INITIAL_TARGET_B_NODE_ID,
-] as const
-
-export const INITIAL_NODE_ID_COUNTER = getNextInitialNodeIdCounter(INITIAL_NODE_IDS)
-export const GRAPH_EXPORT_FILE_NAME = "network_graph.json"
-export const GRAPH_STORAGE_KEY = "network_graph_state_v2"
-export const GRAPH_BACKUP_STORAGE_KEY = "network_graph_backup_v2"
-export const GRAPH_RECOVERY_STORAGE_KEY = "network_graph_recovery_v2"
-export const LEGACY_GRAPH_STORAGE_KEY = "network_graph_state_v1"
-
-type InitialGraphLabels = {
-  me: string
-  targetA: string
-  targetB: string
-}
-
-const DEFAULT_EDGE_LEVERAGE = {
-  sourceToTarget: 0,
-  targetToSource: 0,
-} as const satisfies GraphEdge["leverage"]
-
-const NodeV1Schema = NodeSchema.extend({
-  L: boundedInteger(LEVERAGE_RANGE.min, LEVERAGE_RANGE.max),
-  x: finiteNumber,
-  y: finiteNumber,
-  vx: finiteNumber,
-  vy: finiteNumber,
-})
-
-const GraphV1Schema = z.object({
-  nodeIdCounter: z.number().int().nonnegative(),
-  nodes: z.array(NodeV1Schema).max(GRAPH_SIZE_LIMITS.nodes),
-  edges: z.array(EdgeSchema.omit({ leverage: true })).max(GRAPH_SIZE_LIMITS.edges),
-})
-
-const GraphV2Schema = GraphContentSchema.extend({ schemaVersion: z.literal(2) })
-
-function getNextInitialNodeIdCounter(nodeIds: readonly string[]) {
-  return (
-    Math.max(
-      0,
-      ...nodeIds.map((nodeId) => {
-        const match = /^n(\d+)$/.exec(nodeId)
-
-        return match ? Number(match[1]) : 0
-      }),
-    ) + 1
-  )
-}
-
-/** Creates a stable key for an undirected connection between two node ids. */
-export function getUndirectedEdgeKey(source: string, target: string) {
+function getUndirectedEdgeKey(source: string, target: string) {
   return source < target ? `${source}:${target}` : `${target}:${source}`
 }
 
-/** Returns whether an edge connects two nodes regardless of stored orientation. */
 export function edgeConnectsNodes(edge: GraphEdge, source: string, target: string) {
   return getUndirectedEdgeKey(edge.source, edge.target) === getUndirectedEdgeKey(source, target)
 }
 
-/** Resolves the node id on the other side of an undirected edge. */
 export function getOppositeNodeId(edge: GraphEdge, nodeId: string) {
   if (edge.source === nodeId) return edge.target
   if (edge.target === nodeId) return edge.source
@@ -309,44 +126,24 @@ export function createEdge(
   target: string,
   type: GraphEdge["type"] = 3,
 ): GraphEdge {
-  const usedIds = new Set(edges.map((edge) => edge.id))
-  const highestId = edges.reduce((highest, edge) => {
-    const match = /^e(\d+)$/.exec(edge.id)
+  const highest = Math.max(0, ...edges.map(({ id }) => Number(/^e(\d+)$/.exec(id)?.[1] ?? 0)))
 
-    return match ? Math.max(highest, Number(match[1])) : highest
-  }, 0)
-  let idNumber = highestId + 1
-
-  while (usedIds.has(`e${idNumber}`)) idNumber += 1
-
-  return { id: `e${idNumber}`, source, target, type, leverage: { ...DEFAULT_EDGE_LEVERAGE } }
+  return { id: `e${highest + 1}`, source, target, type, leverage: { ...NEUTRAL_LEVERAGE } }
 }
 
 export function toDomainNode({ id, label, W, S, R, lastContact, note }: GraphNode): GraphNode {
   return { id, label, W, S, R, lastContact, note }
 }
 
-/** Combines validated domain nodes with their mutable canvas layout. */
-export function hydrateRuntimeNodes(graph: GraphData): GraphRuntimeNode[] {
-  const layoutByNodeId = new Map(
-    graph.layout.nodes.map((layoutNode) => [layoutNode.nodeId, layoutNode]),
-  )
+export function hydrateRuntimeNodes({ nodes, layout }: GraphData): GraphRuntimeNode[] {
+  const layoutById = new Map(layout.nodes.map((node) => [node.nodeId, node]))
 
-  return graph.nodes.map((node) => {
-    const layout = layoutByNodeId.get(node.id)
-    if (!layout) throw new Error(`Missing layout for node ${node.id}`)
-
-    return {
-      ...node,
-      x: layout.x,
-      y: layout.y,
-      vx: layout.vx,
-      vy: layout.vy,
-    }
+  return nodes.map((node) => {
+    const { x, y, vx, vy } = layoutById.get(node.id)!
+    return { ...node, x, y, vx, vy }
   })
 }
 
-/** Splits runtime nodes into the versioned domain and layout persistence shape. */
 export function createGraphData(
   nodeIdCounter: number,
   nodes: GraphRuntimeNode[],
@@ -358,12 +155,28 @@ export function createGraphData(
     nodeIdCounter,
     nodes: nodes.map(toDomainNode),
     edges,
-    layout: {
-      nodes: nodes.map(({ id, x, y, vx, vy }) => ({ nodeId: id, x, y, vx, vy })),
-    },
+    layout: { nodes: nodes.map(({ id, x, y, vx, vy }) => ({ nodeId: id, x, y, vx, vy })) },
     plan,
   }
 }
+
+const GraphV1Schema = z.object({
+  nodeIdCounter: z.number().int().nonnegative(),
+  nodes: z
+    .array(
+      NodeSchema.extend({
+        L: leverage,
+        x: finiteNumber,
+        y: finiteNumber,
+        vx: finiteNumber,
+        vy: finiteNumber,
+      }),
+    )
+    .max(GRAPH_SIZE_LIMITS.nodes),
+  edges: z.array(EdgeSchema.omit({ leverage: true })).max(GRAPH_SIZE_LIMITS.edges),
+})
+
+const GraphV2Schema = GraphContentSchema.extend({ schemaVersion: z.literal(2) })
 
 const migrateFrom =
   <T>(schema: z.ZodType<T>, migrate: (graph: T) => unknown) =>
@@ -377,7 +190,7 @@ const MIGRATIONS = [
     schemaVersion: 2,
     nodeIdCounter: graph.nodeIdCounter,
     nodes: graph.nodes.map(({ id, label, W, S, R }) => ({ id, label, W, S, R })),
-    edges: graph.edges.map((edge) => ({ ...edge, leverage: { ...DEFAULT_EDGE_LEVERAGE } })),
+    edges: graph.edges.map((edge) => ({ ...edge, leverage: { ...NEUTRAL_LEVERAGE } })),
     layout: { nodes: graph.nodes.map(({ id, x, y, vx, vy }) => ({ nodeId: id, x, y, vx, vy })) },
   })),
   migrateFrom(GraphV2Schema, (graph): z.input<typeof GraphSchema> => ({
@@ -394,43 +207,21 @@ export function parseGraphData(value: unknown): GraphData | null {
   return validated.success ? validated.data : null
 }
 
-/** Builds the localized starter graph shown when the user has no saved graph. */
-export function createInitialGraph(labels: InitialGraphLabels): GraphData {
-  const nodes: GraphNode[] = [
-    { id: ME_NODE_ID, label: labels.me, W: 3, S: 3, R: 3 },
-    { id: INITIAL_TARGET_A_NODE_ID, label: labels.targetA, W: 5, S: 4, R: 1 },
-    { id: INITIAL_TARGET_B_NODE_ID, label: labels.targetB, W: 1, S: 2, R: 5 },
+export function createInitialGraph(labels: { me: string; targetA: string; targetB: string }) {
+  const people = [
+    { id: ME_NODE_ID, label: labels.me, W: 3, S: 3, R: 3, x: 0, y: 0 },
+    { id: "n2", label: labels.targetA, W: 5, S: 4, R: 1, x: 100, y: 100 },
+    { id: "n3", label: labels.targetB, W: 1, S: 2, R: 5, x: -100, y: 150 },
   ]
-
   const edges: GraphEdge[] = [
-    {
-      id: INITIAL_TARGET_A_EDGE_ID,
-      source: ME_NODE_ID,
-      target: INITIAL_TARGET_A_NODE_ID,
-      type: 4,
-      leverage: { ...DEFAULT_EDGE_LEVERAGE },
-    },
-    {
-      id: INITIAL_TARGET_B_EDGE_ID,
-      source: ME_NODE_ID,
-      target: INITIAL_TARGET_B_NODE_ID,
-      type: 2,
-      leverage: { ...DEFAULT_EDGE_LEVERAGE },
-    },
+    { id: "e1", source: ME_NODE_ID, target: "n2", type: 4, leverage: { ...NEUTRAL_LEVERAGE } },
+    { id: "e2", source: ME_NODE_ID, target: "n3", type: 2, leverage: { ...NEUTRAL_LEVERAGE } },
   ]
 
-  return {
-    schemaVersion: GRAPH_SCHEMA_VERSION,
-    nodeIdCounter: INITIAL_NODE_ID_COUNTER,
-    nodes,
+  return createGraphData(
+    people.length + 1,
+    people.map((person) => ({ ...person, vx: 0, vy: 0 })),
     edges,
-    layout: {
-      nodes: [
-        { nodeId: ME_NODE_ID, x: 0, y: 0, vx: 0, vy: 0 },
-        { nodeId: INITIAL_TARGET_A_NODE_ID, x: 100, y: 100, vx: 0, vy: 0 },
-        { nodeId: INITIAL_TARGET_B_NODE_ID, x: -100, y: 150, vx: 0, vy: 0 },
-      ],
-    },
-    plan: createInitialPlan(),
-  }
+    createInitialPlan(),
+  )
 }

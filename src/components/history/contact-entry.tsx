@@ -9,6 +9,7 @@ import { OUTCOME_ICONS } from "@/components/act/move-card"
 import { useToday } from "@/components/graph/use-today"
 import { Button } from "@/components/ui/button"
 import { DatePicker } from "@/components/ui/date-picker"
+import { IconButton } from "@/components/ui/icon-button"
 import { TextInput } from "@/components/ui/text-input"
 import { fromIsoDate } from "@/lib/date"
 import { MOVE_OUTCOMES } from "@/lib/graph/analysis"
@@ -17,9 +18,6 @@ import { cn } from "@/lib/utils"
 import { useGraphStore } from "@/store/use-graph-store"
 
 import type { Contact } from "@/lib/graph/plan"
-
-const ICON_BUTTON_CLASS_NAME =
-  "text-text-muted hover:text-text-main hover:bg-shade-3 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors"
 
 type ContactEntryProps = {
   personId: string
@@ -90,8 +88,7 @@ function ContactForm({
                 aria-checked={option === outcome}
                 aria-label={actT(`outcomes.${option}`)}
                 className={cn(
-                  ICON_BUTTON_CLASS_NAME,
-                  "size-9",
+                  "text-text-muted hover:text-text-main hover:bg-shade-3 flex size-9 cursor-pointer items-center justify-center rounded-lg transition-colors",
                   option === outcome && "bg-shade-4 text-text-main",
                 )}
                 onClick={() => setOutcome(option)}
@@ -176,22 +173,18 @@ export function ContactEntry({
         </span>
       </span>
       <span className="flex opacity-0 transition-opacity group-focus-within/contact:opacity-100 group-hover/contact:opacity-100">
-        <button
-          type="button"
-          aria-label={t("editContact")}
-          className={ICON_BUTTON_CLASS_NAME}
+        <IconButton
+          icon={Pencil}
+          iconClassName="size-3.5"
+          label={t("editContact")}
           onClick={() => onEdit(true)}
-        >
-          <Pencil className="size-3.5" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          aria-label={t("forgetContact")}
-          className={ICON_BUTTON_CLASS_NAME}
+        />
+        <IconButton
+          icon={X}
+          iconClassName="size-3.5"
+          label={t("forgetContact")}
           onClick={() => forgetContact(personId, contact)}
-        >
-          <X className="size-3.5" aria-hidden="true" />
-        </button>
+        />
       </span>
     </li>
   )

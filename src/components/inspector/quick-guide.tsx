@@ -19,13 +19,13 @@ import { useToday } from "@/components/graph/use-today"
 import { Button } from "@/components/ui/button"
 import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
 import { createSampleGraph } from "@/lib/graph/sample"
-import { INITIAL_NODE_IDS } from "@/lib/graph/structure"
 import { cn } from "@/lib/utils"
 import { useGraphStore } from "@/store/use-graph-store"
 
 import { EdgeVisualizer } from "./edge-visualizer"
 
 import type { LucideIcon } from "lucide-react"
+import type { ReactNode } from "react"
 
 const FLOW_STEPS = [
   { key: "map", icon: Network },
@@ -35,20 +35,47 @@ const FLOW_STEPS = [
   { key: "focus", icon: Crosshair },
 ] as const satisfies ReadonlyArray<{ key: string; icon: LucideIcon }>
 
+const LEVERAGE_SCALE = ["negative", "neutral", "positive"] as const
+const SAMPLE_OFFER_MAX_PEOPLE = 3
+
 const METRICS = [
   { key: "wealth", color: ATTRIBUTE_COLORS.W },
   { key: "social", color: ATTRIBUTE_COLORS.R },
   { key: "status", color: ATTRIBUTE_COLORS.S },
 ] as const
 
-/** Explains the graph model, controls, and analysis workflow in the empty inspector. */
+function GuideCard({
+  icon: Icon,
+  title,
+  body,
+  className,
+  children,
+}: {
+  icon: LucideIcon
+  title: string
+  body: string
+  className?: string
+  children?: ReactNode
+}) {
+  return (
+    <section className={cn("bg-shade-2 rounded-2xl p-3", className)}>
+      <div className="mb-1.5 flex items-center gap-2">
+        <Icon className="text-text-muted size-3.5" aria-hidden="true" />
+        <h4 className="text-text-main text-app-md font-semibold">{title}</h4>
+      </div>
+      <p className="text-text-muted text-app-sm leading-relaxed">{body}</p>
+      {children}
+    </section>
+  )
+}
+
 export function QuickGuide() {
   const t = useTranslations("Home")
   const graphT = useTranslations("Graph")
   const actionsT = useTranslations("Actions")
   const notificationsT = useTranslations("Notifications")
   const today = useToday()
-  const isStarter = useGraphStore((state) => state.nodes.length <= INITIAL_NODE_IDS.length)
+  const isStarter = useGraphStore((state) => state.nodes.length <= SAMPLE_OFFER_MAX_PEOPLE)
 
   const loadSample = () => {
     const { replaceGraph, undo } = useGraphStore.getState()
@@ -97,7 +124,6 @@ export function QuickGuide() {
         >
           <div
             className="flex items-center justify-center gap-3 py-1.5"
-            data-testid="quick-guide-visual"
             aria-hidden="true"
             dir="ltr"
           >
@@ -148,27 +174,13 @@ export function QuickGuide() {
         </ol>
 
         <div className="grid gap-2 @xl:grid-cols-2">
-          <section className="bg-shade-2 rounded-2xl p-3">
-            <div className="mb-1.5 flex items-center gap-2">
-              <Network className="text-text-muted size-3.5" aria-hidden="true" />
-              <h4 className="text-text-main text-app-md font-semibold">
-                {t("quickGuideMapTitle")}
-              </h4>
-            </div>
-            <p className="text-text-muted text-app-sm leading-relaxed">{t("quickGuideMapBody")}</p>
-          </section>
-
-          <section className="bg-shade-2 rounded-2xl p-3">
-            <div className="mb-1.5 flex items-center gap-2">
-              <SlidersHorizontal className="text-text-muted size-3.5" aria-hidden="true" />
-              <h4 className="text-text-main text-app-md font-semibold">
-                {t("quickGuideMetricsTitle")}
-              </h4>
-            </div>
-            <p className="text-text-muted text-app-sm mb-2 leading-relaxed">
-              {t("quickGuideMetricsBody")}
-            </p>
-            <div className="flex flex-col gap-1.5">
+          <GuideCard icon={Network} title={t("quickGuideMapTitle")} body={t("quickGuideMapBody")} />
+          <GuideCard
+            icon={SlidersHorizontal}
+            title={t("quickGuideMetricsTitle")}
+            body={t("quickGuideMetricsBody")}
+          >
+            <div className="mt-2 flex flex-col gap-1.5">
               {METRICS.map(({ key, color }) => (
                 <div key={key} className="flex items-start gap-2">
                   <span
@@ -189,54 +201,34 @@ export function QuickGuide() {
                 </div>
               ))}
             </div>
-          </section>
-
-          <section className="bg-shade-2 rounded-2xl p-3">
-            <div className="mb-1.5 flex items-center gap-2">
-              <Waypoints className="text-text-muted size-3.5" aria-hidden="true" />
-              <h4 className="text-text-main text-app-md font-semibold">
-                {t("quickGuideLeverageTitle")}
-              </h4>
-            </div>
-            <p className="text-text-muted text-app-sm leading-relaxed">
-              {t("quickGuideLeverageBody")}
-            </p>
+          </GuideCard>
+          <GuideCard
+            icon={Waypoints}
+            title={t("quickGuideLeverageTitle")}
+            body={t("quickGuideLeverageBody")}
+          >
             <div className="mt-2 grid grid-cols-3 gap-1 text-center" dir="ltr">
-              <span className="bg-shade-3 text-text-muted text-app-xs rounded-lg px-1 py-1.5">
-                {t("quickGuideLeverageScale.negative")}
-              </span>
-              <span className="bg-shade-3 text-text-muted text-app-xs rounded-lg px-1 py-1.5">
-                {t("quickGuideLeverageScale.neutral")}
-              </span>
-              <span className="bg-shade-3 text-text-muted text-app-xs rounded-lg px-1 py-1.5">
-                {t("quickGuideLeverageScale.positive")}
-              </span>
+              {LEVERAGE_SCALE.map((key) => (
+                <span
+                  key={key}
+                  className="bg-shade-3 text-text-muted text-app-xs rounded-lg px-1 py-1.5"
+                >
+                  {t(`quickGuideLeverageScale.${key}`)}
+                </span>
+              ))}
             </div>
-          </section>
-
-          <section className="bg-shade-2 rounded-2xl p-3">
-            <div className="mb-1.5 flex items-center gap-2">
-              <Search className="text-text-muted size-3.5" aria-hidden="true" />
-              <h4 className="text-text-main text-app-md font-semibold">
-                {t("quickGuideAnalysisTitle")}
-              </h4>
-            </div>
-            <p className="text-text-muted text-app-sm leading-relaxed">
-              {t("quickGuideAnalysisBody")}
-            </p>
-          </section>
-
-          <section className="bg-shade-2 rounded-2xl p-3 @xl:col-span-2">
-            <div className="mb-1.5 flex items-center gap-2">
-              <Crosshair className="text-text-muted size-3.5" aria-hidden="true" />
-              <h4 className="text-text-main text-app-md font-semibold">
-                {t("quickGuideFocusTitle")}
-              </h4>
-            </div>
-            <p className="text-text-muted text-app-sm leading-relaxed">
-              {t("quickGuideFocusBody")}
-            </p>
-          </section>
+          </GuideCard>
+          <GuideCard
+            icon={Search}
+            title={t("quickGuideAnalysisTitle")}
+            body={t("quickGuideAnalysisBody")}
+          />
+          <GuideCard
+            icon={Crosshair}
+            title={t("quickGuideFocusTitle")}
+            body={t("quickGuideFocusBody")}
+            className="@xl:col-span-2"
+          />
         </div>
 
         <footer className="bg-shade-2 rounded-2xl px-3 py-2.5">

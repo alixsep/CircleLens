@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "nodeIdCounter": 4,
+  "nodes": [
+    { "id": "n1", "label": "Me", "W": 3, "S": 3, "R": 3 },
+    { "id": "n2", "label": "Ana", "W": 5, "S": 4, "R": 1 },
+    { "id": "n3", "label": "Ben", "W": 1, "S": 2, "R": 5 }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "n1",
+      "target": "n2",
+      "type": 4,
+      "leverage": { "sourceToTarget": 2, "targetToSource": -1 }
+    },
+    {
+      "id": "e2",
+      "source": "n1",
+      "target": "n3",
+      "type": 2,
+      "leverage": { "sourceToTarget": 0, "targetToSource": 0 }
+    }
+  ],
+  "layout": {
+    "nodes": [
+      { "nodeId": "n1", "x": 0, "y": 0, "vx": 0, "vy": 0 },
+      { "nodeId": "n2", "x": 100, "y": 100, "vx": 0, "vy": 0 },
+      { "nodeId": "n3", "x": -100, "y": 150, "vx": 0, "vy": 0 }
+    ]
+  }
+}

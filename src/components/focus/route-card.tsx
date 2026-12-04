@@ -1,12 +1,11 @@
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 
 import { Check, ChevronRight, MessageCircle, Route } from "lucide-react"
 
-import { getLocaleDirection } from "@/i18n/locales"
+import { useDirection } from "@/i18n/use-direction"
 import { cn, isolateBidi } from "@/lib/utils"
 
 import type { FocusRoute } from "@/components/focus/use-focus"
-import type { AppLocale } from "@/i18n/locales"
 
 type RouteCardProps = {
   route: FocusRoute
@@ -19,7 +18,7 @@ type RouteCardProps = {
 export function RouteCard({ route, color, active, onSelect, onTalked }: RouteCardProps) {
   const t = useTranslations("Focus")
   const actT = useTranslations("Act")
-  const direction = getLocaleDirection(useLocale() as AppLocale)
+  const direction = useDirection()
   const { next } = route
   const names = isolateBidi({ person: next.person, partner: next.partner }, direction)
   const step = actT(`titles.${next.kind}`, names)

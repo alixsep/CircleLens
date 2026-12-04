@@ -325,3 +325,7 @@ export function rankBy<T>(items: T[], score: (item: T) => number, personOf: (ite
     )
   })
 }
+
+export function rankPeople<T extends Person>(people: T[], score: (person: T) => number) {
+  return rankBy(people, score, (person) => person)
+}

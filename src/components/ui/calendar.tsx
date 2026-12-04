@@ -7,7 +7,7 @@ import { DayPicker } from "@daypicker/react"
 import { ar, de, enUS, es, fr, hi, ja, pt, zhCN } from "@daypicker/react/locale"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
-import { getLocaleDirection } from "@/i18n/locales"
+import { useDirection } from "@/i18n/use-direction"
 
 import type { AppLocale } from "@/i18n/locales"
 import type {
@@ -65,7 +65,8 @@ type CalendarProps = Omit<PropsBase, "locale" | "dir" | "numerals" | "classNames
   PropsSingle
 
 export function Calendar(props: CalendarProps) {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
+  const direction = useDirection()
   const calendarProps = {
     classNames: CALENDAR_CLASS_NAMES,
     components: CALENDAR_COMPONENTS,
@@ -75,10 +76,6 @@ export function Calendar(props: CalendarProps) {
   return locale === "fa" ? (
     <PersianDayPicker {...calendarProps} />
   ) : (
-    <DayPicker
-      locale={GREGORIAN_LOCALES[locale]}
-      dir={getLocaleDirection(locale)}
-      {...calendarProps}
-    />
+    <DayPicker locale={GREGORIAN_LOCALES[locale]} dir={direction} {...calendarProps} />
   )
 }

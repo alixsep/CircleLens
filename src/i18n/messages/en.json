@@ -191,7 +191,7 @@
     "relationshipAdded": "Relationship added",
     "relationshipExists": "That relationship already exists",
     "selectRelationshipTarget": "Select another person to complete the relationship",
-    "invalidSavedGraphPreserved": "Saved data was invalid. It was preserved for recovery; a clean starter graph was opened.",
+    "invalidSavedGraph": "Saved data was invalid. It was preserved for recovery; a clean starter graph was opened.",
     "recoveredBackup": "Recovered the last valid backup. Damaged data was preserved separately.",
     "storageUnavailable": "Browser storage is unavailable. Changes cannot be saved right now.",
     "saveFailed": "Saving failed. Your current graph remains open; automatic saving is paused.",

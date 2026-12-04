@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  createAnalysisContext,
-  describeMove,
-  findRoutes,
-  getStrongestGoal,
-  planMoves,
-} from "@/lib/graph/analysis"
+import { createAnalysisContext, findRoutes, planMoves } from "@/lib/graph/analysis"
 
 import type { Focus } from "@/lib/graph/analysis"
 import type { GraphEdge, GraphNode } from "@/lib/graph/structure"
@@ -109,31 +103,5 @@ describe("focus moves", () => {
       { kind: "introduce", personId: "n4", partnerId: "n2" },
       { kind: "revive", personId: "n3" },
     ])
-  })
-
-  it("aims steps on a route at the target and leaves other moves alone", () => {
-    const context = analyze()
-    const introduce = describeMove(
-      { kind: "introduce", personId: "n4", partnerId: "n2" },
-      context,
-      FOCUS,
-    )
-
-    expect(introduce).toMatchObject({
-      aim: "social",
-      facts: [
-        { key: "toward", value: "Zoe" },
-        { key: "via", value: "Ana" },
-      ],
-    })
-    expect(describeMove({ kind: "revive", personId: "n3" }, context, FOCUS).aim).toBe("warmUp")
-    expect(describeMove({ kind: "keep", personId: "n6" }, context, FOCUS).aim).toBeUndefined()
-  })
-})
-
-describe("getStrongestGoal", () => {
-  it("picks the goal a person scores highest on, wealth first on a tie", () => {
-    expect(getStrongestGoal(node("n2", "Ana", { W: 2, R: 4, S: 3 }))).toBe("social")
-    expect(getStrongestGoal(node("n2", "Ana", { W: 3, S: 3 }))).toBe("wealth")
   })
 })

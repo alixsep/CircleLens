@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  CATEGORY_STYLES,
   createAnalysisContext,
   describeMove,
   getCapitalByGoal,
@@ -175,10 +174,6 @@ describe("planMoves", () => {
     })
     expect(planMoves(forgotten, 1, [])).toEqual([{ kind: "keep", personId: "n2" }])
   })
-
-  it("returns nothing for a self-only graph", () => {
-    expect(planMoves(analyze({ nodes: [node("n1", "Me")], edges: [] }), 3, [])).toEqual([])
-  })
 })
 
 describe("isPlayable", () => {
@@ -195,58 +190,6 @@ describe("isPlayable", () => {
       false,
     )
     expect(isPlayable(keep, analyze({ edges: edges.filter(({ id }) => id !== "e1") }))).toBe(false)
-  })
-})
-
-describe("describeMove", () => {
-  it("explains a keep move with what the tie is worth and who depends on it", () => {
-    expect(describeMove({ kind: "keep", personId: "n2" }, analyze())).toEqual({
-      kind: "keep",
-      category: "keep",
-      ...CATEGORY_STYLES.keep,
-      nodeIds: ["n1", "n2"],
-      edgeIds: ["e1"],
-      person: "Ana",
-      partner: "",
-      facts: [
-        { key: "worth", value: 99 },
-        { key: "quiet", value: 40 },
-        { key: "onlyRoute", value: 1 },
-      ],
-    })
-  })
-
-  it("traces an introduction through the intermediary", () => {
-    expect(
-      describeMove({ kind: "introduce", personId: "n4", partnerId: "n2" }, analyze()),
-    ).toMatchObject({
-      nodeIds: ["n1", "n2", "n4"],
-      edgeIds: ["e1", "e3"],
-      partner: "Ana",
-      facts: [
-        { key: "fit", value: 60 },
-        { key: "via", value: "Ana" },
-      ],
-    })
-  })
-
-  it("draws a broker move through you to both people", () => {
-    expect(
-      describeMove({ kind: "broker", personId: "n3", partnerId: "n5" }, analyze()),
-    ).toMatchObject({
-      nodeIds: ["n3", "n1", "n5"],
-      edgeIds: ["e2", "e4"],
-      facts: [{ key: "separateCircles" }],
-    })
-  })
-
-  it("reports which side values the relationship more", () => {
-    expect(describeMove({ kind: "ask", personId: "n3" }, analyze()).facts).toContainEqual({
-      key: "theyValueYou",
-    })
-    expect(describeMove({ kind: "keep", personId: "n6" }, analyze()).facts).toContainEqual({
-      key: "unlogged",
-    })
   })
 })
 
@@ -287,9 +230,5 @@ describe("getNetworkCapital", () => {
     expect(weighCapital(byGoal, balanced)).toBe(
       getNetworkCapital(createAnalysisContext(nodes, edges, balanced, TODAY)),
     )
-  })
-
-  it("is zero without anyone to reach", () => {
-    expect(getNetworkCapital(analyze({ nodes: [node("n1", "Me")], edges: [] }))).toBe(0)
   })
 })

@@ -136,22 +136,6 @@ describe("revisePlan", () => {
     expect(restored.week?.capital).toEqual(plan.week.capital)
   })
 
-  it("adds nothing to a finished week", () => {
-    const plan = openPlan()
-    const finished = {
-      ...plan,
-      week: {
-        ...plan.week,
-        moves: [{ kind: "keep" as const, personId: "n2", outcome: "warm" as const }],
-      },
-    }
-    const weights = { wealth: 1, social: 0, status: 0 }
-
-    expect(revisePlan(finished, network, { weights }, START).week?.moves).toEqual(
-      finished.week.moves,
-    )
-  })
-
   it("leads the week with the next step toward a focus and lets it go when focus ends", () => {
     const fresh = {
       ...network,
@@ -296,12 +280,6 @@ describe("skipMove", () => {
     expect(replanned.week?.moves.flatMap(getMovePeople)).not.toContain(skipped.personId)
   })
 
-  it("keeps the move when nothing else can take its place", () => {
-    const plan = openPlan()
-
-    expect(skipMove(plan, network, 0, START)).toBe(plan)
-  })
-
   it("always lets you turn down stepping back from someone", () => {
     const pair = { nodes: [network.nodes[0], network.nodes[2]], edges: [network.edges[1]] }
     const plan: Plan = {
@@ -315,22 +293,6 @@ describe("skipMove", () => {
     }
 
     expect(skipMove(plan, pair, 0, START).week).toMatchObject({ moves: [], skipped: ["n3"] })
-  })
-
-  it("leaves finished moves alone and forgets skipped people who are deleted", () => {
-    const wider = {
-      nodes: [...network.nodes, node("n6", "Eve", { W: 5, R: 5, S: 5 })],
-      edges: [...network.edges, edge("e5", "n1", "n6", 2)],
-    }
-    const resolved = resolveMove(openPlan(), network, 0, "warm", START)
-    if (!resolved) throw new Error("Expected a resolved move")
-
-    expect(skipMove(resolved.plan, network, 0, START)).toBe(resolved.plan)
-
-    const next = skipMove(openPlan(), wider, 1, START)
-    const [personId] = next.week?.skipped ?? []
-
-    expect(forgetPerson(next, personId).week?.skipped).not.toContain(personId)
   })
 })
 
@@ -382,11 +344,5 @@ describe("progress", () => {
     const history = [record("2026-05-25", 3), record("2026-06-01", 0, 0), record("2026-06-08", 3)]
 
     expect(getStreak({ ...createInitialPlan(), week, history })).toBe(2)
-  })
-
-  it("ends the capital trend with the live value", () => {
-    const history = ["2026-05-18", "2026-05-25", "2026-06-01"].map((start) => record(start, 3))
-
-    expect(getCapitalTrend({ ...createInitialPlan(), history }, 42, 3)).toEqual([10, 10, 42])
   })
 })

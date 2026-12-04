@@ -44,7 +44,7 @@ export const LENS_KINDS = [
 export type LensKind = (typeof LENS_KINDS)[number]
 
 export type HighlightPattern = "straight" | "wave" | "zigzag"
-export type HighlightStyle = { color: string; pattern: HighlightPattern }
+type HighlightStyle = { color: string; pattern: HighlightPattern }
 
 export const LENS_STYLES = {
   goalFit: { color: "#e6398a", pattern: "straight" },
@@ -130,7 +130,7 @@ export type AnalysisHighlight = HighlightStyle & {
   spotlight?: boolean
 }
 
-export type LensMessage =
+type LensMessage =
   | "goalFit.direct"
   | "goalFit.indirect"
   | "goalFit.unreachable"
@@ -149,13 +149,12 @@ export type Finding = {
   edgeIds: string[]
 }
 
-export type LensFinding = Finding & HighlightStyle
+type LensFinding = Finding & HighlightStyle
 
 export type Lens = { kind: LensKind; findings: LensFinding[] }
 
 export type MoveView = AnalysisHighlight & {
   kind: MoveKind
-  category: MoveCategory
   person: string
   partner: string
   facts: MoveFact[]

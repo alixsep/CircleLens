@@ -1,43 +1,47 @@
-export const ATTRIBUTE_COLORS = {
-  W: "#e6398a",
-  R: "#f4a261",
-  S: "#6aaae9",
-} as const
+export const ATTRIBUTE_COLORS = { W: "#e6398a", R: "#f4a261", S: "#6aaae9" } as const
+
+export const HIT_RADIUS = 35
 
 export const EDGE_RENDERING = {
+  COLOR: "#3d3d3d",
   SELECTED_COLOR: "#fff",
-  NOT_SELECTED_COLOR: "#3d3d3d",
   HIT_TOLERANCE: 8,
-
   TYPES: {
-    1: {
-      dash: [4, 16],
-      width: 1,
-    },
-    2: {
-      dash: [6, 6],
-      width: 1.5,
-    },
-    3: {
-      dash: [],
-      width: 1.5,
-    },
-    4: {
-      dash: [],
-      width: 2.5,
-    },
-    5: {
-      dash: [],
-      width: 4,
-    },
+    1: { dash: [4, 16], width: 1 },
+    2: { dash: [6, 6], width: 1.5 },
+    3: { dash: [], width: 1.5 },
+    4: { dash: [], width: 2.5 },
+    5: { dash: [], width: 4 },
   },
 } as const
 
-export const CAMERA_MOTION = {
-  GLIDE_MS: 90,
-  SETTLE_DISTANCE: 0.5,
-  SETTLE_ZOOM: 0.001,
+export const NODE_RENDERING = {
+  BASE_RADIUS: 12,
+  FILL: "#1a1a1a",
+  SELECTED_FILL: "#fff",
+  BORDER_COLOR: "#333",
+  BORDER_WIDTH: 1.5,
+  RINGS: [
+    { metric: "W", radius: 18 },
+    { metric: "R", radius: 24 },
+    { metric: "S", radius: 30 },
+  ],
+  RING_WIDTH: 3,
+  RING_BG: "#ffffff17",
+  RING_MAX_VALUE: 5,
+  SELECTED_GLOW: 8,
+  LABEL_COLOR: "#fff",
+  LABEL_MUTED_COLOR: "#999",
+  LABEL_SIZE: 11,
+  ME_LABEL_SCALE: 1.455,
+  ME_BADGE_SCALE: 0.55,
+  ME_BADGE_GAP: 2,
+  ME_BADGE_RAISE: 0.65,
 } as const
+
+export const CAMERA_MOTION = { GLIDE_MS: 90, SETTLE_DISTANCE: 0.5, SETTLE_ZOOM: 0.001 } as const
+
+export const ZOOM_RANGE = { min: 0.1, max: 5 } as const
 
 export const ANALYSIS_RENDERING = {
   EDGE_LANE_OFFSET: 8,
@@ -59,26 +63,4 @@ export const ANALYSIS_RENDERING = {
   RIPPLE_MS: 900,
   RIPPLE_GROWTH: 14,
   SPOTLIGHT_DIM_ALPHA: 0.2,
-} as const
-
-export const NODE_RENDERING = {
-  BASE_RADIUS: 12,
-  RING_WIDTH: 3,
-  BORDER_WIDTH: 1.5,
-  BORDER_COLOR: "#333",
-  RING_BG: "#ffffff17",
-  SELECTED_COLOR: "#fff",
-  NOT_SELECTED_COLOR: "#1a1a1a",
-  LABEL_SELECTED_COLOR: "#fff",
-  LABEL_NOT_SELECTED_COLOR: "#999",
-  LABEL_SIZE: 11,
-  ME_LABEL_SIZE_MULTIPLIER: 1.455,
-  ME_LABEL_COLOR: "#fff",
-  ME_BADGE_COLOR: "#999",
-  ME_BADGE_SIZE_MULTIPLIER: 0.55,
-  ME_BADGE_GAP: 2,
-  ME_BADGE_RAISE_MULTIPLIER: 0.65,
-  RING_MAX_VALUE: 5,
-  RING_SPACING: 6,
-  SELECTED_GLOW_BLUR_INTENSITY: 8,
 } as const

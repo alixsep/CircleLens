@@ -1,19 +1,11 @@
+import { hashToUnit } from "@/lib/utils"
+
+import type { Point } from "./camera"
 import type { HighlightPattern } from "@/lib/graph/analysis"
 
-export type AnalysisPathPoint = { x: number; y: number }
+type EdgeSegment = { sx: number; sy: number; tx: number; ty: number }
 
-export type EdgeSegment = { sx: number; sy: number; tx: number; ty: number }
-
-function hashSeed(seed: string) {
-  let hash = 0
-  for (let index = 0; index < seed.length; index += 1) {
-    hash = (hash * 31 + seed.charCodeAt(index)) >>> 0
-  }
-  return hash / 0xffffffff
-}
-
-/** Builds a subtly moving, parallel analysis lane instead of repainting the base edge. */
-export function getAnalysisPathPoints(
+export function getLanePoints(
   segment: EdgeSegment,
   style: HighlightPattern,
   seed: string,
@@ -29,7 +21,7 @@ export function getAnalysisPathPoints(
 
   const normalX = -dy / length
   const normalY = dx / length
-  const seedValue = hashSeed(seed)
+  const seedValue = hashToUnit(seed)
   const lane = laneOffset * (seedValue > 0.5 ? 1 : -1)
   const steps =
     style === "straight"
@@ -37,7 +29,7 @@ export function getAnalysisPathPoints(
       : style === "zigzag"
         ? Math.max(4, Math.ceil(length / (wavelength / 2)))
         : Math.max(8, Math.ceil(length / 5))
-  const points: AnalysisPathPoint[] = []
+  const points: Point[] = []
 
   for (let index = 0; index <= steps; index += 1) {
     const progress = index / steps
@@ -63,7 +55,7 @@ export function getAnalysisPathPoints(
   return points
 }
 
-export function measurePolyline(points: AnalysisPathPoint[]) {
+export function measurePolyline(points: Point[]) {
   const lengths = [0]
 
   for (let index = 1; index < points.length; index += 1) {
@@ -75,16 +67,11 @@ export function measurePolyline(points: AnalysisPathPoint[]) {
   return lengths
 }
 
-function interpolate(a: AnalysisPathPoint, b: AnalysisPathPoint, ratio: number) {
+function interpolate(a: Point, b: Point, ratio: number) {
   return { x: a.x + (b.x - a.x) * ratio, y: a.y + (b.y - a.y) * ratio }
 }
 
-export function slicePolyline(
-  points: AnalysisPathPoint[],
-  lengths: number[],
-  from: number,
-  to: number,
-) {
+export function slicePolyline(points: Point[], lengths: number[], from: number, to: number) {
   const start = Math.max(0, from)
   const end = Math.min(lengths[lengths.length - 1], to)
   if (end <= start) return []

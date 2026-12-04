@@ -1,29 +1,14 @@
 import { create } from "zustand"
 
+import { readItem, writeItem } from "@/lib/storage"
+
 import type { AnalysisHighlight } from "@/lib/graph/analysis"
 
 export type InspectorView = "selection" | "analysis" | "act" | "history" | "focus"
-export type InspectorDock = "bottom" | "left" | "right"
-
-export const INSPECTOR_DOCKS = ["bottom", "left", "right"] as const satisfies InspectorDock[]
+export const INSPECTOR_DOCKS = ["bottom", "left", "right"] as const
+export type InspectorDock = (typeof INSPECTOR_DOCKS)[number]
 
 const DOCK_STORAGE_KEY = "circlelens_inspector_dock"
-
-function readStoredDock() {
-  try {
-    return localStorage.getItem(DOCK_STORAGE_KEY)
-  } catch {
-    return null
-  }
-}
-
-function storeDock(dock: InspectorDock) {
-  try {
-    localStorage.setItem(DOCK_STORAGE_KEY, dock)
-  } catch {
-    return
-  }
-}
 
 interface WorkspaceState {
   inspectorOpen: boolean
@@ -33,11 +18,7 @@ interface WorkspaceState {
   setInspectorOpen: (open: boolean) => void
   setInspectorDock: (dock: InspectorDock) => void
   restoreInspectorDock: () => void
-  openSelection: () => void
-  openAnalysis: () => void
-  openAct: () => void
-  openHistory: () => void
-  openFocus: () => void
+  openView: (view: InspectorView) => void
   setAnalysisHighlight: (highlight: AnalysisHighlight | null) => void
   resetWorkspace: () => void
 }
@@ -50,22 +31,15 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
   setInspectorDock: (inspectorDock) => {
     set({ inspectorDock })
-    storeDock(inspectorDock)
+    writeItem(localStorage, DOCK_STORAGE_KEY, inspectorDock)
   },
   restoreInspectorDock: () => {
-    const stored = INSPECTOR_DOCKS.find((dock) => dock === readStoredDock())
-    if (stored) set({ inspectorDock: stored })
+    const stored = readItem(localStorage, DOCK_STORAGE_KEY)
+    const dock = INSPECTOR_DOCKS.find((candidate) => candidate === stored)
+    if (dock) set({ inspectorDock: dock })
   },
-  openSelection: () => set({ inspectorOpen: true, inspectorView: "selection" }),
-  openAnalysis: () => set({ inspectorOpen: true, inspectorView: "analysis" }),
-  openAct: () => set({ inspectorOpen: true, inspectorView: "act" }),
-  openHistory: () => set({ inspectorOpen: true, inspectorView: "history" }),
-  openFocus: () => set({ inspectorOpen: true, inspectorView: "focus" }),
+  openView: (inspectorView) => set({ inspectorOpen: true, inspectorView }),
   setAnalysisHighlight: (analysisHighlight) => set({ analysisHighlight }),
   resetWorkspace: () =>
-    set({
-      inspectorOpen: false,
-      inspectorView: "selection",
-      analysisHighlight: null,
-    }),
+    set({ inspectorOpen: false, inspectorView: "selection", analysisHighlight: null }),
 }))

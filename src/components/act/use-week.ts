@@ -2,28 +2,17 @@
 
 import { useMemo } from "react"
 
-import { useToday } from "@/components/graph/use-today"
+import { usePlanContext } from "@/components/graph/use-plan-context"
 import { getDaysBetween } from "@/lib/date"
 import { describeMove, getNetworkCapital, weighCapital } from "@/lib/graph/analysis"
-import {
-  getCapitalTrend,
-  getPlanContext,
-  getStreak,
-  getWeekProgress,
-  WEEK_DAYS,
-} from "@/lib/graph/plan"
-import { useGraphStore } from "@/store/use-graph-store"
+import { getCapitalTrend, getStreak, getWeekProgress, WEEK_DAYS } from "@/lib/graph/plan"
 
 const TREND_WEEKS = 8
 
 export function useWeek() {
-  const nodes = useGraphStore((state) => state.nodes)
-  const edges = useGraphStore((state) => state.edges)
-  const plan = useGraphStore((state) => state.plan)
-  const today = useToday()
+  const { context, plan, today } = usePlanContext()
 
   return useMemo(() => {
-    const context = getPlanContext(plan, { nodes, edges }, today)
     const capital = getNetworkCapital(context)
     const { week } = plan
 
@@ -41,7 +30,7 @@ export function useWeek() {
         outcome: move.outcome,
       })),
     }
-  }, [nodes, edges, plan, today])
+  }, [context, plan, today])
 }
 
 export type WeekMove = ReturnType<typeof useWeek>["moves"][number]

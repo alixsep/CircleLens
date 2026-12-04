@@ -30,15 +30,6 @@ When(
   },
 )
 
-When(
-  "I search for {string} and focus on {string}",
-  async ({ page }, query: string, label: string) => {
-    await page.getByRole("combobox", { name: "Search people" }).fill(query)
-    await page.getByRole("option", { name: label }).hover()
-    await page.getByRole("button", { name: `Focus on ${label}` }).click()
-  },
-)
-
 When("I clear the graph canvas selection", async ({ page }) => {
   await doubleClickGraphCanvas(page)
 })
@@ -60,11 +51,6 @@ When("I start a relationship from context node {string}", async ({ page }, label
 When("I start adding a connection from the selected node", async ({ page }) => {
   await page.getByRole("button", { name: "Add Connection" }).click()
   await expect(page.getByRole("button", { name: "Select Target..." })).toBeVisible()
-})
-
-When("I cancel adding a connection from the selected node", async ({ page }) => {
-  await page.getByRole("button", { name: "Select Target..." }).click()
-  await expect(page.getByRole("button", { name: "Add Connection" })).toBeVisible()
 })
 
 When(

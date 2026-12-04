@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 
 import { CircleCheck, Sparkles } from "lucide-react"
@@ -9,10 +9,10 @@ import { toast } from "sonner"
 import { MoveCard } from "@/components/act/move-card"
 import { Sparkline } from "@/components/act/sparkline"
 import { useWeek } from "@/components/act/use-week"
+import { useHighlight } from "@/components/graph/use-highlight"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { MOVES_PER_WEEK, WEEK_DAYS } from "@/lib/graph/plan"
 import { useGraphStore } from "@/store/use-graph-store"
-import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import type { WeekMove } from "@/components/act/use-week"
 import type { MoveOutcome } from "@/lib/graph/analysis"
@@ -24,8 +24,8 @@ function getMoveKey(move: WeekMove) {
 
 const MOVE_COUNT_OPTIONS = Array.from(
   { length: MOVES_PER_WEEK.max - MOVES_PER_WEEK.min + 1 },
-  (_, index) => MOVES_PER_WEEK.min + index,
-).map((count) => ({ value: count, label: String(count) }))
+  (_, index) => ({ value: MOVES_PER_WEEK.min + index, label: String(MOVES_PER_WEEK.min + index) }),
+)
 
 function StatTile({
   label,
@@ -60,7 +60,6 @@ export function ActPanel() {
   const completeMove = useGraphStore((state) => state.completeMove)
   const undoMove = useGraphStore((state) => state.undoMove)
   const skipMove = useGraphStore((state) => state.skipMove)
-  const setHighlight = useWorkspaceStore((state) => state.setAnalysisHighlight)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const nextIndex = week.moves.findIndex((move) => !move.outcome)
   const selectedIndex = week.moves.findIndex((move) => getMoveKey(move) === selectedKey)
@@ -69,13 +68,7 @@ export function ActPanel() {
   const allDone = week.moves.length > 0 && nextIndex === -1
   const daysLeft = WEEK_DAYS - week.day + 1
 
-  useEffect(() => {
-    setHighlight(active)
-  }, [active, setHighlight])
-
-  useEffect(() => {
-    return () => setHighlight(null)
-  }, [setHighlight])
+  useHighlight(active)
 
   const recordOutcome = (index: number, outcome: MoveOutcome) => {
     const checkpoint = completeMove(index, outcome, week.today)

@@ -5,78 +5,69 @@ import { useTranslations } from "next-intl"
 
 import { Magnet } from "lucide-react"
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { IconButton } from "@/components/ui/icon-button"
+import { DEFAULT_ANALYSIS_WEIGHTS, GOAL_METRICS, GOALS } from "@/lib/graph/analysis"
 import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
 import { cn } from "@/lib/utils"
 
-import type { AnalysisWeights } from "@/lib/graph/analysis"
+import type { AnalysisWeights, Goal } from "@/lib/graph/analysis"
 import type { KeyboardEvent, PointerEvent } from "react"
 
-const TRIANGLE = {
-  wealth: { x: 20, y: 166 },
-  social: { x: 220, y: 166 },
-  status: { x: 120, y: 4 },
-} as const
-const POINTER_UPDATE_DEBOUNCE_MS = 80
+const SIZE = { width: 240, height: 170 }
+const CORNERS = {
+  wealth: { x: 20, y: 166, gradient: { cx: 0, cy: 1, r: 1.1, opacity: 0.88 } },
+  social: { x: 220, y: 166, gradient: { cx: 1, cy: 1, r: 1.1, opacity: 0.88 } },
+  status: { x: 120, y: 4, gradient: { cx: 0.5, cy: 0, r: 1.05, opacity: 0.9 } },
+} as const satisfies Record<Goal, unknown>
+const OUTLINE = GOALS.map((goal) => `${CORNERS[goal].x},${CORNERS[goal].y}`).join(" ")
+const SNAP_UNITS = 12
+const KEY_STEP = 10
+const COMMIT_DELAY_MS = 80
+
+const ARROW_STEPS: Record<string, [number, number]> = {
+  ArrowLeft: [-KEY_STEP, 0],
+  ArrowRight: [KEY_STEP, 0],
+  ArrowUp: [0, -KEY_STEP],
+  ArrowDown: [0, KEY_STEP],
+}
 
 function weightsToPoint(weights: AnalysisWeights) {
   return {
-    x:
-      TRIANGLE.wealth.x * weights.wealth +
-      TRIANGLE.social.x * weights.social +
-      TRIANGLE.status.x * weights.status,
-    y:
-      TRIANGLE.wealth.y * weights.wealth +
-      TRIANGLE.social.y * weights.social +
-      TRIANGLE.status.y * weights.status,
+    x: GOALS.reduce((sum, goal) => sum + CORNERS[goal].x * weights[goal], 0),
+    y: GOALS.reduce((sum, goal) => sum + CORNERS[goal].y * weights[goal], 0),
   }
 }
 
 function pointToWeights(x: number, y: number): AnalysisWeights {
-  const { wealth, social, status } = TRIANGLE
-  const denominator =
-    (social.y - status.y) * (wealth.x - status.x) + (status.x - social.x) * (wealth.y - status.y)
-  const wealthWeight =
-    ((social.y - status.y) * (x - status.x) + (status.x - social.x) * (y - status.y)) / denominator
-  const socialWeight =
-    ((status.y - wealth.y) * (x - status.x) + (wealth.x - status.x) * (y - status.y)) / denominator
-  const statusWeight = 1 - wealthWeight - socialWeight
-  const clamped = {
-    wealth: Math.max(0, wealthWeight),
-    social: Math.max(0, socialWeight),
-    status: Math.max(0, statusWeight),
-  }
-  const sum = clamped.wealth + clamped.social + clamped.status || 1
+  const { wealth: a, social: b, status: c } = CORNERS
+  const area = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
+  const rawWealth = ((b.y - c.y) * (x - c.x) + (c.x - b.x) * (y - c.y)) / area
+  const rawSocial = ((c.y - a.y) * (x - c.x) + (a.x - c.x) * (y - c.y)) / area
+  const wealth = Math.max(0, rawWealth)
+  const social = Math.max(0, rawSocial)
+  const status = Math.max(0, 1 - rawWealth - rawSocial)
+  const sum = wealth + social + status || 1
 
-  return {
-    wealth: clamped.wealth / sum,
-    social: clamped.social / sum,
-    status: clamped.status / sum,
-  }
+  return { wealth: wealth / sum, social: social / sum, status: status / sum }
 }
 
-/** Rounds barycentric weights to twelfth steps while preserving a total of 100%. */
-export function snapAnalysisWeights(weights: AnalysisWeights): AnalysisWeights {
-  const SNAP_UNITS = 12
-  const entries = (["wealth", "social", "status"] as const).map((key, index) => {
-    const exactUnits = weights[key] * SNAP_UNITS
-    return { key, index, units: Math.floor(exactUnits), remainder: exactUnits % 1 }
-  })
-  let remainingUnits = SNAP_UNITS - entries.reduce((sum, entry) => sum + entry.units, 0)
-  const rankedEntries = [...entries].sort((a, b) => b.remainder - a.remainder || a.index - b.index)
+/** Rounds to twelfths, handing leftover units to the largest remainders so the total stays 100%. */
+function snapAnalysisWeights(weights: AnalysisWeights): AnalysisWeights {
+  const exact = GOALS.map((goal) => weights[goal] * SNAP_UNITS)
+  const units = exact.map(Math.floor)
+  const byRemainder = GOALS.map((_, index) => index).sort(
+    (a, b) => (exact[b] % 1) - (exact[a] % 1) || a - b,
+  )
 
-  rankedEntries.forEach((entry) => {
-    if (remainingUnits <= 0) return
-    entry.units += 1
-    remainingUnits -= 1
-  })
+  byRemainder
+    .slice(0, SNAP_UNITS - units.reduce((sum, unit) => sum + unit, 0))
+    .forEach((index) => (units[index] += 1))
 
   return Object.fromEntries(
-    entries.map((entry) => [entry.key, entry.units / SNAP_UNITS]),
+    GOALS.map((goal, index) => [goal, units[index] / SNAP_UNITS]),
   ) as AnalysisWeights
 }
 
-/** Barycentric goal-weight input for wealth, social/romantic, and status priorities. */
 export function PreferenceTriangle({
   value,
   onChange,
@@ -85,119 +76,72 @@ export function PreferenceTriangle({
   onChange: (weights: AnalysisWeights) => void
 }) {
   const t = useTranslations("Analysis")
-  const [dragging, setDragging] = useState(false)
   const [snapping, setSnapping] = useState(true)
-  const [pointerPreview, setPointerPreview] = useState<AnalysisWeights | null>(null)
-  const pendingPointerValueRef = useRef<AnalysisWeights | null>(null)
-  const pointerUpdateTimeoutRef = useRef<number | null>(null)
-
-  useEffect(() => {
-    return () => {
-      if (pointerUpdateTimeoutRef.current) {
-        window.clearTimeout(pointerUpdateTimeoutRef.current)
-      }
-    }
-  }, [])
-
-  const getNextWeights = (weights: AnalysisWeights) =>
-    snapping ? snapAnalysisWeights(weights) : weights
-
-  const clearPendingPointerUpdate = () => {
-    if (pointerUpdateTimeoutRef.current) {
-      window.clearTimeout(pointerUpdateTimeoutRef.current)
-      pointerUpdateTimeoutRef.current = null
-    }
+  const [preview, setPreview] = useState<AnalysisWeights | null>(null)
+  const commitTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const shown = preview ?? value
+  const point = weightsToPoint(shown)
+  const percent = (goal: Goal) => Math.round(shown[goal] * 100)
+  const percentages = {
+    wealth: percent("wealth"),
+    social: percent("social"),
+    status: percent("status"),
   }
 
-  const commitPointerValue = () => {
-    const pendingValue = pendingPointerValueRef.current
-    if (!pendingValue) return
+  useEffect(() => () => clearTimeout(commitTimer.current), [])
 
-    clearPendingPointerUpdate()
-    pendingPointerValueRef.current = null
-    onChange(pendingValue)
-    setPointerPreview(null)
+  const commit = (weights: AnalysisWeights) => {
+    clearTimeout(commitTimer.current)
+    setPreview(null)
+    onChange(weights)
   }
 
-  const applyWeights = (weights: AnalysisWeights, debounced = false) => {
-    const nextWeights = getNextWeights(weights)
+  const snap = (weights: AnalysisWeights) => (snapping ? snapAnalysisWeights(weights) : weights)
 
-    if (!debounced) {
-      clearPendingPointerUpdate()
-      pendingPointerValueRef.current = null
-      setPointerPreview(null)
-      onChange(nextWeights)
-      return
-    }
+  const drag = (event: PointerEvent<SVGSVGElement>) => {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
 
-    setPointerPreview(nextWeights)
-    pendingPointerValueRef.current = nextWeights
-    clearPendingPointerUpdate()
-    pointerUpdateTimeoutRef.current = window.setTimeout(
-      commitPointerValue,
-      POINTER_UPDATE_DEBOUNCE_MS,
-    )
-  }
-
-  const displayValue = pointerPreview ?? value
-  const point = weightsToPoint(displayValue)
-
-  const updateFromPointer = (event: PointerEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
-    const x = ((event.clientX - rect.left) / rect.width) * 240
-    const y = ((event.clientY - rect.top) / rect.height) * 170
-    applyWeights(pointToWeights(x, y), true)
+    const next = snap(
+      pointToWeights(
+        ((event.clientX - rect.left) / rect.width) * SIZE.width,
+        ((event.clientY - rect.top) / rect.height) * SIZE.height,
+      ),
+    )
+
+    setPreview(next)
+    clearTimeout(commitTimer.current)
+    commitTimer.current = setTimeout(() => commit(next), COMMIT_DELAY_MS)
   }
 
-  const handlePointerDown = (event: PointerEvent<SVGSVGElement>) => {
-    setDragging(true)
-    event.currentTarget.setPointerCapture(event.pointerId)
-    updateFromPointer(event)
+  const release = () => {
+    if (preview) commit(preview)
   }
 
   const handleKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
-    const step = 10
-    let nextPoint = point
-
-    switch (event.key) {
-      case "ArrowLeft":
-        nextPoint = { x: point.x - step, y: point.y }
-        break
-      case "ArrowRight":
-        nextPoint = { x: point.x + step, y: point.y }
-        break
-      case "ArrowUp":
-        nextPoint = { x: point.x, y: point.y - step }
-        break
-      case "ArrowDown":
-        nextPoint = { x: point.x, y: point.y + step }
-        break
-      case "Home":
-        nextPoint = weightsToPoint({ wealth: 1 / 3, social: 1 / 3, status: 1 / 3 })
-        break
-      default:
-        return
-    }
+    const step = ARROW_STEPS[event.key]
+    if (!step && event.key !== "Home") return
 
     event.preventDefault()
-    applyWeights(pointToWeights(nextPoint.x, nextPoint.y))
+    commit(
+      step
+        ? snap(pointToWeights(point.x + step[0], point.y + step[1]))
+        : snap(DEFAULT_ANALYSIS_WEIGHTS),
+    )
   }
 
   const toggleSnapping = () => {
-    const nextSnapping = !snapping
-    const nextValue = nextSnapping ? snapAnalysisWeights(displayValue) : displayValue
-    clearPendingPointerUpdate()
-    pendingPointerValueRef.current = null
-    setSnapping(nextSnapping)
-    setPointerPreview(null)
-    if (nextSnapping) onChange(nextValue)
+    clearTimeout(commitTimer.current)
+    setPreview(null)
+    setSnapping(!snapping)
+    if (!snapping) onChange(snapAnalysisWeights(shown))
   }
 
-  const percentages = {
-    wealth: Math.round(displayValue.wealth * 100),
-    social: Math.round(displayValue.social * 100),
-    status: Math.round(displayValue.status * 100),
-  }
+  const label = (goal: Goal) => (
+    <span style={{ color: ATTRIBUTE_COLORS[GOAL_METRICS[goal]] }} dir="auto">
+      {t(`${goal}Label`)}
+    </span>
+  )
 
   return (
     <div className="flex h-full min-h-55 flex-col p-3 pt-0">
@@ -206,73 +150,61 @@ export function PreferenceTriangle({
           <h3 className="text-text-main text-app-md min-w-0 font-semibold">
             {t("preferenceTitle")}
           </h3>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label={t("snapToTwelfths")}
-                aria-pressed={snapping}
-                className={cn(
-                  "text-text-muted hover:text-text-main bg-shade-2 hover:bg-shade-3 focus-visible:bg-shade-3 shrink-0 cursor-pointer rounded-lg p-1.5 transition-colors focus-visible:outline-none",
-                  snapping && "bg-shade-4 text-text-main",
-                )}
-                onClick={toggleSnapping}
-              >
-                <Magnet className="size-3.5" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>{t("snapToTwelfths")}</TooltipContent>
-          </Tooltip>
+          <IconButton
+            icon={Magnet}
+            iconClassName="size-3.5"
+            label={t("snapToTwelfths")}
+            aria-pressed={snapping}
+            className={cn(
+              "bg-shade-2 focus-visible:bg-shade-3",
+              snapping && "bg-shade-4 text-text-main",
+            )}
+            onClick={toggleSnapping}
+          />
         </div>
         <p className="text-text-muted text-app-xs mt-0.5 leading-relaxed">{t("preferenceHelp")}</p>
       </div>
 
       <div className="mx-auto flex min-h-0 w-full max-w-58 flex-1 flex-col" dir="ltr">
         <div className="text-app-xs flex items-baseline justify-center gap-1">
-          <span style={{ color: ATTRIBUTE_COLORS.S }} dir="auto">
-            {t("statusLabel")}
-          </span>
+          {label("status")}
           <span className="text-text-muted tabular-nums">{percentages.status}%</span>
         </div>
 
         <svg
-          viewBox="0 0 240 170"
+          viewBox={`0 0 ${SIZE.width} ${SIZE.height}`}
           role="application"
           tabIndex={0}
           aria-label={t("preferenceAriaLabel", percentages)}
           className="mx-auto min-h-0 w-full flex-1 touch-none overflow-visible focus:outline-none"
-          onPointerDown={handlePointerDown}
-          onPointerMove={(event) => dragging && updateFromPointer(event)}
-          onPointerUp={() => {
-            commitPointerValue()
-            setDragging(false)
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId)
+            drag(event)
           }}
-          onPointerCancel={() => {
-            commitPointerValue()
-            setDragging(false)
-          }}
+          onPointerMove={drag}
+          onPointerUp={release}
+          onPointerCancel={release}
           onKeyDown={handleKeyDown}
         >
           <defs>
-            <radialGradient id="analysis-wealth-gradient" cx="0" cy="1" r="1.1">
-              <stop offset="0" stopColor={ATTRIBUTE_COLORS.W} stopOpacity="0.88" />
-              <stop offset="1" stopColor={ATTRIBUTE_COLORS.W} stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="analysis-social-gradient" cx="1" cy="1" r="1.1">
-              <stop offset="0" stopColor={ATTRIBUTE_COLORS.R} stopOpacity="0.88" />
-              <stop offset="1" stopColor={ATTRIBUTE_COLORS.R} stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="analysis-status-gradient" cx="0.5" cy="0" r="1.05">
-              <stop offset="0" stopColor={ATTRIBUTE_COLORS.S} stopOpacity="0.9" />
-              <stop offset="1" stopColor={ATTRIBUTE_COLORS.S} stopOpacity="0" />
-            </radialGradient>
+            {GOALS.map((goal) => {
+              const { cx, cy, r, opacity } = CORNERS[goal].gradient
+              const color = ATTRIBUTE_COLORS[GOAL_METRICS[goal]]
+
+              return (
+                <radialGradient key={goal} id={`analysis-${goal}-gradient`} cx={cx} cy={cy} r={r}>
+                  <stop offset="0" stopColor={color} stopOpacity={opacity} />
+                  <stop offset="1" stopColor={color} stopOpacity="0" />
+                </radialGradient>
+              )
+            })}
           </defs>
 
-          <polygon points="120,4 20,166 220,166" fill="#101010" />
-          <polygon points="120,4 20,166 220,166" fill="url(#analysis-wealth-gradient)" />
-          <polygon points="120,4 20,166 220,166" fill="url(#analysis-social-gradient)" />
-          <polygon points="120,4 20,166 220,166" fill="url(#analysis-status-gradient)" />
-          <polygon points="120,4 20,166 220,166" fill="none" stroke="#ffffff18" />
+          <polygon points={OUTLINE} fill="#101010" />
+          {GOALS.map((goal) => (
+            <polygon key={goal} points={OUTLINE} fill={`url(#analysis-${goal}-gradient)`} />
+          ))}
+          <polygon points={OUTLINE} fill="none" stroke="#ffffff18" />
           <line x1="120" y1="4" x2="120" y2="166" stroke="#ffffff0b" />
           <line x1="20" y1="166" x2="170" y2="85" stroke="#ffffff0b" />
           <line x1="220" y1="166" x2="70" y2="85" stroke="#ffffff0b" />
@@ -292,14 +224,10 @@ export function PreferenceTriangle({
         <div className="text-app-xs flex items-baseline justify-between gap-2">
           <span className="flex items-baseline gap-1">
             <span className="text-text-muted tabular-nums">{percentages.wealth}%</span>
-            <span style={{ color: ATTRIBUTE_COLORS.W }} dir="auto">
-              {t("wealthLabel")}
-            </span>
+            {label("wealth")}
           </span>
           <span className="flex items-baseline gap-1">
-            <span style={{ color: ATTRIBUTE_COLORS.R }} dir="auto">
-              {t("socialLabel")}
-            </span>
+            {label("social")}
             <span className="text-text-muted tabular-nums">{percentages.social}%</span>
           </span>
         </div>

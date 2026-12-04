@@ -11,7 +11,6 @@ const twMerge = extendTailwindMerge({
   },
 })
 
-/** Merges conditional classes while resolving Tailwind utility conflicts. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
@@ -32,4 +31,13 @@ export function isolateBidi<T extends Record<string, string | number>>(
       typeof value === "string" && foreignLetter.test(value) ? `\u2068${value}\u2069` : value,
     ]),
   ) as T
+}
+
+export function hashToUnit(seed: string) {
+  let hash = 0
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) >>> 0
+  }
+
+  return hash / 2 ** 32
 }

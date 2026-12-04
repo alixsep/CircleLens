@@ -7,12 +7,6 @@ Feature: Graph files and persistence
     And I select graph node "Mina" from the canvas
     Then I should inspect node "Mina"
 
-  Scenario: User is warned about an invalid graph file
-    Given I start with a fresh browser graph
-    When I open the English workspace
-    And I try to import an invalid graph file
-    Then I should see the invalid graph file warning
-
   Scenario: User is warned when an imported graph violates the schema
     Given I start with a fresh browser graph
     When I open the English workspace

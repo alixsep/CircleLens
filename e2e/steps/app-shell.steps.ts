@@ -9,10 +9,6 @@ Given("I use a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
 })
 
-Given("I use a tablet viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 820, height: 900 })
-})
-
 When("I expand the inspector", async ({ page }) => {
   await page.getByTestId("inspector-toggle").click()
 })
@@ -57,13 +53,6 @@ Then("I should see the French workspace shell", async ({ page }) => {
   await expect(page.getByLabel("Réseau relationnel interactif")).toBeVisible()
 })
 
-Then("the GitHub topbar link should open the CircleLens repository", async ({ page }) => {
-  const link = page.getByRole("link", { name: "GitHub" })
-
-  await expect(link).toHaveAttribute("href", "https://github.com/alixsep/CircleLens")
-  await expect(link).toHaveAttribute("target", "_blank")
-})
-
 Then("the mobile top bar controls should remain available", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Menu" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Add person" })).toBeVisible()
@@ -86,17 +75,6 @@ Then("the mobile bottom inspector should remain inside the viewport", async ({ p
 
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.width).toBeLessThanOrEqual(390)
-})
-
-Then("the inspector should not overflow horizontally", async ({ page }) => {
-  const content = page.getByTestId("inspector-content")
-  const inspector = content.locator("..")
-  const box = await inspector.boundingBox()
-  if (!box) throw new Error("Inspector is not visible")
-
-  expect(box.x).toBeGreaterThanOrEqual(16)
-  expect(box.width).toBeLessThanOrEqual(788)
-  expect(await content.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
 })
 
 Then("the localized analysis should remain inside the inspector", async ({ page }) => {

@@ -1,22 +1,21 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import { useLocale, useTranslations } from "next-intl"
+import { useMemo, useState } from "react"
+import { useTranslations } from "next-intl"
 
 import { Crosshair, X } from "lucide-react"
 
 import { RouteCard } from "@/components/focus/route-card"
 import { useFocus } from "@/components/focus/use-focus"
+import { useHighlight } from "@/components/graph/use-highlight"
 import { useToday } from "@/components/graph/use-today"
 import { SegmentedControl } from "@/components/ui/segmented-control"
-import { getLocaleDirection } from "@/i18n/locales"
+import { useDirection } from "@/i18n/use-direction"
 import { GOAL_METRICS, GOALS } from "@/lib/graph/analysis"
 import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
 import { isolateBidi } from "@/lib/utils"
 import { useGraphStore } from "@/store/use-graph-store"
-import { useWorkspaceStore } from "@/store/use-workspace-store"
 
-import type { AppLocale } from "@/i18n/locales"
 import type { ReactNode } from "react"
 
 function Notice({ children }: { children: ReactNode }) {
@@ -31,12 +30,11 @@ function Notice({ children }: { children: ReactNode }) {
 export function FocusPanel() {
   const t = useTranslations("Focus")
   const analysisT = useTranslations("Analysis")
-  const direction = getLocaleDirection(useLocale() as AppLocale)
+  const direction = useDirection()
   const focus = useFocus()
   const today = useToday()
   const setFocus = useGraphStore((state) => state.setFocus)
   const updateNode = useGraphStore((state) => state.updateNode)
-  const setHighlight = useWorkspaceStore((state) => state.setAnalysisHighlight)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const routes = focus?.routes ?? []
   const active = routes.find((route) => route.nodeIds.join() === selectedKey) ?? routes.at(0)
@@ -52,13 +50,7 @@ export function FocusPanel() {
     [focus, active, color],
   )
 
-  useEffect(() => {
-    setHighlight(highlight)
-  }, [highlight, setHighlight])
-
-  useEffect(() => {
-    return () => setHighlight(null)
-  }, [setHighlight])
+  useHighlight(highlight)
 
   if (!focus) {
     return (

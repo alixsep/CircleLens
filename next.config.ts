@@ -9,10 +9,6 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // configure-pages exposes the repository path during the Actions build.
   basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
-  images: {
-    // GitHub Pages cannot run Next.js' image optimization server.
-    unoptimized: true,
-  },
 }
 
 const withNextIntl = createNextIntlPlugin()

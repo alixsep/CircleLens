@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 
 import { BarChart3, Crosshair, Focus, Link2, Plus, ScanSearch } from "lucide-react"
 import { toast } from "sonner"
@@ -14,470 +14,274 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
-import { getLocaleDirection } from "@/i18n/locales"
-import { EDGE_RENDERING } from "@/lib/graph/canvas/config"
+import { useDirection } from "@/i18n/use-direction"
+import { DEFAULT_CAMERA, toWorld, zoomAt } from "@/lib/graph/canvas/camera"
 import { drawGraph } from "@/lib/graph/canvas/draw-graph"
-import { getPointToEdgeDistance } from "@/lib/graph/canvas/edge-geometry"
-import { updatePhysics } from "@/lib/graph/physics"
-import { PHYSICS_CONFIG } from "@/lib/graph/physics/config"
-import { buildNodeLookups } from "@/lib/graph/physics/node-lookups"
-import { DEFAULT_CAMERA, HIT_RADIUS, ME_NODE_ID } from "@/lib/graph/structure"
+import { findEdgeAt, findNodeAt } from "@/lib/graph/canvas/hit-test"
+import { PHYSICS, stepPhysics } from "@/lib/graph/physics"
+import { ME_NODE_ID } from "@/lib/graph/structure"
 import { useGraphStore } from "@/store/use-graph-store"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
-import type { AppLocale } from "@/i18n/locales"
+import type { Camera, Point } from "@/lib/graph/canvas/camera"
+import type { GraphRuntimeNode } from "@/lib/graph/structure"
+import type { MouseEvent, TouchEvent, TouchList } from "react"
 
 type Interaction =
   | { type: "idle" }
-  | {
-      type: "panning"
-      startX: number
-      startY: number
-      camX: number
-      camY: number
-    }
-  | { type: "dragging-node"; nodeId: string }
+  | { type: "panning"; start: Point; camera: Camera }
+  | { type: "dragging"; nodeId: string }
 
 type ContextTarget =
-  | { type: "empty"; point: { x: number; y: number } }
-  | { type: "node"; nodeId: string; label: string }
+  | { type: "empty"; point: Point }
+  | { type: "node"; node: GraphRuntimeNode }
   | { type: "edge"; edgeId: string }
 
-/**
- * Interactive canvas for editing and viewing the graph.
- *
- * @remarks
- * Pointer handlers read and mutate the Zustand store directly so drag, pan,
- * physics, rendering, and persistence can run inside one animation loop without
- * forcing React to re-render on every frame.
- */
+const IDLE: Interaction = { type: "idle" }
+
+function viewportOf(canvas: HTMLCanvasElement) {
+  return { width: canvas.clientWidth, height: canvas.clientHeight }
+}
+
+function localPoint(canvas: HTMLCanvasElement, clientX: number, clientY: number) {
+  const rect = canvas.getBoundingClientRect()
+  return { x: clientX - rect.left, y: clientY - rect.top }
+}
+
+function worldPoint(canvas: HTMLCanvasElement, clientX: number, clientY: number) {
+  const { camera } = useGraphStore.getState()
+  return toWorld(camera, viewportOf(canvas), localPoint(canvas, clientX, clientY))
+}
+
+function zoomCanvas(canvas: HTMLCanvasElement, clientX: number, clientY: number, factor: number) {
+  const { camera, setCamera } = useGraphStore.getState()
+  setCamera(zoomAt(camera, viewportOf(canvas), localPoint(canvas, clientX, clientY), factor))
+}
+
+function pinchSpan(touches: TouchList) {
+  return Math.hypot(
+    touches[0].clientX - touches[1].clientX,
+    touches[0].clientY - touches[1].clientY,
+  )
+}
+
+/** Interactions read and mutate the store directly so dragging and physics never re-render React. */
 export function GraphCanvas() {
   const graphT = useTranslations("Graph")
-  const locale = useLocale() as AppLocale
   const actionsT = useTranslations("Actions")
   const notificationsT = useTranslations("Notifications")
+  const direction = useDirection()
   const selfBadge = graphT("selfBadge")
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const interactionRef = useRef<Interaction>({ type: "idle" })
-  const [contextTarget, setContextTarget] = useState<ContextTarget | null>(null)
   const focusOn = useFocusOn()
+  const openView = useWorkspaceStore((state) => state.openView)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const interactionRef = useRef<Interaction>(IDLE)
+  const pinchRef = useRef<number | null>(null)
+  const [contextTarget, setContextTarget] = useState<ContextTarget | null>(null)
 
-  // Track touch state for pinch-zoom
-  const lastTouchDistanceRef = useRef<number | null>(null)
+  const isPickingTarget = (nodeId: string) => {
+    const { connectingMode, selectedNodeId } = useGraphStore.getState()
+    return connectingMode && selectedNodeId !== null && selectedNodeId !== nodeId
+  }
 
-  /** Converts viewport-relative canvas coordinates into graph world space. */
-  const screenToWorld = (sx: number, sy: number) => {
+  const connectTo = (nodeId: string) => {
+    const { addEdge, selectedNodeId } = useGraphStore.getState()
+    const added = selectedNodeId !== null && addEdge(selectedNodeId, nodeId)
+    toast(notificationsT(added ? "relationshipAdded" : "relationshipExists"))
+  }
+
+  const startInteraction = (clientX: number, clientY: number) => {
     const state = useGraphStore.getState()
-    const canvas = canvasRef.current
-    if (!canvas) return { x: 0, y: 0 }
+    const point = worldPoint(canvasRef.current!, clientX, clientY)
+    const node = findNodeAt(state.nodes, point)
 
-    const { clientWidth: width, clientHeight: height } = canvas
-
-    return {
-      x: (sx - width / 2 - state.camera.x) / state.camera.zoom,
-      y: (sy - height / 2 - state.camera.y) / state.camera.zoom,
+    if (node && isPickingTarget(node.id)) {
+      connectTo(node.id)
+    } else if (node) {
+      state.setSelection(node.id, null)
+      state.setDraggedNode(node.id)
+      interactionRef.current = { type: "dragging", nodeId: node.id }
+    } else {
+      const edge = findEdgeAt(state.edges, state.nodes, point, state.camera.zoom)
+      if (edge) state.setSelection(null, edge.id)
+      interactionRef.current = edge
+        ? IDLE
+        : { type: "panning", start: { x: clientX, y: clientY }, camera: state.camera }
     }
   }
 
-  /** Returns the topmost node under a world-space point, if any. */
-  const findNodeAt = (x: number, y: number) => {
-    const state = useGraphStore.getState()
-    for (let i = state.nodes.length - 1; i >= 0; i--) {
-      const n = state.nodes[i]
-      const dx = x - n.x
-      const dy = y - n.y
-      if (dx * dx + dy * dy <= HIT_RADIUS ** 2) {
-        return n
-      }
-    }
-    return null
-  }
-
-  /** Returns the topmost edge within a zoom-adjusted screen-space tolerance. */
-  const findEdgeAt = (x: number, y: number) => {
-    const state = useGraphStore.getState()
-    const nodeMap = new Map(state.nodes.map((node) => [node.id, node]))
-    const worldTolerance = EDGE_RENDERING.HIT_TOLERANCE / state.camera.zoom
-
-    for (let index = state.edges.length - 1; index >= 0; index -= 1) {
-      const edge = state.edges[index]
-      const source = nodeMap.get(edge.source)
-      const target = nodeMap.get(edge.target)
-      if (!source || !target) continue
-
-      if (getPointToEdgeDistance(x, y, source, target) <= worldTolerance) {
-        return edge
-      }
-    }
-
-    return null
-  }
-
-  // --- MOUSE HANDLERS ---
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return
-    const rect = canvasRef.current!.getBoundingClientRect()
-    const sx = e.clientX - rect.left
-    const sy = e.clientY - rect.top
-    startInteraction(sx, sy, e.clientX, e.clientY)
-  }
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    processMove(e.clientX, e.clientY)
-  }
-
-  // --- TOUCH HANDLERS (Mobile) ---
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length === 1) {
-      const touch = e.touches[0]
-      const rect = canvasRef.current!.getBoundingClientRect()
-      const sx = touch.clientX - rect.left
-      const sy = touch.clientY - rect.top
-      startInteraction(sx, sy, touch.clientX, touch.clientY)
-    } else if (e.touches.length === 2) {
-      // Initialize pinch zoom
-      const dx = e.touches[0].clientX - e.touches[1].clientX
-      const dy = e.touches[0].clientY - e.touches[1].clientY
-      lastTouchDistanceRef.current = Math.sqrt(dx * dx + dy * dy)
-    }
-  }
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 1 && interactionRef.current.type !== "idle") {
-      const touch = e.touches[0]
-      processMove(touch.clientX, touch.clientY)
-    } else if (e.touches.length === 2) {
-      // Handle Pinch Zoom
-      e.preventDefault()
-      const rect = canvasRef.current!.getBoundingClientRect()
-
-      const touch1 = e.touches[0]
-      const touch2 = e.touches[1]
-
-      const dist = Math.sqrt(
-        Math.pow(touch1.clientX - touch2.clientX, 2) + Math.pow(touch1.clientY - touch2.clientY, 2),
-      )
-
-      if (lastTouchDistanceRef.current !== null) {
-        const delta = dist / lastTouchDistanceRef.current
-
-        // Midpoint of the two fingers in screen space
-        const midX = (touch1.clientX + touch2.clientX) / 2 - rect.left
-        const midY = (touch1.clientY + touch2.clientY) / 2 - rect.top
-
-        applyZoom(midX, midY, delta)
-      }
-      lastTouchDistanceRef.current = dist
-    }
-  }
-
-  const handleTouchEnd = () => {
-    lastTouchDistanceRef.current = null
-    handleEnd()
-  }
-
-  const handleDoubleClick = () => {
-    const state = useGraphStore.getState()
-
-    // Deselect selected node and edge
-    state.setSelection(null, null)
-  }
-
-  const handleContextMenu = (event: React.MouseEvent) => {
-    const rect = canvasRef.current?.getBoundingClientRect()
-    if (!rect) return
-
-    const point = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
-    const node = findNodeAt(point.x, point.y)
-    if (node) {
-      setContextTarget({ type: "node", nodeId: node.id, label: node.label })
-      return
-    }
-
-    const edge = findEdgeAt(point.x, point.y)
-    setContextTarget(edge ? { type: "edge", edgeId: edge.id } : { type: "empty", point })
-  }
-
-  const addPersonAtContextPoint = () => {
-    const point = contextTarget?.type === "empty" ? contextTarget.point : undefined
-    useGraphStore.getState().addNode(graphT("newNode"), point)
-    toast(notificationsT("personAdded"))
-  }
-
-  const addRelationshipFromContextNode = () => {
-    if (contextTarget?.type !== "node") return
-
-    const state = useGraphStore.getState()
-    if (
-      state.connectingMode &&
-      state.selectedNodeId &&
-      state.selectedNodeId !== contextTarget.nodeId
-    ) {
-      const added = state.addEdge(state.selectedNodeId, contextTarget.nodeId)
-      toast(added ? notificationsT("relationshipAdded") : notificationsT("relationshipExists"))
-      return
-    }
-
-    state.setSelection(contextTarget.nodeId, null)
-    state.setConnectingMode(true)
-    toast(notificationsT("selectRelationshipTarget"))
-  }
-
-  const focusOnContextNode = () => {
-    if (contextTarget?.type !== "node") return
-
-    const person = useGraphStore.getState().nodes.find((node) => node.id === contextTarget.nodeId)
-    if (person) focusOn(person)
-  }
-
-  // --- SHARED LOGIC ---
-
-  /**
-   * Starts a node drag, a pan gesture, or completes an active connection.
-   *
-   * @remarks
-   * Connection mode consumes the click when a different target node is hit.
-   */
-  const startInteraction = (sx: number, sy: number, clientX: number, clientY: number) => {
-    const state = useGraphStore.getState()
-    const world = screenToWorld(sx, sy)
-    const clickedNode = findNodeAt(world.x, world.y)
-
-    if (
-      state.connectingMode &&
-      state.selectedNodeId &&
-      clickedNode &&
-      clickedNode.id !== state.selectedNodeId
-    ) {
-      const added = state.addEdge(state.selectedNodeId, clickedNode.id)
-      toast(added ? notificationsT("relationshipAdded") : notificationsT("relationshipExists"))
-      return
-    }
-
-    if (clickedNode) {
-      state.setSelection(clickedNode.id, null)
-      state.setDraggedNode(clickedNode.id)
-      interactionRef.current = {
-        type: "dragging-node",
-        nodeId: clickedNode.id,
-      }
-      return
-    }
-
-    const clickedEdge = findEdgeAt(world.x, world.y)
-    if (clickedEdge) {
-      state.setSelection(null, clickedEdge.id)
-      interactionRef.current = { type: "idle" }
-      return
-    }
-
-    interactionRef.current = {
-      type: "panning",
-      startX: clientX,
-      startY: clientY,
-      camX: state.camera.x,
-      camY: state.camera.y,
-    }
-  }
-
-  /** Applies pointer movement to the current interaction state. */
-  const processMove = (clientX: number, clientY: number) => {
-    const state = useGraphStore.getState()
+  const moveInteraction = (clientX: number, clientY: number) => {
     const interaction = interactionRef.current
+    const state = useGraphStore.getState()
 
-    if (interaction.type === "dragging-node") {
-      const rect = canvasRef.current!.getBoundingClientRect()
-      const world = screenToWorld(clientX - rect.left, clientY - rect.top)
-      const node = state.nodes.find((n) => n.id === interaction.nodeId)
-      if (node) {
-        node.x = world.x
-        node.y = world.y
-        node.vx = 0
-        node.vy = 0
-      }
-    }
-
-    if (interaction.type === "panning") {
-      const dx = clientX - interaction.startX
-      const dy = clientY - interaction.startY
+    if (interaction.type === "dragging") {
+      const node = state.nodes.find(({ id }) => id === interaction.nodeId)
+      if (node)
+        Object.assign(node, worldPoint(canvasRef.current!, clientX, clientY), { vx: 0, vy: 0 })
+    } else if (interaction.type === "panning") {
       state.setCamera({
         ...state.camera,
-        x: interaction.camX + dx,
-        y: interaction.camY + dy,
+        x: interaction.camera.x + clientX - interaction.start.x,
+        y: interaction.camera.y + clientY - interaction.start.y,
       })
     }
   }
 
-  /** Ends the active drag or pan gesture and releases physics integration. */
-  const handleEnd = () => {
-    const state = useGraphStore.getState()
-    state.setDraggedNode(null)
-    interactionRef.current = { type: "idle" }
+  const endInteraction = () => {
+    useGraphStore.getState().setDraggedNode(null)
+    interactionRef.current = IDLE
+    pinchRef.current = null
   }
 
-  /**
-   * Zooms around a fixed screen point so the content under the cursor stays
-   * visually anchored.
-   */
-  const applyZoom = (sx: number, sy: number, factor: number) => {
-    const state = useGraphStore.getState()
-    const { clientWidth: width, clientHeight: height } = canvasRef.current!
-    const camera = state.camera
+  const handleTouchStart = ({ touches }: TouchEvent) => {
+    if (touches.length === 1) startInteraction(touches[0].clientX, touches[0].clientY)
+    else if (touches.length === 2) pinchRef.current = pinchSpan(touches)
+  }
 
-    const worldX = (sx - width / 2 - camera.x) / camera.zoom
-    const worldY = (sy - height / 2 - camera.y) / camera.zoom
+  const handleTouchMove = (event: TouchEvent) => {
+    const { touches } = event
 
-    let newZoom = camera.zoom * factor
-    newZoom = Math.max(0.1, Math.min(5, newZoom))
+    if (touches.length === 1) {
+      moveInteraction(touches[0].clientX, touches[0].clientY)
+    } else if (touches.length === 2) {
+      event.preventDefault()
+      const span = pinchSpan(touches)
+      if (pinchRef.current !== null) {
+        const midX = (touches[0].clientX + touches[1].clientX) / 2
+        const midY = (touches[0].clientY + touches[1].clientY) / 2
+        zoomCanvas(canvasRef.current!, midX, midY, span / pinchRef.current)
+      }
+      pinchRef.current = span
+    }
+  }
 
-    const newCameraX = sx - width / 2 - worldX * newZoom
-    const newCameraY = sy - height / 2 - worldY * newZoom
+  const handleContextMenu = (event: MouseEvent) => {
+    const { nodes, edges, camera } = useGraphStore.getState()
+    const point = worldPoint(canvasRef.current!, event.clientX, event.clientY)
+    const node = findNodeAt(nodes, point)
+    const edge = node ? undefined : findEdgeAt(edges, nodes, point, camera.zoom)
 
-    state.setCamera({ x: newCameraX, y: newCameraY, zoom: newZoom })
+    setContextTarget(
+      node
+        ? { type: "node", node }
+        : edge
+          ? { type: "edge", edgeId: edge.id }
+          : { type: "empty", point },
+    )
+  }
+
+  const addPerson = (point: Point) => {
+    useGraphStore.getState().addNode(graphT("newNode"), point)
+    toast(notificationsT("personAdded"))
+  }
+
+  const relateFrom = (nodeId: string) => {
+    if (isPickingTarget(nodeId)) return connectTo(nodeId)
+
+    const { setSelection, setConnectingMode } = useGraphStore.getState()
+    setSelection(nodeId, null)
+    setConnectingMode(true)
+    toast(notificationsT("selectRelationshipTarget"))
   }
 
   useEffect(() => {
-    let animationFrameId: number
-    let isMounted = true
-    let lastFrameTime: number | null = null
-    let accumulatorMs = 0
-    let physicsActive = true
-    let lastNodes = useGraphStore.getState().nodes
-    let lastEdges = useGraphStore.getState().edges
-    let highlightKey = ""
-    let highlightStartedAt = 0
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-
     const canvas = canvasRef.current
-    if (!canvas) return
+    const ctx = canvas?.getContext("2d")
+    if (!canvas || !ctx) return
 
-    const wheelListener = (e: WheelEvent) => {
-      e.preventDefault()
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let frame = 0
+    let lastTime: number | null = null
+    let backlogMs = 0
+    let settling = true
+    let { nodes: lastNodes, edges: lastEdges } = useGraphStore.getState()
+    let highlightKey = ""
+    let highlightStart = 0
 
-      const rect = canvas.getBoundingClientRect()
-      const sx = e.clientX - rect.left
-      const sy = e.clientY - rect.top
-
-      const zoomFactor = Math.exp(-e.deltaY * 0.001)
-      applyZoom(sx, sy, zoomFactor)
-    }
-
-    canvas.addEventListener("wheel", wheelListener, { passive: false })
-
-    /**
-     * Renders one animation frame, including physics and deferred persistence.
-     */
-    const loop = (timestamp: number) => {
-      if (!isMounted || !canvasRef.current) return
-
-      const ctx = canvasRef.current.getContext("2d")
-      if (!ctx) return
-
-      ctx.imageSmoothingEnabled = true
-
+    const loop = (time: number) => {
       const state = useGraphStore.getState()
-      const canvas = canvasRef.current
-      const dpr = window.devicePixelRatio || 1
-
-      if (state.nodes !== lastNodes || state.edges !== lastEdges) {
-        lastNodes = state.nodes
-        lastEdges = state.edges
-        physicsActive = true
-      }
-
-      if (state.draggedNodeId) physicsActive = true
-
-      if (lastFrameTime === null) lastFrameTime = timestamp
       const elapsedMs = Math.min(
-        timestamp - lastFrameTime,
-        PHYSICS_CONFIG.FIXED_STEP_MS * PHYSICS_CONFIG.MAX_STEPS_PER_FRAME,
+        time - (lastTime ?? time),
+        PHYSICS.STEP_MS * PHYSICS.MAX_STEPS_PER_FRAME,
       )
-      lastFrameTime = timestamp
-      accumulatorMs += elapsedMs
+      lastTime = time
 
+      if (state.nodes !== lastNodes || state.edges !== lastEdges || state.draggedNodeId) {
+        settling = true
+      }
+      lastNodes = state.nodes
+      lastEdges = state.edges
       if (state.cameraTarget) {
         state.advanceCamera(reducedMotion.matches ? Number.POSITIVE_INFINITY : elapsedMs)
       }
 
-      const { clientWidth, clientHeight } = canvas
-
-      const displayWidth = Math.floor(clientWidth * dpr)
-      const displayHeight = Math.floor(clientHeight * dpr)
-
-      if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
-        canvas.width = displayWidth
-        canvas.height = displayHeight
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const viewport = viewportOf(canvas)
+      const ratio = window.devicePixelRatio || 1
+      const width = Math.floor(viewport.width * ratio)
+      const height = Math.floor(viewport.height * ratio)
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width
+        canvas.height = height
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
       }
 
-      const nodeLookups = buildNodeLookups(state.nodes)
-
-      if (state.connectingMode) {
-        accumulatorMs = 0
-      } else if (physicsActive) {
-        let graphIsMoving = true
-        let stepCount = 0
-
-        while (
-          accumulatorMs >= PHYSICS_CONFIG.FIXED_STEP_MS &&
-          stepCount < PHYSICS_CONFIG.MAX_STEPS_PER_FRAME
-        ) {
-          graphIsMoving = updatePhysics(state.nodes, state.edges, state.draggedNodeId, nodeLookups)
-          accumulatorMs -= PHYSICS_CONFIG.FIXED_STEP_MS
-          stepCount += 1
-        }
-
-        if (stepCount > 0) physicsActive = graphIsMoving
-      } else {
-        accumulatorMs = 0
+      const nodeById = new Map(state.nodes.map((node) => [node.id, node]))
+      backlogMs = settling && !state.connectingMode ? backlogMs + elapsedMs : 0
+      for (
+        let step = 0;
+        backlogMs >= PHYSICS.STEP_MS && step < PHYSICS.MAX_STEPS_PER_FRAME;
+        step++
+      ) {
+        settling = stepPhysics(state.nodes, state.edges, nodeById, state.draggedNodeId)
+        backlogMs -= PHYSICS.STEP_MS
       }
 
       const highlight = useWorkspaceStore.getState().analysisHighlight
       const nextHighlightKey = highlight
         ? [highlight.color, ...highlight.nodeIds, ...highlight.edgeIds].join("|")
         : ""
-
       if (nextHighlightKey !== highlightKey) {
         highlightKey = nextHighlightKey
-        highlightStartedAt = timestamp
+        highlightStart = time
       }
 
-      drawGraph(
-        ctx,
-        clientWidth,
-        clientHeight,
-        state.nodes,
-        state.edges,
-        nodeLookups.nodeMap,
-        useGraphStore.getState().camera,
-        state.selectedNodeId,
-        state.selectedEdgeId,
-        document.documentElement.dir === "rtl" ? "rtl" : "ltr",
+      drawGraph(ctx, viewport, {
+        nodes: state.nodes,
+        edges: state.edges,
+        nodeById,
+        camera: useGraphStore.getState().camera,
+        selectedNodeId: state.selectedNodeId,
+        selectedEdgeId: state.selectedEdgeId,
+        direction,
         selfBadge,
-        highlight && {
+        highlight: highlight && {
           highlight,
-          age: timestamp - highlightStartedAt,
+          age: time - highlightStart,
           animated: !reducedMotion.matches,
         },
-      )
+      })
 
       state.saveGraphIfDirty()
-      animationFrameId = requestAnimationFrame(loop)
+      frame = requestAnimationFrame(loop)
     }
 
-    animationFrameId = requestAnimationFrame(loop)
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      zoomCanvas(canvas, event.clientX, event.clientY, Math.exp(-event.deltaY * 0.001))
+    }
+
+    // React attaches wheel listeners as passive, which would ignore preventDefault.
+    canvas.addEventListener("wheel", handleWheel, { passive: false })
+    frame = requestAnimationFrame(loop)
 
     return () => {
-      isMounted = false
-      cancelAnimationFrame(animationFrameId)
-      if (canvas) canvas.removeEventListener("wheel", wheelListener)
+      cancelAnimationFrame(frame)
+      canvas.removeEventListener("wheel", handleWheel)
     }
-  }, [selfBadge])
+  }, [direction, selfBadge])
 
   return (
-    <ContextMenu dir={getLocaleDirection(locale)}>
+    <ContextMenu dir={direction}>
       <ContextMenuTrigger asChild>
         <div
           className="relative h-dvh cursor-grab active:cursor-grabbing"
@@ -487,41 +291,53 @@ export function GraphCanvas() {
             ref={canvasRef}
             aria-label={graphT("canvasLabel")}
             className="block h-full w-full touch-none"
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleEnd}
-            onMouseLeave={handleEnd}
-            // A native listener is required because React registers wheel handlers as passive.
+            onMouseDown={(event) =>
+              event.button === 0 && startInteraction(event.clientX, event.clientY)
+            }
+            onMouseMove={(event) => moveInteraction(event.clientX, event.clientY)}
+            onMouseUp={endInteraction}
+            onMouseLeave={endInteraction}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-            onTouchCancel={handleTouchEnd}
-            onDoubleClick={handleDoubleClick}
+            onTouchEnd={endInteraction}
+            onTouchCancel={endInteraction}
+            onDoubleClick={() => useGraphStore.getState().setSelection(null, null)}
           />
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent>
         {contextTarget?.type === "empty" && (
-          <ContextMenuItem onSelect={addPersonAtContextPoint}>
-            <Plus className="size-3.5" /> {actionsT("addPersonHere")}
-          </ContextMenuItem>
+          <>
+            <ContextMenuItem onSelect={() => addPerson(contextTarget.point)}>
+              <Plus className="size-3.5" /> {actionsT("addPersonHere")}
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem onSelect={() => openView("analysis")}>
+              <BarChart3 className="size-3.5" /> {actionsT("analyze")}
+            </ContextMenuItem>
+            <ContextMenuItem
+              onSelect={() => useGraphStore.getState().glideCameraTo(DEFAULT_CAMERA)}
+            >
+              <Focus className="size-3.5" /> {actionsT("resetView")}
+            </ContextMenuItem>
+          </>
         )}
         {contextTarget?.type === "node" && (
           <>
             <ContextMenuItem
-              onSelect={() => useGraphStore.getState().setSelection(contextTarget.nodeId, null)}
+              onSelect={() => useGraphStore.getState().setSelection(contextTarget.node.id, null)}
             >
               <ScanSearch className="size-3.5" />
-              {actionsT("inspectPerson", { person: contextTarget.label })}
+              {actionsT("inspectPerson", { person: contextTarget.node.label })}
             </ContextMenuItem>
-            <ContextMenuItem onSelect={addRelationshipFromContextNode}>
+            <ContextMenuItem onSelect={() => relateFrom(contextTarget.node.id)}>
               <Link2 className="size-3.5" />
-              {actionsT("addRelationshipFrom", { person: contextTarget.label })}
+              {actionsT("addRelationshipFrom", { person: contextTarget.node.label })}
             </ContextMenuItem>
-            {contextTarget.nodeId !== ME_NODE_ID && (
-              <ContextMenuItem onSelect={focusOnContextNode}>
+            {contextTarget.node.id !== ME_NODE_ID && (
+              <ContextMenuItem onSelect={() => focusOn(contextTarget.node)}>
                 <Crosshair className="size-3.5" />
-                {actionsT("focusOn", { person: contextTarget.label })}
+                {actionsT("focusOn", { person: contextTarget.node.label })}
               </ContextMenuItem>
             )}
           </>
@@ -532,19 +348,6 @@ export function GraphCanvas() {
           >
             <ScanSearch className="size-3.5" /> {actionsT("inspectRelationship")}
           </ContextMenuItem>
-        )}
-        {contextTarget?.type === "empty" && (
-          <>
-            <ContextMenuSeparator />
-            <ContextMenuItem onSelect={() => useWorkspaceStore.getState().openAnalysis()}>
-              <BarChart3 className="size-3.5" /> {actionsT("analyze")}
-            </ContextMenuItem>
-            <ContextMenuItem
-              onSelect={() => useGraphStore.getState().glideCameraTo(DEFAULT_CAMERA)}
-            >
-              <Focus className="size-3.5" /> {actionsT("resetView")}
-            </ContextMenuItem>
-          </>
         )}
       </ContextMenuContent>
     </ContextMenu>

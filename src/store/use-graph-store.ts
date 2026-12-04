@@ -1,6 +1,6 @@
 import { create } from "zustand"
 
-import { centerCameraOn, glideCamera } from "@/lib/graph/canvas/camera"
+import { centerCameraOn, DEFAULT_CAMERA, glideCamera } from "@/lib/graph/canvas/camera"
 import { loadPersistedGraph, persistGraphWithBackup } from "@/lib/graph/persistence"
 import {
   createInitialPlan,
@@ -18,13 +18,11 @@ import {
 import {
   createEdge,
   createGraphData,
-  DEFAULT_CAMERA,
   edgeConnectsNodes,
   EdgeLeverageSchema,
   EdgeSchema,
   getOppositeNodeId,
   hydrateRuntimeNodes,
-  INITIAL_NODE_ID_COUNTER,
   ME_NODE_ID,
   NodeSchema,
   parseGraphData,
@@ -33,10 +31,10 @@ import {
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import type { AnalysisWeights, Focus, MoveOutcome } from "@/lib/graph/analysis"
+import type { Camera } from "@/lib/graph/canvas/camera"
 import type { PersistenceIssue } from "@/lib/graph/persistence"
 import type { Contact, Plan } from "@/lib/graph/plan"
 import type {
-  Camera,
   EdgeLeverageDirection,
   GraphData,
   GraphEdge,
@@ -48,10 +46,22 @@ const HISTORY_LIMIT = 100
 const HISTORY_MERGE_MS = 1000
 
 type Snapshot = Pick<GraphState, "nodeIdCounter" | "nodes" | "edges" | "plan">
-type History = Pick<GraphState, "past" | "future">
 
-const EMPTY_HISTORY: History = { past: [], future: [] }
 let lastChange = { key: "", at: 0 }
+
+const NO_SELECTION = {
+  selectedNodeId: null,
+  selectedEdgeId: null,
+  edgeReturnNodeId: null,
+  connectingMode: false,
+}
+
+const FRESH_VIEW = {
+  ...NO_SELECTION,
+  camera: DEFAULT_CAMERA,
+  cameraTarget: null,
+  draggedNodeId: null,
+}
 
 function toGraphState(data: GraphData) {
   return {
@@ -66,7 +76,13 @@ function takeSnapshot({ nodeIdCounter, nodes, edges, plan }: Snapshot): Snapshot
   return { nodeIdCounter, nodes, edges, plan }
 }
 
-function record(state: GraphState, key = ""): History {
+function forgetHistory() {
+  lastChange = { key: "", at: 0 }
+  return { past: [], future: [] }
+}
+
+/** Records an undo step unless it continues a same-key edit, such as typing or dragging a slider. */
+function commit(state: GraphState, changes: Partial<GraphState>, key = "") {
   const at = Date.now()
   const merges = key !== "" && key === lastChange.key && at - lastChange.at < HISTORY_MERGE_MS
   lastChange = { key, at }
@@ -74,67 +90,36 @@ function record(state: GraphState, key = ""): History {
   return {
     past: merges ? state.past : [...state.past, takeSnapshot(state)].slice(-HISTORY_LIMIT),
     future: [],
+    ...changes,
+    graphDirty: true,
   }
 }
 
-function forgetHistory() {
-  lastChange = { key: "", at: 0 }
-  return EMPTY_HISTORY
-}
-
-function keepSelection(state: GraphState, next: Pick<Snapshot, "nodes" | "edges">) {
+function keepSelection(state: GraphState, { nodes, edges }: Pick<Snapshot, "nodes" | "edges">) {
   const keep = (id: string | null, items: { id: string }[]) =>
     items.some((item) => item.id === id) ? id : null
 
   return {
-    selectedNodeId: keep(state.selectedNodeId, next.nodes),
-    selectedEdgeId: keep(state.selectedEdgeId, next.edges),
-    edgeReturnNodeId: keep(state.edgeReturnNodeId, next.nodes),
+    selectedNodeId: keep(state.selectedNodeId, nodes),
+    selectedEdgeId: keep(state.selectedEdgeId, edges),
+    edgeReturnNodeId: keep(state.edgeReturnNodeId, nodes),
     draggedNodeId: null,
     connectingMode: false,
   }
 }
 
 function restore(state: GraphState, snapshot: Snapshot) {
-  const current = new Map(state.nodes.map((node) => [node.id, node]))
+  const live = new Map(state.nodes.map((node) => [node.id, node]))
   const nodes = snapshot.nodes.map((node) => {
-    const live = current.get(node.id)
-
-    return live ? { ...node, x: live.x, y: live.y, vx: live.vx, vy: live.vy } : node
+    const current = live.get(node.id)
+    return current ? { ...node, x: current.x, y: current.y, vx: current.vx, vy: current.vy } : node
   })
 
   forgetHistory()
   return { ...snapshot, nodes, ...keepSelection(state, { nodes, edges: snapshot.edges }) }
 }
 
-function getNextNodeIdentity(nodes: GraphRuntimeNode[], preferredCounter: number) {
-  const usedIds = new Set(nodes.map((node) => node.id))
-  let counter = Math.max(1, preferredCounter)
-
-  while (usedIds.has(`n${counter}`)) {
-    counter += 1
-  }
-
-  return {
-    id: `n${counter}`,
-    nextCounter: counter + 1,
-  }
-}
-
-function getCleanTransientState() {
-  return {
-    camera: DEFAULT_CAMERA,
-    cameraTarget: null,
-    selectedNodeId: null,
-    selectedEdgeId: null,
-    edgeReturnNodeId: null,
-    draggedNodeId: null,
-    connectingMode: false,
-  } as const
-}
-
-/** Client-side state and commands for the local editable graph workspace. */
-export interface GraphState {
+interface GraphState {
   nodeIdCounter: number
   nodes: GraphRuntimeNode[]
   edges: GraphEdge[]
@@ -156,11 +141,9 @@ export interface GraphState {
   redo: () => boolean
   loadGraph: (fallbackGraph: GraphData) => void
   reloadSavedGraph: () => void
-  /** Saves domain data and the current layout frame, even when the graph is clean. */
   saveGraph: () => boolean
-  /** Flushes ordinary graph edits without treating physics movement as dirty. */
   saveGraphIfDirty: () => void
-  importGraph: (jsonStr: string) => boolean
+  importGraph: (json: string) => boolean
   replaceGraph: (graph: GraphData) => void
   clearPersistenceIssue: () => void
   setCamera: (camera: Camera) => void
@@ -189,18 +172,18 @@ export interface GraphState {
   forgetContact: (personId: string, contact: Contact) => void
 }
 
-/** Central Zustand store for graph data, transient interaction state, and persistence. */
 export const useGraphStore = create<GraphState>((set, get) => ({
-  nodeIdCounter: INITIAL_NODE_ID_COUNTER,
+  nodeIdCounter: 1,
   nodes: [],
   edges: [],
   plan: createInitialPlan(),
-  ...getCleanTransientState(),
+  ...FRESH_VIEW,
   graphDirty: false,
   graphPersisted: false,
   persistenceIssue: null,
   autoSavePaused: false,
-  ...EMPTY_HISTORY,
+  past: [],
+  future: [],
 
   undo: () => {
     const state = get()
@@ -231,39 +214,17 @@ export const useGraphStore = create<GraphState>((set, get) => ({
   },
 
   loadGraph: (fallbackGraph) => {
-    if (typeof window === "undefined") return
+    const { graph, issue } = loadPersistedGraph(localStorage)
 
     useWorkspaceStore.getState().resetWorkspace()
-
-    const loadFallbackGraph = () => {
-      set({
-        ...toGraphState(fallbackGraph),
-        ...getCleanTransientState(),
-        ...forgetHistory(),
-        graphDirty: false,
-        graphPersisted: false,
-      })
-    }
-
-    const persisted = loadPersistedGraph(localStorage)
-
-    if (!persisted.graph) {
-      loadFallbackGraph()
-      set({
-        persistenceIssue: persisted.issue,
-        autoSavePaused: persisted.issue === "storageUnavailable",
-      })
-      return
-    }
-
     set({
-      ...toGraphState(persisted.graph),
-      ...getCleanTransientState(),
+      ...toGraphState(graph ?? fallbackGraph),
+      ...FRESH_VIEW,
       ...forgetHistory(),
-      graphDirty: persisted.issue === "recoveredBackup",
-      graphPersisted: true,
-      persistenceIssue: persisted.issue,
-      autoSavePaused: persisted.issue === "saveFailed" || persisted.issue === "storageUnavailable",
+      graphDirty: issue === "recoveredBackup",
+      graphPersisted: graph !== null,
+      persistenceIssue: issue,
+      autoSavePaused: issue === "storageUnavailable" || issue === "saveFailed",
     })
   },
 
@@ -275,21 +236,14 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       if (state.graphDirty) return state
 
       const next = toGraphState(graph)
-
-      return {
-        ...next,
-        ...keepSelection(state, next),
-        ...forgetHistory(),
-        graphPersisted: true,
-      }
+      return { ...next, ...keepSelection(state, next), ...forgetHistory(), graphPersisted: true }
     })
   },
 
   saveGraph: () => {
     const { nodeIdCounter, nodes, edges, plan } = get()
-    const graph = createGraphData(nodeIdCounter, nodes, edges, plan)
 
-    if (!persistGraphWithBackup(localStorage, graph)) {
+    if (!persistGraphWithBackup(localStorage, createGraphData(nodeIdCounter, nodes, edges, plan))) {
       set({ persistenceIssue: "saveFailed", autoSavePaused: true })
       return false
     }
@@ -303,13 +257,11 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     if (state.graphDirty && !state.autoSavePaused) state.saveGraph()
   },
 
-  importGraph: (jsonStr) => {
+  importGraph: (json) => {
     try {
-      const validated = parseGraphData(JSON.parse(jsonStr))
-      if (!validated) return false
-
-      get().replaceGraph(validated)
-      return true
+      const graph = parseGraphData(JSON.parse(json))
+      if (graph) get().replaceGraph(graph)
+      return graph !== null
     } catch {
       return false
     }
@@ -317,13 +269,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 
   replaceGraph: (graph) => {
     useWorkspaceStore.getState().resetWorkspace()
-
-    set((state) => ({
-      ...toGraphState(graph),
-      ...getCleanTransientState(),
-      ...record(state),
-      graphDirty: true,
-    }))
+    set((state) => commit(state, { ...toGraphState(graph), ...FRESH_VIEW }))
   },
 
   clearPersistenceIssue: () => set({ persistenceIssue: null }),
@@ -337,6 +283,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       const next = glideCamera(camera, cameraTarget, elapsedMs)
       return { camera: next, cameraTarget: next === cameraTarget ? null : cameraTarget }
     }),
+
   revealNode: (nodeId) => {
     const { nodes, camera, setSelection, glideCameraTo } = get()
     const node = nodes.find((candidate) => candidate.id === nodeId)
@@ -345,258 +292,208 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     setSelection(nodeId, null)
     glideCameraTo(centerCameraOn(camera, node))
   },
-  setSelection: (selectedNodeId, selectedEdgeId) => {
-    const state = get()
 
-    if (selectedNodeId !== null && state.nodes.some((node) => node.id === selectedNodeId)) {
-      set({
-        selectedNodeId,
-        selectedEdgeId: null,
-        edgeReturnNodeId: null,
-        connectingMode: false,
-      })
-      return false
+  setSelection: (nodeId, edgeId) => {
+    const { nodes, edges, selectedNodeId } = get()
+
+    if (nodes.some((node) => node.id === nodeId)) {
+      set({ ...NO_SELECTION, selectedNodeId: nodeId })
+      return
     }
 
-    if (selectedEdgeId !== null) {
-      const edge = state.edges.find((candidate) => candidate.id === selectedEdgeId)
-      if (edge) {
-        const edgeReturnNodeId =
-          state.selectedNodeId && getOppositeNodeId(edge, state.selectedNodeId)
-            ? state.selectedNodeId
-            : null
-
-        set({
-          selectedEdgeId,
-          selectedNodeId: null,
-          edgeReturnNodeId,
-          connectingMode: false,
-        })
-        return
-      }
+    const edge = edges.find((candidate) => candidate.id === edgeId)
+    if (!edge) {
+      set(NO_SELECTION)
+      return
     }
 
+    const returnsToNode =
+      selectedNodeId !== null && getOppositeNodeId(edge, selectedNodeId) !== null
     set({
-      selectedNodeId: null,
-      selectedEdgeId: null,
-      edgeReturnNodeId: null,
-      connectingMode: false,
+      ...NO_SELECTION,
+      selectedEdgeId: edge.id,
+      edgeReturnNodeId: returnsToNode ? selectedNodeId : null,
     })
   },
-  setDraggedNode: (draggedNodeId) => {
-    set({
-      draggedNodeId:
-        draggedNodeId && get().nodes.some((node) => node.id === draggedNodeId)
-          ? draggedNodeId
-          : null,
-    })
-  },
-  setConnectingMode: (connectingMode) => {
-    const selectedNodeId = get().selectedNodeId
-    set({
-      connectingMode:
-        connectingMode && selectedNodeId !== null
-          ? get().nodes.some((node) => node.id === selectedNodeId)
-          : false,
-    })
-  },
+
+  setDraggedNode: (nodeId) =>
+    set(({ nodes }) => ({
+      draggedNodeId: nodes.some((node) => node.id === nodeId) ? nodeId : null,
+    })),
+
+  setConnectingMode: (mode) =>
+    set(({ nodes, selectedNodeId }) => ({
+      connectingMode: mode && nodes.some((node) => node.id === selectedNodeId),
+    })),
 
   addNode: (label, position) =>
     set((state) => {
-      const { id, nextCounter } = getNextNodeIdentity(state.nodes, state.nodeIdCounter)
-      const newNode: GraphRuntimeNode = {
-        id,
+      const ids = new Set(state.nodes.map((node) => node.id))
+      let counter = Math.max(1, state.nodeIdCounter)
+      while (ids.has(`n${counter}`)) counter += 1
+
+      const { camera } = state
+      const node: GraphRuntimeNode = {
+        id: `n${counter}`,
         label,
         W: 0,
         S: 0,
         R: 0,
-        x: position?.x ?? -state.camera.x / state.camera.zoom,
-        y: position?.y ?? -state.camera.y / state.camera.zoom,
+        x: position?.x ?? -camera.x / camera.zoom,
+        y: position?.y ?? -camera.y / camera.zoom,
         vx: 0,
         vy: 0,
       }
 
-      return {
-        ...record(state),
-        nodes: [...state.nodes, newNode],
-        nodeIdCounter: nextCounter,
-        selectedNodeId: newNode.id,
-        selectedEdgeId: null,
-        edgeReturnNodeId: null,
-        connectingMode: false,
-        graphDirty: true,
-      }
+      return commit(state, {
+        nodes: [...state.nodes, node],
+        nodeIdCounter: counter + 1,
+        ...NO_SELECTION,
+        selectedNodeId: node.id,
+      })
     }),
 
   updateNode: (id, data) =>
     set((state) => {
-      const nodeIndex = state.nodes.findIndex((node) => node.id === id)
-      if (nodeIndex === -1) return state
-
-      const node = state.nodes[nodeIndex]
-      const nextDomainNode = NodeSchema.safeParse({
-        ...toDomainNode(node),
-        ...data,
-        id: node.id,
-      })
-
-      if (!nextDomainNode.success) return state
+      const node = state.nodes.find((candidate) => candidate.id === id)
+      const parsed = node && NodeSchema.safeParse({ ...toDomainNode(node), ...data, id })
+      if (!node || !parsed?.success) return state
 
       const { x, y, vx, vy } = node
-      const nextNode = { x, y, vx, vy, ...nextDomainNode.data }
-      const changed = Object.keys(data).filter(
-        (key) => nextNode[key as keyof GraphNode] !== node[key as keyof GraphNode],
+      const next = { x, y, vx, vy, ...parsed.data }
+      const changed = (Object.keys(data) as (keyof GraphNode)[]).filter(
+        (key) => next[key] !== node[key],
       )
       if (changed.length === 0) return state
 
-      const nodes = [...state.nodes]
-      nodes[nodeIndex] = nextNode
-
-      return { ...record(state, `node:${id}:${changed.join()}`), nodes, graphDirty: true }
+      return commit(
+        state,
+        { nodes: state.nodes.map((candidate) => (candidate === node ? next : candidate)) },
+        `node:${id}:${changed.join()}`,
+      )
     }),
 
   deleteNode: (id) => {
     if (id === ME_NODE_ID || !get().nodes.some((node) => node.id === id)) return
 
-    set((state) => ({
-      ...record(state),
-      nodes: state.nodes.filter((node) => node.id !== id),
-      edges: state.edges.filter((edge) => edge.source !== id && edge.target !== id),
-      plan: forgetPerson(state.plan, id),
-      selectedNodeId: state.selectedNodeId === id ? null : state.selectedNodeId,
-      selectedEdgeId:
-        state.selectedEdgeId &&
-        state.edges.some(
-          (edge) => edge.id === state.selectedEdgeId && (edge.source === id || edge.target === id),
-        )
-          ? null
-          : state.selectedEdgeId,
-      edgeReturnNodeId: state.edgeReturnNodeId === id ? null : state.edgeReturnNodeId,
-      connectingMode: false,
-      graphDirty: true,
-    }))
+    set((state) => {
+      const nodes = state.nodes.filter((node) => node.id !== id)
+      const edges = state.edges.filter((edge) => edge.source !== id && edge.target !== id)
+
+      return commit(state, {
+        nodes,
+        edges,
+        plan: forgetPerson(state.plan, id),
+        ...keepSelection(state, { nodes, edges }),
+      })
+    })
   },
 
   addEdge: (source, target) => {
     const { edges, nodes } = get()
-    const nodeIds = new Set(nodes.map((node) => node.id))
+    const exists = (nodeId: string) => nodes.some((node) => node.id === nodeId)
+    const valid =
+      source !== target &&
+      exists(source) &&
+      exists(target) &&
+      !edges.some((edge) => edgeConnectsNodes(edge, source, target))
 
-    if (
-      source === target ||
-      !nodeIds.has(source) ||
-      !nodeIds.has(target) ||
-      edges.some((edge) => edgeConnectsNodes(edge, source, target))
-    ) {
+    if (!valid) {
       set({ connectingMode: false })
       return false
     }
 
-    set((state) => ({
-      ...record(state),
-      edges: [...state.edges, createEdge(state.edges, source, target)],
-      graphDirty: true,
-      connectingMode: false,
-      edgeReturnNodeId: null,
-    }))
+    set((state) =>
+      commit(state, {
+        edges: [...state.edges, createEdge(state.edges, source, target)],
+        connectingMode: false,
+        edgeReturnNodeId: null,
+      }),
+    )
     return true
   },
 
   updateEdge: (id, type) => {
-    const parsedType = EdgeSchema.shape.type.safeParse(type)
-    if (!parsedType.success) return
+    if (!EdgeSchema.shape.type.safeParse(type).success) return
 
     set((state) => {
       const edge = state.edges.find((candidate) => candidate.id === id)
-      if (!edge || edge.type === parsedType.data) return state
+      if (!edge || edge.type === type) return state
 
-      return {
-        ...record(state, `edge:${id}:type`),
-        edges: state.edges.map((candidate) =>
-          candidate.id === id ? { ...candidate, type: parsedType.data } : candidate,
-        ),
-        graphDirty: true,
-      }
+      return commit(
+        state,
+        {
+          edges: state.edges.map((candidate) =>
+            candidate === edge ? { ...edge, type } : candidate,
+          ),
+        },
+        `edge:${id}:type`,
+      )
     })
   },
 
   updateEdgeLeverage: (id, direction, value) => {
-    const leverageSchema = EdgeLeverageSchema.shape[direction]
-    const parsedValue = leverageSchema?.safeParse(value)
-    if (!parsedValue?.success) return
+    if (!EdgeLeverageSchema.shape[direction].safeParse(value).success) return
 
     set((state) => {
       const edge = state.edges.find((candidate) => candidate.id === id)
-      if (!edge || edge.leverage[direction] === parsedValue.data) return state
+      if (!edge || edge.leverage[direction] === value) return state
 
-      return {
-        ...record(state, `edge:${id}:${direction}`),
-        edges: state.edges.map((candidate) =>
-          candidate.id === id
-            ? {
-                ...candidate,
-                leverage: { ...candidate.leverage, [direction]: parsedValue.data },
-              }
-            : candidate,
-        ),
-        graphDirty: true,
-      }
+      const updated = { ...edge, leverage: { ...edge.leverage, [direction]: value } }
+      return commit(
+        state,
+        { edges: state.edges.map((candidate) => (candidate === edge ? updated : candidate)) },
+        `edge:${id}:${direction}`,
+      )
     })
   },
 
   deleteEdge: (id) => {
     if (!get().edges.some((edge) => edge.id === id)) return
 
-    set((state) => ({
-      ...record(state),
-      edges: state.edges.filter((edge) => edge.id !== id),
-      selectedEdgeId: state.selectedEdgeId === id ? null : state.selectedEdgeId,
-      edgeReturnNodeId: state.selectedEdgeId === id ? null : state.edgeReturnNodeId,
-      connectingMode: false,
-      graphDirty: true,
-    }))
+    set((state) => {
+      const deselect = state.selectedEdgeId === id
+
+      return commit(state, {
+        edges: state.edges.filter((edge) => edge.id !== id),
+        selectedEdgeId: deselect ? null : state.selectedEdgeId,
+        edgeReturnNodeId: deselect ? null : state.edgeReturnNodeId,
+        connectingMode: false,
+      })
+    })
   },
 
   syncPlan: (today) =>
     set((state) => {
       const plan = syncPlan(state.plan, state, today)
-
       return plan === state.plan
         ? state
         : { plan, graphDirty: state.graphDirty || state.graphPersisted }
     }),
 
-  setMovesPerWeek: (count, today) => {
-    const movesPerWeek = Math.min(MOVES_PER_WEEK.max, Math.max(MOVES_PER_WEEK.min, count))
+  setMovesPerWeek: (count, today) =>
+    set((state) => {
+      const movesPerWeek = Math.min(MOVES_PER_WEEK.max, Math.max(MOVES_PER_WEEK.min, count))
+      const plan = replanWeek({ ...state.plan, movesPerWeek }, state, today)
 
-    set((state) => ({
-      ...record(state, "movesPerWeek"),
-      plan: replanWeek({ ...state.plan, movesPerWeek }, state, today),
-      graphDirty: true,
-    }))
-  },
+      return commit(state, { plan }, "movesPerWeek")
+    }),
 
   setPlanWeights: (weights, today) =>
-    set((state) => ({
-      ...record(state, "weights"),
-      plan: revisePlan(state.plan, state, { weights }, today),
-      graphDirty: true,
-    })),
+    set((state) =>
+      commit(state, { plan: revisePlan(state.plan, state, { weights }, today) }, "weights"),
+    ),
 
   setFocus: (focus, today) =>
-    set((state) => ({
-      ...record(state),
-      plan: revisePlan(state.plan, state, { focus }, today),
-      graphDirty: true,
-    })),
+    set((state) => commit(state, { plan: revisePlan(state.plan, state, { focus }, today) })),
 
   completeMove: (index, outcome, today) => {
     const state = get()
     const resolution = resolveMove(state.plan, state, index, outcome, today)
     if (!resolution) return null
 
-    const history = record(state)
-    set({ ...resolution, ...history, graphDirty: true })
-    return history.past.at(-1) ?? null
+    set(commit(state, resolution))
+    return get().past.at(-1) ?? null
   },
 
   skipMove: (index, today) => {
@@ -604,30 +501,18 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     const plan = skipMove(state.plan, state, index, today)
     if (plan === state.plan) return false
 
-    set({ ...record(state), plan, graphDirty: true })
+    set(commit(state, { plan }))
     return true
   },
 
   undoMove: (checkpoint) => get().past.at(-1) === checkpoint && get().undo(),
 
   logContact: (personId, contact) =>
-    set((state) => ({
-      ...record(state),
-      ...logContact(state.plan, state.nodes, personId, contact),
-      graphDirty: true,
-    })),
+    set((state) => commit(state, logContact(state.plan, state.nodes, personId, contact))),
 
   reviseContact: (personId, previous, next) =>
-    set((state) => ({
-      ...record(state),
-      ...reviseContact(state.plan, state.nodes, personId, previous, next),
-      graphDirty: true,
-    })),
+    set((state) => commit(state, reviseContact(state.plan, state.nodes, personId, previous, next))),
 
   forgetContact: (personId, contact) =>
-    set((state) => ({
-      ...record(state),
-      plan: forgetContact(state.plan, personId, contact),
-      graphDirty: true,
-    })),
+    set((state) => commit(state, { plan: forgetContact(state.plan, personId, contact) })),
 }))

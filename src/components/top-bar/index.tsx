@@ -39,10 +39,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { getLocaleDirection, LOCALE_NAMES, SUPPORTED_LOCALES } from "@/i18n/locales"
+import { LOCALE_NAMES, SUPPORTED_LOCALES } from "@/i18n/locales"
 import { usePathname, useRouter } from "@/i18n/navigation"
+import { useDirection } from "@/i18n/use-direction"
+import { DEFAULT_CAMERA } from "@/lib/graph/canvas/camera"
 import { getWeekProgress } from "@/lib/graph/plan"
-import { DEFAULT_CAMERA } from "@/lib/graph/structure"
 import { cn } from "@/lib/utils"
 import { useGraphStore } from "@/store/use-graph-store"
 import { INSPECTOR_DOCKS, useWorkspaceStore } from "@/store/use-workspace-store"
@@ -50,7 +51,7 @@ import { INSPECTOR_DOCKS, useWorkspaceStore } from "@/store/use-workspace-store"
 import packageJson from "../../../package.json"
 
 import type { AppLocale } from "@/i18n/locales"
-import type { InspectorDock } from "@/store/use-workspace-store"
+import type { InspectorDock, InspectorView } from "@/store/use-workspace-store"
 import type { LucideIcon } from "lucide-react"
 
 const toolbarButtonClassName =
@@ -63,6 +64,13 @@ const DOCK_ICONS = {
   left: PanelLeft,
   right: PanelRight,
 } as const satisfies Record<InspectorDock, LucideIcon>
+
+const VIEW_ITEMS = [
+  { view: "analysis", label: "analyze", icon: BarChart3 },
+  { view: "act", label: "act", icon: ListChecks },
+  { view: "history", label: "history", icon: History },
+  { view: "focus", label: "focus", icon: Crosshair },
+] as const satisfies { view: InspectorView; label: string; icon: LucideIcon }[]
 
 function GitHubIcon() {
   return (
@@ -85,36 +93,9 @@ function MenuShortcut({ children }: { children: string }) {
   )
 }
 
-function ToolButton({
-  icon: Icon,
-  label,
-  onClick,
-}: {
-  icon: LucideIcon
-  label: string
-  onClick: () => void
-}) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          className={toolbarButtonClassName}
-          onClick={onClick}
-        >
-          <Icon className="size-3.5" />
-          <span className="hidden md:inline">{label}</span>
-        </button>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
-  )
-}
-
-/** Compact application command bar layered above the graph canvas. */
 export function TopBar() {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
+  const direction = useDirection()
   const actionsT = useTranslations("Actions")
   const actT = useTranslations("Act")
   const navigationT = useTranslations("Navigation")
@@ -123,10 +104,7 @@ export function TopBar() {
   const pathname = usePathname()
   const router = useRouter()
   const { fileInputRef, exportGraph, importGraph } = useGraphFiles()
-  const openAnalysis = useWorkspaceStore((state) => state.openAnalysis)
-  const openAct = useWorkspaceStore((state) => state.openAct)
-  const openHistory = useWorkspaceStore((state) => state.openHistory)
-  const openFocus = useWorkspaceStore((state) => state.openFocus)
+  const openView = useWorkspaceStore((state) => state.openView)
   const inspectorDock = useWorkspaceStore((state) => state.inspectorDock)
   const setInspectorDock = useWorkspaceStore((state) => state.setInspectorDock)
   const week = useGraphStore((state) => state.plan.week)
@@ -149,15 +127,14 @@ export function TopBar() {
   }
 
   const setLocale = (nextLocale: string) => {
-    if (nextLocale === locale) return
-    router.replace(pathname, { locale: nextLocale as AppLocale })
+    if (nextLocale !== locale) router.replace(pathname, { locale: nextLocale as AppLocale })
   }
 
   return (
     <header className="group/bar bg-shade-1 fixed inset-x-0 top-0 z-80 h-9 shadow-[0_10px_36px_rgba(0,0,0,0.24)]">
       <div className="max-w-max-inspector-width relative mx-auto flex h-full w-full items-center justify-between px-1.5 sm:px-3">
         <div className="flex min-w-20 items-center gap-0.5 sm:gap-1">
-          <DropdownMenu dir={getLocaleDirection(locale)}>
+          <DropdownMenu dir={direction}>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
@@ -228,8 +205,21 @@ export function TopBar() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <ToolButton icon={Plus} label={actionsT("addPerson")} onClick={addPerson} />
-          <DropdownMenu dir={getLocaleDirection(locale)}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={actionsT("addPerson")}
+                className={toolbarButtonClassName}
+                onClick={addPerson}
+              >
+                <Plus className="size-3.5" />
+                <span className="hidden md:inline">{actionsT("addPerson")}</span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{actionsT("addPerson")}</TooltipContent>
+          </Tooltip>
+          <DropdownMenu dir={direction}>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
@@ -248,23 +238,16 @@ export function TopBar() {
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem onSelect={openAnalysis}>
-                <BarChart3 className="size-3.5" /> {actionsT("analyze")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={openAct}>
-                <ListChecks className="size-3.5" /> {actionsT("act")}
-                {progress && (
-                  <span className="text-text-muted text-app-xs ms-auto tabular-nums">
-                    {progress}
-                  </span>
-                )}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={openHistory}>
-                <History className="size-3.5" /> {actionsT("history")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={openFocus}>
-                <Crosshair className="size-3.5" /> {actionsT("focus")}
-              </DropdownMenuItem>
+              {VIEW_ITEMS.map(({ view, label, icon: Icon }) => (
+                <DropdownMenuItem key={view} onSelect={() => openView(view)}>
+                  <Icon className="size-3.5" /> {actionsT(label)}
+                  {view === "act" && progress && (
+                    <span className="text-text-muted text-app-xs ms-auto tabular-nums">
+                      {progress}
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -297,7 +280,7 @@ export function TopBar() {
             </TooltipTrigger>
             <TooltipContent>{navigationT("github")}</TooltipContent>
           </Tooltip>
-          <DropdownMenu dir={getLocaleDirection(locale)}>
+          <DropdownMenu dir={direction}>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"

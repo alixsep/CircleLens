@@ -4,42 +4,35 @@ import { useEffect, useState } from "react"
 
 import { CircleLensIcon } from "@/components/top-bar/circlelens-icon"
 import { LOADING_HINT_KEYS } from "@/lib/loading-splash/splash-screen"
+import { cn } from "@/lib/utils"
 
 import { LoadingGraphField } from "./graph-field"
 
 import type { LoadingHintKey, LoadingSplashCopy } from "@/lib/loading-splash/splash-screen"
 
-type LoadingSplashProps = {
+export function LoadingSplash({
+  copy,
+  isExiting,
+}: {
   copy: LoadingSplashCopy
-  isExiting?: boolean
-}
-
-/**
- * Full-screen loading experience shown while the localized app shell settles.
- *
- * @remarks
- * The hint is randomized after mount so server-rendered markup stays stable.
- */
-export function LoadingSplash({ copy, isExiting = false }: LoadingSplashProps) {
+  isExiting: boolean
+}) {
   const [hintKey, setHintKey] = useState<LoadingHintKey>(LOADING_HINT_KEYS[0])
 
   useEffect(() => {
-    const hintTimer = window.setTimeout(() => {
-      setHintKey(LOADING_HINT_KEYS[Math.floor(Math.random() * LOADING_HINT_KEYS.length)])
-    }, 0)
+    const timer = setTimeout(() =>
+      setHintKey(LOADING_HINT_KEYS[Math.floor(Math.random() * LOADING_HINT_KEYS.length)]),
+    )
 
-    return () => {
-      window.clearTimeout(hintTimer)
-    }
+    return () => clearTimeout(timer)
   }, [])
 
   return (
     <main
-      className={`bg-shade-0 text-text-main fixed inset-0 isolate grid h-dvh place-items-center overflow-hidden px-6 text-center transition-[opacity,filter,clip-path] duration-900 ease-[cubic-bezier(0.22,1,0.36,1)] contain-[paint] [clip-path:inset(0_round_0)] motion-reduce:**:animate-none! ${
-        isExiting
-          ? "pointer-events-none opacity-0 blur-lg [clip-path:inset(42%_42%_round_2rem)]"
-          : "blur-0"
-      }`}
+      className={cn(
+        "bg-shade-0 text-text-main blur-0 fixed inset-0 isolate grid h-dvh place-items-center overflow-hidden px-6 text-center transition-[opacity,filter,clip-path] duration-900 ease-[cubic-bezier(0.22,1,0.36,1)] contain-[paint] [clip-path:inset(0_round_0)] motion-reduce:**:animate-none!",
+        isExiting && "pointer-events-none opacity-0 blur-lg [clip-path:inset(42%_42%_round_2rem)]",
+      )}
       aria-busy="true"
       aria-label={copy.ariaLabel}
     >

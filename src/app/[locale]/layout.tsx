@@ -17,15 +17,12 @@ type LocaleLayoutProps = {
   params: Promise<{ locale: string }>
 }
 
-/** Prebuilds one route segment per supported locale. */
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
 
-/** Static export only serves the locale paths generated above. */
 export const dynamicParams = false
 
-/** Builds localized metadata for the active locale, falling back when needed. */
 export async function generateMetadata({
   params,
 }: Pick<LocaleLayoutProps, "params">): Promise<Metadata> {
@@ -41,19 +38,9 @@ export async function generateMetadata({
   }
 }
 
-/**
- * Locale-specific application shell.
- *
- * @remarks
- * Invalid locale segments render the localized 404. Valid locale segments set
- * document direction, font variables, next-intl context, and loading splash copy.
- */
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale } = await params
-
-  if (!hasLocale(routing.locales, locale)) {
-    notFound()
-  }
+  if (!hasLocale(routing.locales, locale)) notFound()
 
   setRequestLocale(locale)
 

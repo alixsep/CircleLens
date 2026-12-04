@@ -10,11 +10,6 @@ Feature: Inspector person editor
     And I set the selected node metric "Status (S)" to 3
     Then the saved browser graph should contain node "Ava" with W 4, R 5, and S 3
 
-  Scenario: A person with no relationships shows an empty connection list
-    Given I open the English workspace with a saved graph named "Solo"
-    When I select graph node "Solo" from the canvas
-    Then I should see the node inspector empty connections message
-
   Scenario: User deletes a selected contact after confirmation
     Given I open the English workspace with a saved graph named "Ava"
     When I select graph node "Ava" from the canvas

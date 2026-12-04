@@ -4,13 +4,7 @@ import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
 
-type ErrorPageProps = {
-  error: Error & { digest?: string }
-  reset: () => void
-}
-
-/** Localized route error boundary with a retry action from Next.js. */
-export default function ErrorPage({ reset }: ErrorPageProps) {
+export default function ErrorPage({ reset }: { reset: () => void }) {
   const t = useTranslations("ErrorPage")
 
   return (
