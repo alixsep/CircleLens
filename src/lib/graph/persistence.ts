@@ -1,3 +1,4 @@
+import { getDaysBetween } from "@/lib/date"
 import {
   GRAPH_BACKUP_STORAGE_KEY,
   GRAPH_RECOVERY_STORAGE_KEY,
@@ -7,6 +8,12 @@ import {
 } from "@/lib/graph/structure"
 
 import type { GraphData } from "@/lib/graph/structure"
+
+export const BACKUP_REMINDER = {
+  storageKey: "circlelens_backup_reminded",
+  days: 30,
+  people: 6,
+} as const
 
 export type PersistenceIssue =
   "invalidSavedGraph" | "recoveredBackup" | "storageUnavailable" | "saveFailed"
@@ -87,5 +94,24 @@ export function persistGraphWithBackup(storage: Storage, graph: GraphData) {
     return true
   } catch {
     return false
+  }
+}
+
+export function isBackupDue(storage: Storage, peopleCount: number, today: string) {
+  if (peopleCount < BACKUP_REMINDER.people) return false
+
+  try {
+    const reminded = storage.getItem(BACKUP_REMINDER.storageKey)
+    return !reminded || getDaysBetween(reminded, today) >= BACKUP_REMINDER.days
+  } catch {
+    return false
+  }
+}
+
+export function deferBackupReminder(storage: Storage, today: string) {
+  try {
+    storage.setItem(BACKUP_REMINDER.storageKey, today)
+  } catch {
+    return
   }
 }

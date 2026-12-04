@@ -4,12 +4,13 @@ import { addDays } from "@/lib/date"
 import { getMovePeople, weighCapital } from "@/lib/graph/analysis"
 import {
   createInitialPlan,
+  forgetContact,
   forgetPerson,
   getCapitalTrend,
   getStreak,
+  logContact,
   replanWeek,
   resolveMove,
-  revertMove,
   revisePlan,
   skipMove,
   syncPlan,
@@ -175,7 +176,9 @@ describe("resolveMove", () => {
     expect(resolved?.plan.week?.moves[index].outcome).toBe("warm")
     expect(resolved?.nodes.find((person) => person.id === "n2")?.lastContact).toBe("2026-06-03")
     expect(resolved?.edges.find((tie) => tie.id === "e1")?.leverage.targetToSource).toBe(1)
-    expect(resolved?.plan.replies).toEqual({ n2: [{ date: "2026-06-03", outcome: "warm" }] })
+    expect(resolved?.plan.replies).toEqual({
+      n2: [{ date: "2026-06-03", outcome: "warm", kind: "keep" }],
+    })
     expect(resolved && resolveMove(resolved.plan, resolved, index, "cold", "2026-06-03")).toBeNull()
   })
 
@@ -193,25 +196,21 @@ describe("resolveMove", () => {
     const resolved = resolveMove(plan, network, 0, "neutral", START)
 
     expect(resolved?.edges.at(-1)).toMatchObject({ id: "e5", source: "n1", target: "n4", type: 1 })
-    expect(resolved?.plan.replies).toEqual({ n4: [{ date: START, outcome: "neutral" }] })
+    expect(resolved?.plan.replies).toEqual({
+      n4: [{ date: START, outcome: "neutral", kind: "introduce" }],
+    })
   })
 
-  it("remembers only the latest replies from each person", () => {
-    const warm = (date: string) => ({ date, outcome: "warm" as const })
-    const plan: Plan = {
-      ...createInitialPlan(),
-      week: {
-        start: START,
-        capital: NO_CAPITAL,
-        moves: [{ kind: "keep", personId: "n2" }],
-        skipped: [],
-      },
-      replies: { n2: ["2026-05-11", "2026-05-18", "2026-05-25"].map(warm) },
-    }
+  it("keeps each person's contacts in date order and moves their last contact forward", () => {
+    const coffee = { date: "2026-05-20", outcome: "warm" as const, note: "Coffee" }
+    const call = { date: "2026-05-10", outcome: "cold" as const }
+    const logged = logContact(createInitialPlan(), network.nodes, "n2", coffee)
+    const backdated = logContact(logged.plan, logged.nodes, "n2", call)
 
-    expect(resolveMove(plan, network, 0, "cold", START)?.plan.replies).toEqual({
-      n2: [warm("2026-05-18"), warm("2026-05-25"), { date: START, outcome: "cold" }],
-    })
+    expect(backdated.plan.replies).toEqual({ n2: [call, coffee] })
+    expect(backdated.nodes.find((person) => person.id === "n2")?.lastContact).toBe("2026-05-20")
+    expect(forgetContact(backdated.plan, "n2", coffee).replies).toEqual({ n2: [call] })
+    expect(forgetContact(logged.plan, "n2", coffee).replies).toEqual({})
   })
 
   it("connects a brokered pair without holding a cold meeting against either of them", () => {
@@ -250,7 +249,7 @@ describe("resolveMove", () => {
       plan = syncPlan(plan, current, addDays(START, week * 7))
       const resolved = resolveMove(plan, current, 0, "warm", addDays(START, week * 7))
 
-      kinds.push(resolved?.move.kind ?? null)
+      kinds.push(plan.week?.moves[0]?.kind ?? null)
       if (resolved) {
         plan = resolved.plan
         current = { nodes: resolved.nodes, edges: resolved.edges }
@@ -332,33 +331,6 @@ describe("skipMove", () => {
     const [personId] = next.week?.skipped ?? []
 
     expect(forgetPerson(next, personId).week?.skipped).not.toContain(personId)
-  })
-})
-
-describe("revertMove", () => {
-  it("restores the graph and reopens the move", () => {
-    const plan = openPlan()
-    const index = plan.week.moves.findIndex((move) => move.kind === "keep")
-    const resolution = resolveMove(plan, network, index, "warm", "2026-06-03")
-    if (!resolution) throw new Error("Expected a resolved move")
-
-    const reverted = revertMove(resolution.plan, resolution, resolution)
-
-    expect(reverted?.edges).toBe(network.edges)
-    expect(reverted?.nodes).toEqual(network.nodes)
-    expect(reverted?.plan.week?.moves).toEqual(plan.week.moves)
-    expect(reverted?.plan.replies).toBe(plan.replies)
-  })
-
-  it("refuses once the graph has changed since", () => {
-    const plan = openPlan()
-    const resolution = resolveMove(plan, network, 0, "warm", START)
-    if (!resolution) throw new Error("Expected a resolved move")
-
-    const edited = { ...resolution, edges: [...resolution.edges] }
-
-    expect(revertMove(resolution.plan, edited, resolution)).toBeNull()
-    expect(revertMove(plan, resolution, resolution)).toBeNull()
   })
 })
 

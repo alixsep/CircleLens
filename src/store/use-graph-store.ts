@@ -4,11 +4,13 @@ import { centerCameraOn, glideCamera } from "@/lib/graph/canvas/camera"
 import { loadPersistedGraph, persistGraphWithBackup } from "@/lib/graph/persistence"
 import {
   createInitialPlan,
+  forgetContact,
   forgetPerson,
+  logContact,
   MOVES_PER_WEEK,
   replanWeek,
   resolveMove,
-  revertMove,
+  reviseContact,
   revisePlan,
   skipMove,
   syncPlan,
@@ -32,7 +34,7 @@ import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import type { AnalysisWeights, Focus, MoveOutcome } from "@/lib/graph/analysis"
 import type { PersistenceIssue } from "@/lib/graph/persistence"
-import type { Plan, Resolution } from "@/lib/graph/plan"
+import type { Contact, Plan } from "@/lib/graph/plan"
 import type {
   Camera,
   EdgeLeverageDirection,
@@ -42,6 +44,15 @@ import type {
   GraphRuntimeNode,
 } from "@/lib/graph/structure"
 
+const HISTORY_LIMIT = 100
+const HISTORY_MERGE_MS = 1000
+
+type Snapshot = Pick<GraphState, "nodeIdCounter" | "nodes" | "edges" | "plan">
+type History = Pick<GraphState, "past" | "future">
+
+const EMPTY_HISTORY: History = { past: [], future: [] }
+let lastChange = { key: "", at: 0 }
+
 function toGraphState(data: GraphData) {
   return {
     nodeIdCounter: data.nodeIdCounter,
@@ -49,6 +60,51 @@ function toGraphState(data: GraphData) {
     edges: data.edges,
     plan: data.plan,
   }
+}
+
+function takeSnapshot({ nodeIdCounter, nodes, edges, plan }: Snapshot): Snapshot {
+  return { nodeIdCounter, nodes, edges, plan }
+}
+
+function record(state: GraphState, key = ""): History {
+  const at = Date.now()
+  const merges = key !== "" && key === lastChange.key && at - lastChange.at < HISTORY_MERGE_MS
+  lastChange = { key, at }
+
+  return {
+    past: merges ? state.past : [...state.past, takeSnapshot(state)].slice(-HISTORY_LIMIT),
+    future: [],
+  }
+}
+
+function forgetHistory() {
+  lastChange = { key: "", at: 0 }
+  return EMPTY_HISTORY
+}
+
+function keepSelection(state: GraphState, next: Pick<Snapshot, "nodes" | "edges">) {
+  const keep = (id: string | null, items: { id: string }[]) =>
+    items.some((item) => item.id === id) ? id : null
+
+  return {
+    selectedNodeId: keep(state.selectedNodeId, next.nodes),
+    selectedEdgeId: keep(state.selectedEdgeId, next.edges),
+    edgeReturnNodeId: keep(state.edgeReturnNodeId, next.nodes),
+    draggedNodeId: null,
+    connectingMode: false,
+  }
+}
+
+function restore(state: GraphState, snapshot: Snapshot) {
+  const current = new Map(state.nodes.map((node) => [node.id, node]))
+  const nodes = snapshot.nodes.map((node) => {
+    const live = current.get(node.id)
+
+    return live ? { ...node, x: live.x, y: live.y, vx: live.vx, vy: live.vy } : node
+  })
+
+  forgetHistory()
+  return { ...snapshot, nodes, ...keepSelection(state, { nodes, edges: snapshot.edges }) }
 }
 
 function getNextNodeIdentity(nodes: GraphRuntimeNode[], preferredCounter: number) {
@@ -94,6 +150,10 @@ export interface GraphState {
   graphPersisted: boolean
   persistenceIssue: PersistenceIssue | null
   autoSavePaused: boolean
+  past: Snapshot[]
+  future: Snapshot[]
+  undo: () => boolean
+  redo: () => boolean
   loadGraph: (fallbackGraph: GraphData) => void
   reloadSavedGraph: () => void
   /** Saves domain data and the current layout frame, even when the graph is clean. */
@@ -101,6 +161,7 @@ export interface GraphState {
   /** Flushes ordinary graph edits without treating physics movement as dirty. */
   saveGraphIfDirty: () => void
   importGraph: (jsonStr: string) => boolean
+  replaceGraph: (graph: GraphData) => void
   clearPersistenceIssue: () => void
   setCamera: (camera: Camera) => void
   glideCameraTo: (target: Camera) => void
@@ -120,13 +181,12 @@ export interface GraphState {
   setMovesPerWeek: (count: number, today: string) => void
   setPlanWeights: (weights: AnalysisWeights, today: string) => void
   setFocus: (focus: Focus | undefined, today: string) => void
-  completeMove: (
-    index: number,
-    outcome: MoveOutcome,
-    today: string,
-  ) => Resolution<GraphRuntimeNode> | null
+  completeMove: (index: number, outcome: MoveOutcome, today: string) => Snapshot | null
   skipMove: (index: number, today: string) => boolean
-  undoMove: (resolution: Resolution<GraphRuntimeNode>) => boolean
+  undoMove: (checkpoint: Snapshot) => boolean
+  logContact: (personId: string, contact: Contact) => void
+  reviseContact: (personId: string, previous: Contact, next: Contact) => void
+  forgetContact: (personId: string, contact: Contact) => void
 }
 
 /** Central Zustand store for graph data, transient interaction state, and persistence. */
@@ -140,6 +200,35 @@ export const useGraphStore = create<GraphState>((set, get) => ({
   graphPersisted: false,
   persistenceIssue: null,
   autoSavePaused: false,
+  ...EMPTY_HISTORY,
+
+  undo: () => {
+    const state = get()
+    const snapshot = state.past.at(-1)
+    if (!snapshot) return false
+
+    set({
+      ...restore(state, snapshot),
+      past: state.past.slice(0, -1),
+      future: [takeSnapshot(state), ...state.future],
+      graphDirty: true,
+    })
+    return true
+  },
+
+  redo: () => {
+    const state = get()
+    const [snapshot, ...future] = state.future
+    if (!snapshot) return false
+
+    set({
+      ...restore(state, snapshot),
+      past: [...state.past, takeSnapshot(state)],
+      future,
+      graphDirty: true,
+    })
+    return true
+  },
 
   loadGraph: (fallbackGraph) => {
     if (typeof window === "undefined") return
@@ -150,6 +239,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       set({
         ...toGraphState(fallbackGraph),
         ...getCleanTransientState(),
+        ...forgetHistory(),
         graphDirty: false,
         graphPersisted: false,
       })
@@ -169,6 +259,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     set({
       ...toGraphState(persisted.graph),
       ...getCleanTransientState(),
+      ...forgetHistory(),
       graphDirty: persisted.issue === "recoveredBackup",
       graphPersisted: true,
       persistenceIssue: persisted.issue,
@@ -184,16 +275,11 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       if (state.graphDirty) return state
 
       const next = toGraphState(graph)
-      const keep = (id: string | null, items: { id: string }[]) =>
-        items.some((item) => item.id === id) ? id : null
 
       return {
         ...next,
-        selectedNodeId: keep(state.selectedNodeId, next.nodes),
-        selectedEdgeId: keep(state.selectedEdgeId, next.edges),
-        edgeReturnNodeId: keep(state.edgeReturnNodeId, next.nodes),
-        draggedNodeId: null,
-        connectingMode: false,
+        ...keepSelection(state, next),
+        ...forgetHistory(),
         graphPersisted: true,
       }
     })
@@ -222,17 +308,22 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       const validated = parseGraphData(JSON.parse(jsonStr))
       if (!validated) return false
 
-      useWorkspaceStore.getState().resetWorkspace()
-
-      set({
-        ...toGraphState(validated),
-        ...getCleanTransientState(),
-        graphDirty: true,
-      })
+      get().replaceGraph(validated)
       return true
     } catch {
       return false
     }
+  },
+
+  replaceGraph: (graph) => {
+    useWorkspaceStore.getState().resetWorkspace()
+
+    set((state) => ({
+      ...toGraphState(graph),
+      ...getCleanTransientState(),
+      ...record(state),
+      graphDirty: true,
+    }))
   },
 
   clearPersistenceIssue: () => set({ persistenceIssue: null }),
@@ -326,6 +417,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       }
 
       return {
+        ...record(state),
         nodes: [...state.nodes, newNode],
         nodeIdCounter: nextCounter,
         selectedNodeId: newNode.id,
@@ -350,31 +442,24 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 
       if (!nextDomainNode.success) return state
 
-      const nextNode = {
-        ...node,
-        ...nextDomainNode.data,
-        lastContact: nextDomainNode.data.lastContact,
-      }
-      if (
-        nextNode.label === node.label &&
-        nextNode.W === node.W &&
-        nextNode.S === node.S &&
-        nextNode.R === node.R &&
-        nextNode.lastContact === node.lastContact
-      ) {
-        return state
-      }
+      const { x, y, vx, vy } = node
+      const nextNode = { x, y, vx, vy, ...nextDomainNode.data }
+      const changed = Object.keys(data).filter(
+        (key) => nextNode[key as keyof GraphNode] !== node[key as keyof GraphNode],
+      )
+      if (changed.length === 0) return state
 
       const nodes = [...state.nodes]
       nodes[nodeIndex] = nextNode
 
-      return { nodes, graphDirty: true }
+      return { ...record(state, `node:${id}:${changed.join()}`), nodes, graphDirty: true }
     }),
 
   deleteNode: (id) => {
     if (id === ME_NODE_ID || !get().nodes.some((node) => node.id === id)) return
 
     set((state) => ({
+      ...record(state),
       nodes: state.nodes.filter((node) => node.id !== id),
       edges: state.edges.filter((edge) => edge.source !== id && edge.target !== id),
       plan: forgetPerson(state.plan, id),
@@ -407,6 +492,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     }
 
     set((state) => ({
+      ...record(state),
       edges: [...state.edges, createEdge(state.edges, source, target)],
       graphDirty: true,
       connectingMode: false,
@@ -424,6 +510,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       if (!edge || edge.type === parsedType.data) return state
 
       return {
+        ...record(state, `edge:${id}:type`),
         edges: state.edges.map((candidate) =>
           candidate.id === id ? { ...candidate, type: parsedType.data } : candidate,
         ),
@@ -442,6 +529,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       if (!edge || edge.leverage[direction] === parsedValue.data) return state
 
       return {
+        ...record(state, `edge:${id}:${direction}`),
         edges: state.edges.map((candidate) =>
           candidate.id === id
             ? {
@@ -459,6 +547,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     if (!get().edges.some((edge) => edge.id === id)) return
 
     set((state) => ({
+      ...record(state),
       edges: state.edges.filter((edge) => edge.id !== id),
       selectedEdgeId: state.selectedEdgeId === id ? null : state.selectedEdgeId,
       edgeReturnNodeId: state.selectedEdgeId === id ? null : state.edgeReturnNodeId,
@@ -480,6 +569,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     const movesPerWeek = Math.min(MOVES_PER_WEEK.max, Math.max(MOVES_PER_WEEK.min, count))
 
     set((state) => ({
+      ...record(state, "movesPerWeek"),
       plan: replanWeek({ ...state.plan, movesPerWeek }, state, today),
       graphDirty: true,
     }))
@@ -487,12 +577,14 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 
   setPlanWeights: (weights, today) =>
     set((state) => ({
+      ...record(state, "weights"),
       plan: revisePlan(state.plan, state, { weights }, today),
       graphDirty: true,
     })),
 
   setFocus: (focus, today) =>
     set((state) => ({
+      ...record(state),
       plan: revisePlan(state.plan, state, { focus }, today),
       graphDirty: true,
     })),
@@ -502,9 +594,9 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     const resolution = resolveMove(state.plan, state, index, outcome, today)
     if (!resolution) return null
 
-    const { nodes, edges, plan } = resolution
-    set({ nodes, edges, plan, graphDirty: true })
-    return resolution
+    const history = record(state)
+    set({ ...resolution, ...history, graphDirty: true })
+    return history.past.at(-1) ?? null
   },
 
   skipMove: (index, today) => {
@@ -512,16 +604,30 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     const plan = skipMove(state.plan, state, index, today)
     if (plan === state.plan) return false
 
-    set({ plan, graphDirty: true })
+    set({ ...record(state), plan, graphDirty: true })
     return true
   },
 
-  undoMove: (resolution) => {
-    const state = get()
-    const reverted = revertMove(state.plan, state, resolution)
-    if (!reverted) return false
+  undoMove: (checkpoint) => get().past.at(-1) === checkpoint && get().undo(),
 
-    set({ ...reverted, graphDirty: true })
-    return true
-  },
+  logContact: (personId, contact) =>
+    set((state) => ({
+      ...record(state),
+      ...logContact(state.plan, state.nodes, personId, contact),
+      graphDirty: true,
+    })),
+
+  reviseContact: (personId, previous, next) =>
+    set((state) => ({
+      ...record(state),
+      ...reviseContact(state.plan, state.nodes, personId, previous, next),
+      graphDirty: true,
+    })),
+
+  forgetContact: (personId, contact) =>
+    set((state) => ({
+      ...record(state),
+      plan: forgetContact(state.plan, personId, contact),
+      graphDirty: true,
+    })),
 }))

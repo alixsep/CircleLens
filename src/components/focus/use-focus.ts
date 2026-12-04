@@ -30,7 +30,7 @@ export function useFocus() {
       target: labelOf(focus.personId),
       reached: tie !== undefined,
       direct: { nodeIds: [ME_NODE_ID, focus.personId], edgeIds: tie ? [tie.edge.id] : [] },
-      routes: findRoutes(context, focus.personId).map(({ nodeIds, edgeIds, next }) => ({
+      routes: findRoutes(context, focus).map(({ nodeIds, edgeIds, next }) => ({
         nodeIds,
         edgeIds,
         people: nodeIds.slice(1).map(labelOf),

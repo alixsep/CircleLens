@@ -6,6 +6,7 @@ import {
   BarChart3,
   Crosshair,
   Download,
+  History,
   Languages,
   LayoutGrid,
   ListChecks,
@@ -14,13 +15,16 @@ import {
   PanelLeft,
   PanelRight,
   Plus,
+  Redo2,
   RotateCcw,
   Save,
+  Undo2,
   Upload,
 } from "lucide-react"
 import { toast } from "sonner"
 
 import { useGraphFiles } from "@/components/graph/use-graph-files"
+import { getHistoryShortcuts } from "@/components/graph/use-history-shortcuts"
 import { CircleLensIcon } from "@/components/top-bar/circlelens-icon"
 import { PersonSearch } from "@/components/top-bar/person-search"
 import {
@@ -73,6 +77,14 @@ function GitHubIcon() {
   )
 }
 
+function MenuShortcut({ children }: { children: string }) {
+  return (
+    <kbd className="text-text-muted text-app-xs ms-auto ps-4 font-sans tracking-wide" dir="ltr">
+      {children}
+    </kbd>
+  )
+}
+
 function ToolButton({
   icon: Icon,
   label,
@@ -113,10 +125,13 @@ export function TopBar() {
   const { fileInputRef, exportGraph, importGraph } = useGraphFiles()
   const openAnalysis = useWorkspaceStore((state) => state.openAnalysis)
   const openAct = useWorkspaceStore((state) => state.openAct)
+  const openHistory = useWorkspaceStore((state) => state.openHistory)
   const openFocus = useWorkspaceStore((state) => state.openFocus)
   const inspectorDock = useWorkspaceStore((state) => state.inspectorDock)
   const setInspectorDock = useWorkspaceStore((state) => state.setInspectorDock)
   const week = useGraphStore((state) => state.plan.week)
+  const canUndo = useGraphStore((state) => state.past.length > 0)
+  const canRedo = useGraphStore((state) => state.future.length > 0)
   const progress = week?.moves.length ? actT("progress", getWeekProgress(week)) : null
 
   const addPerson = () => {
@@ -155,6 +170,27 @@ export function TopBar() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuLabel>{navigationT("workspace")}</DropdownMenuLabel>
+              <DropdownMenuItem
+                disabled={!canUndo}
+                onSelect={(event) => {
+                  event.preventDefault()
+                  useGraphStore.getState().undo()
+                }}
+              >
+                <Undo2 className="size-3.5" /> {actionsT("undo")}
+                <MenuShortcut>{getHistoryShortcuts().undo}</MenuShortcut>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!canRedo}
+                onSelect={(event) => {
+                  event.preventDefault()
+                  useGraphStore.getState().redo()
+                }}
+              >
+                <Redo2 className="size-3.5" /> {actionsT("redo")}
+                <MenuShortcut>{getHistoryShortcuts().redo}</MenuShortcut>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={saveGraph}>
                 <Save className="size-3.5" /> {actionsT("saveLayout")}
               </DropdownMenuItem>
@@ -222,6 +258,9 @@ export function TopBar() {
                     {progress}
                   </span>
                 )}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={openHistory}>
+                <History className="size-3.5" /> {actionsT("history")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={openFocus}>
                 <Crosshair className="size-3.5" /> {actionsT("focus")}

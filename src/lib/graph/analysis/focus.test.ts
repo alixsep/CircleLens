@@ -8,6 +8,7 @@ import {
   planMoves,
 } from "@/lib/graph/analysis"
 
+import type { Focus } from "@/lib/graph/analysis"
 import type { GraphEdge, GraphNode } from "@/lib/graph/structure"
 
 const TODAY = "2026-06-01"
@@ -51,7 +52,7 @@ function analyze(graph: { nodes?: GraphNode[]; edges?: GraphEdge[] } = {}) {
 
 describe("findRoutes", () => {
   it("ranks routes by how warm their first tie is, warming a quiet tie before asking it", () => {
-    expect(findRoutes(analyze(), "n5")).toMatchObject([
+    expect(findRoutes(analyze(), FOCUS)).toMatchObject([
       {
         nodeIds: ["n1", "n2", "n4", "n5"],
         edgeIds: ["e1", "e3", "e5"],
@@ -65,15 +66,46 @@ describe("findRoutes", () => {
     ])
   })
 
+  it("prefers routes through new people and through people strong in the goal", () => {
+    const routes = (goal: Focus["goal"]) =>
+      findRoutes(
+        analyze({
+          nodes: [
+            node("n1", "Me"),
+            node("n2", "Ana", { lastContact: TODAY }),
+            node("n3", "Ben", { lastContact: TODAY }),
+            node("n4", "Priya", { R: 5 }),
+            node("n5", "Zoe"),
+            node("n6", "Cy", { lastContact: TODAY }),
+            node("n7", "Dan", { W: 5 }),
+          ],
+          edges: [
+            edge("e1", "n1", "n2", 4),
+            edge("e2", "n1", "n3", 4),
+            edge("e3", "n1", "n6", 4),
+            edge("e4", "n2", "n4", 4),
+            edge("e5", "n3", "n4", 4),
+            edge("e6", "n6", "n7", 4),
+            edge("e7", "n4", "n5", 4),
+            edge("e8", "n7", "n5", 4),
+          ],
+        }),
+        { personId: "n5", goal },
+      ).map(({ nodeIds }) => nodeIds.slice(1, -1).join(">"))
+
+    expect(routes("social")).toEqual(["n2>n4", "n6>n7", "n3>n4"])
+    expect(routes("wealth")).toEqual(["n6>n7", "n2>n4", "n3>n4"])
+  })
+
   it("has nothing to find once the target is a direct tie or out of reach", () => {
-    expect(findRoutes(analyze({ edges: [...edges, edge("e8", "n1", "n5", 1)] }), "n5")).toEqual([])
-    expect(findRoutes(analyze({ edges: edges.filter(({ id }) => id !== "e5") }), "n5")).toEqual([])
+    expect(findRoutes(analyze({ edges: [...edges, edge("e8", "n1", "n5", 1)] }), FOCUS)).toEqual([])
+    expect(findRoutes(analyze({ edges: edges.filter(({ id }) => id !== "e5") }), FOCUS)).toEqual([])
   })
 })
 
 describe("focus moves", () => {
   it("puts the next step of each route ahead of the usual moves", () => {
-    expect(planMoves(analyze(), 2, [], "n5")).toEqual([
+    expect(planMoves(analyze(), 2, [], FOCUS)).toEqual([
       { kind: "introduce", personId: "n4", partnerId: "n2" },
       { kind: "revive", personId: "n3" },
     ])

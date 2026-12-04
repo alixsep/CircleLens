@@ -35,7 +35,7 @@ const MOVE_ICONS = {
   letGo: Scissors,
 } as const satisfies Record<MoveKind, LucideIcon>
 
-const OUTCOME_ICONS = {
+export const OUTCOME_ICONS = {
   warm: Smile,
   neutral: Meh,
   cold: Frown,

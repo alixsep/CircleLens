@@ -64,7 +64,7 @@ export const CATEGORY_STYLES = {
 
 export const LENS_FINDING_LIMIT = 5
 export const MOVE_FACT_LIMIT = 3
-export const REPLY_MEMORY = { count: 3, days: 180 } as const
+export const REPLY_MEMORY = { count: 60, days: 180 } as const
 
 export const CONTACT_CADENCE_DAYS = {
   1: 180,
@@ -83,6 +83,8 @@ export const ANALYSIS_THRESHOLDS = {
   indirectDecay: 0.5,
   warmth: 0.25,
   shadow: 0.4,
+  standing: 0.5,
+  overlap: 0.25,
 } as const
 
 export const GOALS = ["wealth", "social", "status"] as const

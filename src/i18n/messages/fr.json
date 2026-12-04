@@ -53,7 +53,23 @@
     "quickGuideFocusBody": "Choisissez quelqu’un que vous voulez atteindre. CircleLens trouve les chemins les plus chaleureux à travers les personnes que vous connaissez et place la prochaine étape de chacun en tête de votre plan de la semaine.",
     "quickGuideControlsTitle": "Commandes du canevas",
     "quickGuideControls": "Faites glisser pour déplacer · molette ou pincement pour zoomer · sélectionnez une personne ou une ligne pour la modifier.",
-    "quickGuideCaveat": "Ce sont des estimations personnelles et des pistes de dialogue, pas des preuves d’intention, de consentement ou d’obligation."
+    "quickGuideCaveat": "Ce sont des estimations personnelles et des pistes de dialogue, pas des preuves d’intention, de consentement ou d’obligation.",
+    "sampleTitle": "Nouveau ici ?",
+    "sampleBody": "Explorez un réseau d'exemple de onze personnes avant de cartographier le vôtre.",
+    "sampleButton": "Essayer un exemple",
+    "samplePeople": {
+      "nina": "Camille Martin",
+      "kenji": "Hugo Bernard",
+      "amara": "Léa Dubois",
+      "sara": "Inès Moreau",
+      "lucas": "Louis Laurent",
+      "arash": "Karim Benali",
+      "omar": "Antoine Girard",
+      "elena": "Chloé Lefèvre",
+      "zoe": "Manon Roux",
+      "daniel": "Julien Fournier",
+      "mina": "Sofia Mercier"
+    }
   },
   "LoadingSplash": {
     "ariaLabel": "Chargement de CircleLens",
@@ -89,6 +105,7 @@
     "analysis": "Analyse du réseau",
     "nothingSelected": "Sélectionnez une personne ou une relation",
     "act": "Plan de la semaine",
+    "history": "Historique des contacts",
     "dockLabel": "Position du panneau",
     "docks": {
       "bottom": "En bas",
@@ -109,9 +126,10 @@
     "edgeStrength": "Force",
     "unknownNode": "Inconnu",
     "newNode": "Nouvelle personne",
-    "personEditorHelp": "Utilisez un nom reconnaissable. Les estimations restent dans ce navigateur.",
     "currentEstimates": "Estimations actuelles",
     "lastContact": "Dernier contact",
+    "notes": "Notes",
+    "notesPlaceholder": "Ce qui mérite d'être retenu. Reste dans ce navigateur.",
     "contactToday": "Aujourd'hui",
     "contactUnlogged": "Aucun contact noté",
     "initialNodes": {
@@ -138,6 +156,25 @@
       "solidStandardTie": "Continu (Lien standard)",
       "solidMediumStrongTie": "Continu moyen (Lien fort)",
       "solidThickInnerCircle": "Continu épais (Cercle proche)"
+    },
+    "noContacts": "Rien de noté pour l'instant. Notez ce qui s'est passé, puis choisissez comment la personne a réagi.",
+    "contactNote": "Que s'est-il passé ?",
+    "contactDate": "Date",
+    "logAs": "Noter : {outcome}",
+    "editContact": "Modifier",
+    "forgetContact": "Retirer de l'historique",
+    "everyone": "Tout le monde",
+    "contactCount": "{count, plural, =0 {Rien de noté} one {# contact} other {# contacts}}",
+    "pickPerson": "Sélectionnez quelqu'un sur la carte pour noter un contact ou indiquer quand vous vous êtes parlé pour la dernière fois.",
+    "logContact": "Noter un contact",
+    "contactKinds": {
+      "keep": "Prise de nouvelles",
+      "give": "Donné en premier",
+      "ask": "Demandé",
+      "revive": "Renoué",
+      "introduce": "Présenté",
+      "broker": "Mis en relation",
+      "letGo": "Pris du recul"
     }
   },
   "Errors": {
@@ -157,15 +194,20 @@
     "invalidSavedGraphPreserved": "Les données enregistrées étaient invalides. Elles ont été préservées pour récupération et un graphe initial a été ouvert.",
     "recoveredBackup": "La dernière sauvegarde valide a été restaurée. Les données endommagées ont été conservées séparément.",
     "storageUnavailable": "Le stockage du navigateur est indisponible. Les modifications ne peuvent pas être enregistrées.",
-    "saveFailed": "Échec de l’enregistrement. Le graphe reste ouvert et l’enregistrement automatique est suspendu."
+    "saveFailed": "Échec de l’enregistrement. Le graphe reste ouvert et l’enregistrement automatique est suspendu.",
+    "sampleLoaded": "Réseau d'exemple chargé",
+    "backupDue": "Votre réseau n'existe que dans ce navigateur. Exportez une sauvegarde pour le garder en sécurité."
   },
   "Actions": {
     "export": "Exporter",
     "import": "Importer",
     "saveLayout": "Enregistrer la disposition",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
     "resetView": "Recentrer",
     "analyze": "Analyser",
     "act": "Agir",
+    "history": "Historique",
     "addPerson": "Ajouter",
     "addPersonHere": "Ajouter une personne ici",
     "inspectPerson": "Examiner {person}",
@@ -179,7 +221,9 @@
     "backToGuide": "Retour au guide rapide",
     "delete": "Supprimer",
     "focus": "Focus",
-    "focusOn": "Se concentrer sur {person}"
+    "focusOn": "Se concentrer sur {person}",
+    "undo": "Annuler",
+    "redo": "Rétablir"
   },
   "Analysis": {
     "title": "Angles de décision",
@@ -309,7 +353,7 @@
     "next": "Ensuite : {step}",
     "talkedToday": "J’ai parlé à {person} aujourd’hui",
     "exit": "Quitter le focus",
-    "empty": "Choisissez une personne que vous voulez atteindre. Faites un clic droit sur elle dans la carte, ou un appui long sur écran tactile, puis choisissez Se concentrer sur.",
+    "empty": "Choisissez une personne que vous voulez atteindre. Sélectionnez-la et appuyez sur Focus, ou trouvez-la dans la recherche et choisissez la cible. Sur la carte, vous pouvez aussi faire un clic droit sur elle, ou un appui long sur écran tactile, puis choisir Se concentrer sur.",
     "noRoute": "Personne que vous connaissez ne vous relie encore à {person}. Reliez cette personne à ceux qui la connaissent, et le chemin le plus chaleureux apparaîtra ici.",
     "reached": "Vous êtes en lien avec {person}. Votre plan de la semaine entretient ce lien à partir d’ici.",
     "routeList": "Chemins vers {person}"

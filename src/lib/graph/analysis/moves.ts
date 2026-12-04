@@ -36,7 +36,7 @@ export function planMoves(
   context: AnalysisContext,
   count: number,
   takenIds: string[],
-  focusId?: string,
+  focus?: Focus,
 ): PlannedMove[] {
   const personOf = ({ move }: MoveCandidate) => ({
     id: move.personId,
@@ -53,7 +53,7 @@ export function planMoves(
     getMovePeople(move).forEach((id) => taken.add(id))
   }
 
-  for (const { next } of focusId ? findRoutes(context, focusId) : []) {
+  for (const { next } of focus ? findRoutes(context, focus) : []) {
     if (moves.length < count && isFree(next)) take(next)
   }
 

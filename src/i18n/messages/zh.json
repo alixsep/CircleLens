@@ -53,7 +53,23 @@
     "quickGuideFocusBody": "选择一个你想接近的人。CircleLens 会通过你认识的人找到最温暖的路径,并把每条路径的下一步放在本周计划的最前面。",
     "quickGuideControlsTitle": "画布操作",
     "quickGuideControls": "拖动可平移 · 滚动或双指缩放 · 选择人物或连线进行编辑。",
-    "quickGuideCaveat": "这些是自我估值和对话提示，不是意图、同意或义务的证明。"
+    "quickGuideCaveat": "这些是自我估值和对话提示，不是意图、同意或义务的证明。",
+    "sampleTitle": "第一次来？",
+    "sampleBody": "在绘制自己的网络之前，先看看一个由十一人组成的示例网络。",
+    "sampleButton": "试用示例",
+    "samplePeople": {
+      "nina": "王丽娜",
+      "kenji": "李健",
+      "amara": "张敏",
+      "sara": "刘思雨",
+      "lucas": "陈浩",
+      "arash": "杨磊",
+      "omar": "赵强",
+      "elena": "黄静",
+      "zoe": "周悦",
+      "daniel": "吴凡",
+      "mina": "孙美娜"
+    }
   },
   "LoadingSplash": {
     "ariaLabel": "正在加载 CircleLens",
@@ -89,6 +105,7 @@
     "analysis": "网络分析",
     "nothingSelected": "选择一个人物或关系",
     "act": "每周计划",
+    "history": "联系记录",
     "dockLabel": "面板位置",
     "docks": {
       "bottom": "底部",
@@ -109,9 +126,10 @@
     "edgeStrength": "强度",
     "unknownNode": "未知",
     "newNode": "新人物",
-    "personEditorHelp": "使用你熟悉的名字。估值仅保存在此浏览器中。",
     "currentEstimates": "当前估值",
     "lastContact": "上次联系",
+    "notes": "备注",
+    "notesPlaceholder": "值得记住的事。仅保存在此浏览器中。",
     "contactToday": "今天",
     "contactUnlogged": "未记录联系",
     "initialNodes": {
@@ -138,6 +156,25 @@
       "solidStandardTie": "实线（普通关系）",
       "solidMediumStrongTie": "中等实线（强关系）",
       "solidThickInnerCircle": "粗实线（核心圈）"
+    },
+    "noContacts": "还没有记录。写下发生了什么，再选择对方的反应。",
+    "contactNote": "发生了什么？",
+    "contactDate": "日期",
+    "logAs": "记录：{outcome}",
+    "editContact": "编辑",
+    "forgetContact": "从历史中移除",
+    "everyone": "所有人",
+    "contactCount": "{count, plural, =0 {暂无记录} other {# 次联系}}",
+    "pickPerson": "在地图上选择一个人，即可记录联系或设置上次交谈的日期。",
+    "logContact": "记录联系",
+    "contactKinds": {
+      "keep": "问候",
+      "give": "先付出",
+      "ask": "请求",
+      "revive": "重新联系",
+      "introduce": "被引荐",
+      "broker": "牵线两人",
+      "letGo": "保持距离"
     }
   },
   "Errors": {
@@ -157,15 +194,20 @@
     "invalidSavedGraphPreserved": "保存的数据无效。原始数据已保留用于恢复，并打开了干净的初始图谱。",
     "recoveredBackup": "已恢复最后一份有效备份，损坏的数据已单独保留。",
     "storageUnavailable": "浏览器存储不可用，目前无法保存更改。",
-    "saveFailed": "保存失败。当前图谱仍保持打开，自动保存已暂停。"
+    "saveFailed": "保存失败。当前图谱仍保持打开，自动保存已暂停。",
+    "sampleLoaded": "已载入示例网络",
+    "backupDue": "你的网络只保存在这个浏览器里。导出一份备份以确保安全。"
   },
   "Actions": {
     "export": "导出",
     "import": "导入",
     "saveLayout": "保存当前布局",
+    "save": "保存",
+    "cancel": "取消",
     "resetView": "居中视图",
     "analyze": "分析",
     "act": "行动",
+    "history": "历史",
     "addPerson": "添加人物",
     "addPersonHere": "在此添加人物",
     "inspectPerson": "查看 {person}",
@@ -179,7 +221,9 @@
     "backToGuide": "返回快速指南",
     "delete": "删除",
     "focus": "聚焦",
-    "focusOn": "聚焦于 {person}"
+    "focusOn": "聚焦于 {person}",
+    "undo": "撤销",
+    "redo": "重做"
   },
   "Analysis": {
     "title": "决策视角",
@@ -309,7 +353,7 @@
     "next": "下一步：{step}",
     "talkedToday": "今天和 {person} 聊过了",
     "exit": "退出聚焦",
-    "empty": "选一个你想认识的人。在地图上右键点击对方(触屏上长按),然后选择“聚焦于”。",
+    "empty": "选一个你想认识的人。选中对方后点“聚焦”，或在搜索中找到对方并点选准星。也可以在地图上右键点击对方(触屏上长按),然后选择“聚焦于”。",
     "noRoute": "你认识的人里还没有谁能把你和 {person} 联系起来。把对方和认识他们的人连起来，最热络的路径就会出现在这里。",
     "reached": "你已经和 {person} 建立了联系。接下来由每周计划帮你维系这段关系。",
     "routeList": "通往 {person} 的路径"

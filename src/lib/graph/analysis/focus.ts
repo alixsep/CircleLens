@@ -8,7 +8,9 @@ import type { AnalysisContext, Tie } from "./context"
 import type { Aim, Focus, Goal, PlannedMove } from "./types"
 import type { GraphNode } from "@/lib/graph/structure"
 
-export type Route = { nodeIds: string[]; edgeIds: string[]; reach: number; next: PlannedMove }
+export type Route = { nodeIds: string[]; edgeIds: string[]; next: PlannedMove }
+
+const routeCache = new WeakMap<AnalysisContext, Map<string, Route[]>>()
 
 export function getStrongestGoal(person: GraphNode): Goal {
   return GOALS.reduce((best, goal) =>
@@ -25,14 +27,23 @@ function getNextMove(tie: Tie, nextId: string): PlannedMove {
   }
 }
 
-export function findRoutes(context: AnalysisContext, targetId: string): Route[] {
-  const { ties, tieByPersonId } = context
-  if (tieByPersonId.has(targetId)) return []
+function getStanding(person: GraphNode | undefined, goal: Goal) {
+  const { standing } = ANALYSIS_THRESHOLDS
 
-  const toward = getWarmestRoutes(context.adjacency, targetId, new Set(tieByPersonId.keys()))
+  return 1 - standing + standing * (person ? getGoalScore(person, goal) : 0)
+}
+
+function findNextRoute(context: AnalysisContext, { personId, goal }: Focus, used: Set<string>) {
+  const { ties, tieByPersonId, nodeById } = context
+  const toward = getWarmestRoutes(context.adjacency, {
+    from: personId,
+    stopAt: new Set(tieByPersonId.keys()),
+    weigh: (id) =>
+      getStanding(nodeById.get(id), goal) * (used.has(id) ? ANALYSIS_THRESHOLDS.overlap : 1),
+  })
   const doors = ties.flatMap((tie) => {
     const remaining = toward.reach.get(tie.person.id)
-    if (remaining === undefined || !isEngaged(tie)) return []
+    if (remaining === undefined || used.has(tie.person.id) || !isEngaged(tie)) return []
 
     const first = { nodeId: tie.person.id, edge: tie.edge }
     const reach =
@@ -40,25 +51,49 @@ export function findRoutes(context: AnalysisContext, targetId: string): Route[] 
 
     return { tie, reach }
   })
-
-  return rankBy(
+  const [best] = rankBy(
     doors,
     ({ reach }) => reach,
     ({ tie }) => tie.person,
   )
-    .slice(0, ROUTE_LIMIT)
-    .map(({ tie, reach }) => {
-      const nodeIds = [ME_NODE_ID, tie.person.id]
-      const edgeIds = [tie.edge.id]
+  if (!best) return null
 
-      for (let step = toward.previousStep.get(tie.person.id); step;) {
-        nodeIds.push(step.nodeId)
-        edgeIds.push(step.edge.id)
-        step = toward.previousStep.get(step.nodeId)
-      }
+  const nodeIds = [ME_NODE_ID, best.tie.person.id]
+  const edgeIds = [best.tie.edge.id]
 
-      return { nodeIds, edgeIds, reach, next: getNextMove(tie, nodeIds[2]) }
-    })
+  for (let step = toward.previousStep.get(best.tie.person.id); step;) {
+    nodeIds.push(step.nodeId)
+    edgeIds.push(step.edge.id)
+    step = toward.previousStep.get(step.nodeId)
+  }
+
+  return { nodeIds, edgeIds, next: getNextMove(best.tie, nodeIds[2]) }
+}
+
+function searchRoutes(context: AnalysisContext, focus: Focus) {
+  if (context.tieByPersonId.has(focus.personId)) return []
+
+  const used = new Set<string>()
+  const routes: Route[] = []
+
+  while (routes.length < ROUTE_LIMIT) {
+    const route = findNextRoute(context, focus, used)
+    if (!route) break
+
+    routes.push(route)
+    route.nodeIds.slice(1, -1).forEach((id) => used.add(id))
+  }
+
+  return routes
+}
+
+export function findRoutes(context: AnalysisContext, focus: Focus): Route[] {
+  const cached = routeCache.get(context) ?? new Map<string, Route[]>()
+  const key = `${focus.personId}:${focus.goal}`
+  const routes = cached.get(key) ?? searchRoutes(context, focus)
+
+  routeCache.set(context, cached.set(key, routes))
+  return routes
 }
 
 function isSameMove(first: PlannedMove, second: PlannedMove) {
@@ -68,7 +103,7 @@ function isSameMove(first: PlannedMove, second: PlannedMove) {
 }
 
 export function getAim(move: PlannedMove, context: AnalysisContext, focus: Focus): Aim | undefined {
-  const aimed = findRoutes(context, focus.personId).some(({ next }) => isSameMove(next, move))
+  const aimed = findRoutes(context, focus).some(({ next }) => isSameMove(next, move))
   if (!aimed) return undefined
 
   return move.kind === "introduce" ? focus.goal : "warmUp"

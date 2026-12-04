@@ -53,7 +53,23 @@
     "quickGuideFocusBody": "Elige a alguien a quien quieras llegar. CircleLens encuentra las vías más cálidas a través de la gente que conoces y pone el siguiente paso de cada una al principio de tu plan semanal.",
     "quickGuideControlsTitle": "Controles del lienzo",
     "quickGuideControls": "Arrastra para mover · usa la rueda o pellizca para ampliar · selecciona una persona o línea para editarla.",
-    "quickGuideCaveat": "Son estimaciones propias y temas de conversación, no pruebas de intención, consentimiento u obligación."
+    "quickGuideCaveat": "Son estimaciones propias y temas de conversación, no pruebas de intención, consentimiento u obligación.",
+    "sampleTitle": "¿Eres nuevo?",
+    "sampleBody": "Explora una red de ejemplo de once personas antes de mapear la tuya.",
+    "sampleButton": "Probar un ejemplo",
+    "samplePeople": {
+      "nina": "Lucía García",
+      "kenji": "Javier López",
+      "amara": "Carmen Ruiz",
+      "sara": "Sofía Navarro",
+      "lucas": "Diego Torres",
+      "arash": "Pablo Romero",
+      "omar": "Andrés Molina",
+      "elena": "Elena Castro",
+      "zoe": "Marta Ortega",
+      "daniel": "Daniel Vega",
+      "mina": "Inés Herrera"
+    }
   },
   "LoadingSplash": {
     "ariaLabel": "Cargando CircleLens",
@@ -89,6 +105,7 @@
     "analysis": "Análisis de red",
     "nothingSelected": "Selecciona una persona o relación",
     "act": "Plan semanal",
+    "history": "Historial de contactos",
     "dockLabel": "Posición del panel",
     "docks": {
       "bottom": "Abajo",
@@ -109,9 +126,10 @@
     "edgeStrength": "Fuerza",
     "unknownNode": "Desconocido",
     "newNode": "Nueva persona",
-    "personEditorHelp": "Usa un nombre reconocible. Las estimaciones permanecen en este navegador.",
     "currentEstimates": "Estimaciones actuales",
     "lastContact": "Último contacto",
+    "notes": "Notas",
+    "notesPlaceholder": "Lo que valga la pena recordar. Se queda en este navegador.",
     "contactToday": "Hoy",
     "contactUnlogged": "Sin contacto registrado",
     "initialNodes": {
@@ -138,6 +156,25 @@
       "solidStandardTie": "Continuo (Vínculo estándar)",
       "solidMediumStrongTie": "Continuo medio (Vínculo fuerte)",
       "solidThickInnerCircle": "Continuo grueso (Círculo íntimo)"
+    },
+    "noContacts": "Aún no hay nada registrado. Anota lo que pasó y elige cómo respondió.",
+    "contactNote": "¿Qué pasó?",
+    "contactDate": "Fecha",
+    "logAs": "Registrar: {outcome}",
+    "editContact": "Editar",
+    "forgetContact": "Quitar del historial",
+    "everyone": "Todos",
+    "contactCount": "{count, plural, =0 {Nada registrado} one {# contacto} other {# contactos}}",
+    "pickPerson": "Selecciona a alguien en el mapa para registrar un contacto o indicar cuándo hablaron por última vez.",
+    "logContact": "Registrar contacto",
+    "contactKinds": {
+      "keep": "Contacto",
+      "give": "Dio primero",
+      "ask": "Pidió",
+      "revive": "Reconectó",
+      "introduce": "Presentado",
+      "broker": "Conectó a dos",
+      "letGo": "Se alejó"
     }
   },
   "Errors": {
@@ -157,15 +194,20 @@
     "invalidSavedGraphPreserved": "Los datos guardados no eran válidos. Se conservaron para recuperación y se abrió un grafo inicial limpio.",
     "recoveredBackup": "Se recuperó la última copia válida. Los datos dañados se conservaron por separado.",
     "storageUnavailable": "El almacenamiento del navegador no está disponible. Los cambios no se pueden guardar ahora.",
-    "saveFailed": "No se pudo guardar. El grafo actual sigue abierto y el guardado automático está pausado."
+    "saveFailed": "No se pudo guardar. El grafo actual sigue abierto y el guardado automático está pausado.",
+    "sampleLoaded": "Red de ejemplo cargada",
+    "backupDue": "Tu red solo vive en este navegador. Exporta una copia de seguridad para protegerla."
   },
   "Actions": {
     "export": "Exportar",
     "import": "Importar",
     "saveLayout": "Guardar disposición",
+    "save": "Guardar",
+    "cancel": "Cancelar",
     "resetView": "Centrar vista",
     "analyze": "Analizar",
     "act": "Actuar",
+    "history": "Historial",
     "addPerson": "Añadir persona",
     "addPersonHere": "Añadir persona aquí",
     "inspectPerson": "Inspeccionar a {person}",
@@ -179,7 +221,9 @@
     "backToGuide": "Volver a la guía rápida",
     "delete": "Eliminar",
     "focus": "Enfocar",
-    "focusOn": "Enfocarse en {person}"
+    "focusOn": "Enfocarse en {person}",
+    "undo": "Deshacer",
+    "redo": "Rehacer"
   },
   "Analysis": {
     "title": "Enfoques de decisión",
@@ -309,7 +353,7 @@
     "next": "Siguiente: {step}",
     "talkedToday": "Hablé con {person} hoy",
     "exit": "Salir del enfoque",
-    "empty": "Elige a una persona a la que quieras llegar. Haz clic derecho sobre ella en el mapa, o mantén pulsado en una pantalla táctil, y elige Enfocarse en.",
+    "empty": "Elige a una persona a la que quieras llegar. Selecciónala y pulsa Enfocar, o encuéntrala en la búsqueda y elige la mira. En el mapa también puedes hacer clic derecho sobre ella, o mantener pulsado en una pantalla táctil, y elegir Enfocarse en.",
     "noRoute": "Nadie que conoces te conecta todavía con {person}. Vincúlala con quien la conozca y aquí aparecerá el camino más cálido.",
     "reached": "Ya estás conectado con {person}. Tu plan semanal mantiene el lazo cálido a partir de ahora.",
     "routeList": "Caminos hacia {person}"

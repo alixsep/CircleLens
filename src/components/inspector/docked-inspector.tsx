@@ -8,6 +8,7 @@ import { ChevronDown, ChevronLeft } from "lucide-react"
 import { ActPanel } from "@/components/act/act-panel"
 import { AnalysisPanel } from "@/components/analysis/analysis-panel"
 import { FocusPanel } from "@/components/focus/focus-panel"
+import { HistoryPanel } from "@/components/history/history-panel"
 import {
   InspectorBar,
   InspectorBarButton,
@@ -161,6 +162,8 @@ export function DockedInspector() {
           <AnalysisPanel />
         ) : view === "act" ? (
           <ActPanel />
+        ) : view === "history" ? (
+          <HistoryPanel />
         ) : view === "focus" ? (
           <FocusPanel />
         ) : activeNode && !activeEdge ? (

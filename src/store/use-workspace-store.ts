@@ -2,7 +2,7 @@ import { create } from "zustand"
 
 import type { AnalysisHighlight } from "@/lib/graph/analysis"
 
-export type InspectorView = "selection" | "analysis" | "act" | "focus"
+export type InspectorView = "selection" | "analysis" | "act" | "history" | "focus"
 export type InspectorDock = "bottom" | "left" | "right"
 
 export const INSPECTOR_DOCKS = ["bottom", "left", "right"] as const satisfies InspectorDock[]
@@ -36,6 +36,7 @@ interface WorkspaceState {
   openSelection: () => void
   openAnalysis: () => void
   openAct: () => void
+  openHistory: () => void
   openFocus: () => void
   setAnalysisHighlight: (highlight: AnalysisHighlight | null) => void
   resetWorkspace: () => void
@@ -58,6 +59,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   openSelection: () => set({ inspectorOpen: true, inspectorView: "selection" }),
   openAnalysis: () => set({ inspectorOpen: true, inspectorView: "analysis" }),
   openAct: () => set({ inspectorOpen: true, inspectorView: "act" }),
+  openHistory: () => set({ inspectorOpen: true, inspectorView: "history" }),
   openFocus: () => set({ inspectorOpen: true, inspectorView: "focus" }),
   setAnalysisHighlight: (analysisHighlight) => set({ analysisHighlight }),
   resetWorkspace: () =>

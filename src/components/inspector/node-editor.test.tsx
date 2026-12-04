@@ -6,9 +6,9 @@ import { describe, expect, it, vi } from "vitest"
 
 import { NodeEditor } from "@/components/inspector/node-editor"
 import messages from "@/i18n/messages/en.json"
-import { toIsoDate } from "@/lib/date"
 import { createInitialPlan } from "@/lib/graph/plan"
 import { DEFAULT_CAMERA } from "@/lib/graph/structure"
+import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
 import type { GraphState } from "@/store/use-graph-store"
@@ -53,11 +53,16 @@ function createStore(nodes: GraphRuntimeNode[], edges: GraphEdge[]): GraphState 
     graphPersisted: false,
     persistenceIssue: null,
     autoSavePaused: false,
+    past: [],
+    future: [],
+    undo: vi.fn(),
+    redo: vi.fn(),
     loadGraph: vi.fn(),
     reloadSavedGraph: vi.fn(),
     saveGraph: vi.fn(),
     saveGraphIfDirty: vi.fn(),
     importGraph: vi.fn(),
+    replaceGraph: vi.fn(),
     clearPersistenceIssue: vi.fn(),
     setCamera: vi.fn(),
     setSelection: vi.fn(),
@@ -80,6 +85,9 @@ function createStore(nodes: GraphRuntimeNode[], edges: GraphEdge[]): GraphState 
     completeMove: vi.fn(),
     undoMove: vi.fn(),
     skipMove: vi.fn(),
+    logContact: vi.fn(),
+    reviseContact: vi.fn(),
+    forgetContact: vi.fn(),
   }
 }
 
@@ -152,19 +160,38 @@ describe("NodeEditor", () => {
     expect(store.setSelection).toHaveBeenCalledWith(null, "e1")
   })
 
-  it("records the last contact for other people but not for the self node", async () => {
+  it("keeps notes about other people and drops a cleared note", async () => {
+    const user = userEvent.setup()
+    const friend = { ...createNode("n2", "Friend"), note: "x" }
+    const store = createStore([createNode("n1", "Me"), friend], [])
+
+    const { unmount } = renderWithMessages(<NodeEditor node={friend} store={store} />)
+    const notes = screen.getByRole("textbox", { name: "Notes" })
+    await user.type(notes, "y")
+    expect(store.updateNode).toHaveBeenCalledWith("n2", { note: "xy" })
+    await user.clear(notes)
+    expect(store.updateNode).toHaveBeenCalledWith("n2", { note: undefined })
+    unmount()
+
+    renderWithMessages(<NodeEditor node={store.nodes[0]} store={store} />)
+    expect(screen.queryByRole("textbox", { name: "Notes" })).not.toBeInTheDocument()
+  })
+
+  it("opens history and focus for a person, with no focus on yourself", async () => {
     const user = userEvent.setup()
     const nodes = [createNode("n1", "Me"), createNode("n2", "Friend")]
     const store = createStore(nodes, [])
 
     const { unmount } = renderWithMessages(<NodeEditor node={nodes[1]} store={store} />)
-    expect(screen.getByRole("button", { name: /Last contact/ })).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Today" }))
-    expect(store.updateNode).toHaveBeenCalledWith("n2", { lastContact: toIsoDate(new Date()) })
+    await user.click(screen.getByRole("button", { name: "History" }))
+    expect(useWorkspaceStore.getState().inspectorView).toBe("history")
+    await user.click(screen.getByRole("button", { name: "Focus" }))
+    expect(useWorkspaceStore.getState().inspectorView).toBe("focus")
     unmount()
 
     renderWithMessages(<NodeEditor node={nodes[0]} store={store} />)
-    expect(screen.queryByRole("button", { name: /Last contact/ })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "History" })).toBeEnabled()
+    expect(screen.getByRole("button", { name: "Focus" })).toBeDisabled()
   })
 
   it("keeps the self name editable", async () => {

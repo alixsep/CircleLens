@@ -53,7 +53,23 @@
     "quickGuideFocusBody": "Pick someone you want to reach. CircleLens finds the warmest routes through people you know and puts the next step of each at the top of your weekly plan.",
     "quickGuideControlsTitle": "Canvas controls",
     "quickGuideControls": "Drag to pan · scroll or pinch to zoom · select a person or line to edit it.",
-    "quickGuideCaveat": "These are self-estimates and conversation prompts—not proof of intent, consent, or obligation."
+    "quickGuideCaveat": "These are self-estimates and conversation prompts—not proof of intent, consent, or obligation.",
+    "sampleTitle": "New here?",
+    "sampleBody": "Explore a sample network of eleven people before you map your own.",
+    "sampleButton": "Try a sample",
+    "samplePeople": {
+      "nina": "Nina Patel",
+      "kenji": "Kenji Sato",
+      "amara": "Amara Okafor",
+      "sara": "Sara Kim",
+      "lucas": "Lucas Weber",
+      "arash": "Arash Rahimi",
+      "omar": "Omar Haddad",
+      "elena": "Elena Rossi",
+      "zoe": "Zoe Laurent",
+      "daniel": "Daniel Ortiz",
+      "mina": "Mina Farahani"
+    }
   },
   "LoadingSplash": {
     "ariaLabel": "Loading CircleLens",
@@ -89,6 +105,7 @@
     "analysis": "Network Analysis",
     "nothingSelected": "Select a person or relationship",
     "act": "Weekly Plan",
+    "history": "Contact History",
     "dockLabel": "Panel position",
     "docks": {
       "bottom": "Bottom",
@@ -109,9 +126,10 @@
     "edgeStrength": "Strength",
     "unknownNode": "Unknown",
     "newNode": "New Node",
-    "personEditorHelp": "Use a name you recognize. Estimates are private to this browser.",
     "currentEstimates": "Current estimates",
     "lastContact": "Last contact",
+    "notes": "Notes",
+    "notesPlaceholder": "Anything worth remembering. Private to this browser.",
     "contactToday": "Today",
     "contactUnlogged": "No contact logged",
     "initialNodes": {
@@ -138,6 +156,25 @@
       "solidStandardTie": "Solid (Standard Tie)",
       "solidMediumStrongTie": "Solid Medium (Strong Tie)",
       "solidThickInnerCircle": "Solid Thick (Inner Circle)"
+    },
+    "noContacts": "Nothing logged yet. Note what happened, then pick how they responded.",
+    "contactNote": "What happened?",
+    "contactDate": "Date",
+    "logAs": "Log: {outcome}",
+    "editContact": "Edit",
+    "forgetContact": "Remove from history",
+    "everyone": "Everyone",
+    "contactCount": "{count, plural, =0 {Nothing logged} one {# contact} other {# contacts}}",
+    "pickPerson": "Select someone on the map to log a contact or set when you last talked.",
+    "logContact": "Log a contact",
+    "contactKinds": {
+      "keep": "Check-in",
+      "give": "Gave first",
+      "ask": "Asked",
+      "revive": "Reconnected",
+      "introduce": "Introduced",
+      "broker": "Brokered",
+      "letGo": "Stepped back"
     }
   },
   "Errors": {
@@ -157,15 +194,20 @@
     "invalidSavedGraphPreserved": "Saved data was invalid. It was preserved for recovery; a clean starter graph was opened.",
     "recoveredBackup": "Recovered the last valid backup. Damaged data was preserved separately.",
     "storageUnavailable": "Browser storage is unavailable. Changes cannot be saved right now.",
-    "saveFailed": "Saving failed. Your current graph remains open; automatic saving is paused."
+    "saveFailed": "Saving failed. Your current graph remains open; automatic saving is paused.",
+    "sampleLoaded": "Sample network loaded",
+    "backupDue": "Your network lives only in this browser. Export a backup to keep it safe."
   },
   "Actions": {
     "export": "Export",
     "import": "Import",
     "saveLayout": "Save current layout",
+    "save": "Save",
+    "cancel": "Cancel",
     "resetView": "Center view",
     "analyze": "Analyze",
     "act": "Act",
+    "history": "History",
     "addPerson": "Add person",
     "addPersonHere": "Add person here",
     "inspectPerson": "Inspect {person}",
@@ -179,7 +221,9 @@
     "backToGuide": "Back to Quick Guide",
     "delete": "Delete",
     "focus": "Focus",
-    "focusOn": "Focus on {person}"
+    "focusOn": "Focus on {person}",
+    "undo": "Undo",
+    "redo": "Redo"
   },
   "Analysis": {
     "title": "Decision lenses",
@@ -309,7 +353,7 @@
     "next": "Next: {step}",
     "talkedToday": "Talked to {person} today",
     "exit": "Exit focus",
-    "empty": "Pick one person you want to reach. Right-click them on the map, or press and hold on a touch screen, and choose Focus on.",
+    "empty": "Pick one person you want to reach. Select them and press Focus, or find them in search and pick the crosshair. On the map you can also right-click them, or press and hold on a touch screen, and choose Focus on.",
     "noRoute": "Nobody you know connects you to {person} yet. Link them to whoever knows them, and the warmest way in shows up here.",
     "reached": "You're connected to {person}. Your weekly plan keeps the tie warm from here.",
     "routeList": "Routes to {person}"

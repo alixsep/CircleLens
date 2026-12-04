@@ -40,6 +40,8 @@ function resetStore() {
     graphPersisted: false,
     persistenceIssue: null,
     autoSavePaused: false,
+    past: [],
+    future: [],
   })
 }
 
@@ -428,10 +430,10 @@ describe("useGraphStore", () => {
     useGraphStore.getState().syncPlan("2026-06-01")
     const before = useGraphStore.getState()
 
-    const resolution = useGraphStore.getState().completeMove(0, "warm", "2026-06-02")
-    if (!resolution) throw new Error("Expected a resolved move")
+    const checkpoint = useGraphStore.getState().completeMove(0, "warm", "2026-06-02")
+    if (!checkpoint) throw new Error("Expected a resolved move")
 
-    expect(useGraphStore.getState().undoMove(resolution)).toBe(true)
+    expect(useGraphStore.getState().undoMove(checkpoint)).toBe(true)
     expect(useGraphStore.getState().plan.week?.moves).toEqual(before.plan.week?.moves)
     expect(useGraphStore.getState().edges).toBe(before.edges)
 
@@ -440,6 +442,69 @@ describe("useGraphStore", () => {
     useGraphStore.getState().addNode("Later")
 
     expect(useGraphStore.getState().undoMove(again)).toBe(false)
+  })
+
+  it("undoes and redoes edits, treating a quick run of changes to one field as one step", () => {
+    loadGraphIntoStore(createTestGraph())
+    const label = () => useGraphStore.getState().nodes[1].label
+    const store = useGraphStore.getState()
+
+    store.updateNode("n2", { label: "A" })
+    store.updateNode("n2", { label: "Ab" })
+    store.updateNode("n2", { W: 1 })
+
+    expect(useGraphStore.getState().past).toHaveLength(2)
+    expect(store.undo()).toBe(true)
+    expect(useGraphStore.getState().nodes[1]).toMatchObject({ label: "Ab", W: 5 })
+    expect(store.undo()).toBe(true)
+    expect(label()).toBe("Target A")
+    expect(store.undo()).toBe(false)
+    expect(store.redo()).toBe(true)
+    expect(label()).toBe("Ab")
+
+    store.addEdge("n2", "n3")
+
+    expect(useGraphStore.getState().future).toEqual([])
+    expect(store.redo()).toBe(false)
+  })
+
+  it("brings back a deleted person where they were while others stay where they moved", () => {
+    loadGraphIntoStore(createTestGraph())
+    useGraphStore.getState().setSelection("n2", null)
+    useGraphStore.getState().deleteNode("n2")
+    useGraphStore.getState().nodes[0].x = 40
+
+    useGraphStore.getState().undo()
+
+    const { nodes, edges } = useGraphStore.getState()
+    expect(nodes.map(({ id, x }) => [id, x])).toEqual([
+      ["n1", 40],
+      ["n2", 100],
+      ["n3", -100],
+    ])
+    expect(edges).toHaveLength(2)
+  })
+
+  it("logs a contact as an undoable edit", () => {
+    loadGraphIntoStore(createTestGraph())
+    const contact = { date: "2026-06-01", outcome: "warm" as const, note: "Lunch" }
+
+    useGraphStore.getState().logContact("n2", contact)
+
+    expect(useGraphStore.getState().nodes[1].lastContact).toBe("2026-06-01")
+    expect(useGraphStore.getState().plan.replies).toEqual({ n2: [contact] })
+
+    useGraphStore.getState().forgetContact("n2", contact)
+    expect(useGraphStore.getState().plan.replies).toEqual({})
+
+    useGraphStore.getState().undo()
+    expect(useGraphStore.getState().plan.replies).toEqual({ n2: [contact] })
+
+    const revised = { date: "2026-06-03", outcome: "neutral" as const, note: "Lunch, then a walk" }
+    useGraphStore.getState().reviseContact("n2", contact, revised)
+
+    expect(useGraphStore.getState().plan.replies).toEqual({ n2: [revised] })
+    expect(useGraphStore.getState().nodes[1].lastContact).toBe("2026-06-03")
   })
 
   it("saves plan changes only once the graph lives in storage", () => {

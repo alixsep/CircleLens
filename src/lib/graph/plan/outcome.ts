@@ -45,22 +45,6 @@ function strengthen(edges: GraphEdge[], personId: string) {
   }))
 }
 
-export function revertMoveOutcome<N extends GraphNode>(
-  current: Network<N>,
-  before: Network<N>,
-): Network<N> {
-  const previous = new Map(before.nodes.map((node) => [node.id, node.lastContact]))
-
-  return {
-    nodes: current.nodes.map((node) =>
-      previous.has(node.id) && previous.get(node.id) !== node.lastContact
-        ? { ...node, lastContact: previous.get(node.id) }
-        : node,
-    ),
-    edges: before.edges,
-  }
-}
-
 export function applyMoveOutcome<N extends GraphNode>(
   { nodes, edges }: Network<N>,
   move: Move,

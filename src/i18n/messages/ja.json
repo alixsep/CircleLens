@@ -53,7 +53,23 @@
     "quickGuideFocusBody": "近づきたい人を選びましょう。CircleLensは知り合いを通じた最も温かいルートを見つけ、それぞれの次の一歩を今週のプランの先頭に置きます。",
     "quickGuideControlsTitle": "キャンバス操作",
     "quickGuideControls": "ドラッグで移動 · スクロールまたはピンチで拡大縮小 · 人物や線を選択して編集します。",
-    "quickGuideCaveat": "これは自己推定と対話のきっかけであり、意図・同意・義務の証明ではありません。"
+    "quickGuideCaveat": "これは自己推定と対話のきっかけであり、意図・同意・義務の証明ではありません。",
+    "sampleTitle": "はじめてですか？",
+    "sampleBody": "自分のマップを作る前に、11人のサンプルネットワークを見てみましょう。",
+    "sampleButton": "サンプルを試す",
+    "samplePeople": {
+      "nina": "佐藤 結衣",
+      "kenji": "鈴木 健二",
+      "amara": "高橋 彩",
+      "sara": "田中 さくら",
+      "lucas": "伊藤 翔",
+      "arash": "渡辺 大輔",
+      "omar": "山本 拓海",
+      "elena": "中村 恵美",
+      "zoe": "小林 葵",
+      "daniel": "加藤 誠",
+      "mina": "吉田 美奈"
+    }
   },
   "LoadingSplash": {
     "ariaLabel": "CircleLens を読み込み中",
@@ -89,6 +105,7 @@
     "analysis": "ネットワーク分析",
     "nothingSelected": "人物または関係を選択",
     "act": "週間プラン",
+    "history": "連絡の履歴",
     "dockLabel": "パネルの位置",
     "docks": {
       "bottom": "下",
@@ -109,9 +126,10 @@
     "edgeStrength": "強さ",
     "unknownNode": "不明",
     "newNode": "新しい人物",
-    "personEditorHelp": "分かりやすい名前を使ってください。推定値はこのブラウザ内に保存されます。",
     "currentEstimates": "現在の推定値",
     "lastContact": "最後の連絡",
+    "notes": "メモ",
+    "notesPlaceholder": "覚えておきたいこと。このブラウザ内にだけ保存されます。",
     "contactToday": "今日",
     "contactUnlogged": "連絡の記録なし",
     "initialNodes": {
@@ -138,6 +156,25 @@
       "solidStandardTie": "実線（通常のつながり）",
       "solidMediumStrongTie": "中太実線（強いつながり）",
       "solidThickInnerCircle": "太い実線（親しい輪）"
+    },
+    "noContacts": "まだ記録がありません。何があったかを書き、相手の反応を選んでください。",
+    "contactNote": "何がありましたか？",
+    "contactDate": "日付",
+    "logAs": "記録：{outcome}",
+    "editContact": "編集",
+    "forgetContact": "履歴から削除",
+    "everyone": "全員",
+    "contactCount": "{count, plural, =0 {記録なし} other {#件の連絡}}",
+    "pickPerson": "地図上で人を選ぶと、連絡を記録したり最後に話した日を設定したりできます。",
+    "logContact": "連絡を記録",
+    "contactKinds": {
+      "keep": "近況連絡",
+      "give": "先に与えた",
+      "ask": "お願いした",
+      "revive": "再びつながった",
+      "introduce": "紹介された",
+      "broker": "二人をつないだ",
+      "letGo": "距離を置いた"
     }
   },
   "Errors": {
@@ -157,15 +194,20 @@
     "invalidSavedGraphPreserved": "保存データが無効でした。復元用に保持し、正常な初期グラフを開きました。",
     "recoveredBackup": "最後の有効なバックアップを復元しました。破損データは別に保持されています。",
     "storageUnavailable": "ブラウザストレージを利用できません。現在は変更を保存できません。",
-    "saveFailed": "保存に失敗しました。現在のグラフは開いたまま、自動保存を一時停止しました。"
+    "saveFailed": "保存に失敗しました。現在のグラフは開いたまま、自動保存を一時停止しました。",
+    "sampleLoaded": "サンプルネットワークを読み込みました",
+    "backupDue": "ネットワークはこのブラウザにしか保存されていません。バックアップをエクスポートしておきましょう。"
   },
   "Actions": {
     "export": "書き出す",
     "import": "読み込む",
     "saveLayout": "現在の配置を保存",
+    "save": "保存",
+    "cancel": "キャンセル",
     "resetView": "表示を中央へ",
     "analyze": "分析",
     "act": "実行",
+    "history": "履歴",
     "addPerson": "人物を追加",
     "addPersonHere": "ここに人物を追加",
     "inspectPerson": "{person} を確認",
@@ -179,7 +221,9 @@
     "backToGuide": "クイックガイドに戻る",
     "delete": "削除",
     "focus": "フォーカス",
-    "focusOn": "{person}にフォーカス"
+    "focusOn": "{person}にフォーカス",
+    "undo": "元に戻す",
+    "redo": "やり直す"
   },
   "Analysis": {
     "title": "意思決定レンズ",
@@ -309,7 +353,7 @@
     "next": "次: {step}",
     "talkedToday": "今日{person}と話した",
     "exit": "フォーカスを終了",
-    "empty": "つながりたい人を一人選びましょう。マップでその人を右クリック(タッチ画面では長押し)して「フォーカス」を選びます。",
+    "empty": "つながりたい人を一人選びましょう。その人を選択して「フォーカス」を押すか、検索で見つけて照準を選びます。マップで右クリック(タッチ画面では長押し)して「フォーカス」を選ぶこともできます。",
     "noRoute": "{person}につながる知り合いはまだいません。その人を知っている人と結ぶと、最も温かいルートがここに表示されます。",
     "reached": "{person}とつながっています。ここからは週間プランが関係を温かく保ちます。",
     "routeList": "{person}へのルート"

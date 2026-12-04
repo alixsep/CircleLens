@@ -15,6 +15,7 @@ export const NODE_METRIC_RANGES = {
 
 export const LEVERAGE_RANGE = { min: -2, max: 2 } as const
 export const GRAPH_SIZE_LIMITS = { nodes: 2000, edges: 20000 } as const
+export const NODE_NOTE_LENGTH = 2000
 
 const finiteNumber = z.number().finite()
 const boundedInteger = (min: number, max: number) => z.number().int().min(min).max(max)
@@ -27,6 +28,7 @@ export const NodeSchema = z.object({
   S: boundedInteger(NODE_METRIC_RANGES.S.min, NODE_METRIC_RANGES.S.max),
   R: boundedInteger(NODE_METRIC_RANGES.R.min, NODE_METRIC_RANGES.R.max),
   lastContact: z.iso.date().optional(),
+  note: z.string().max(NODE_NOTE_LENGTH).optional(),
 })
 
 /** Mutable force-layout state stored separately from person attributes. */
@@ -230,7 +232,11 @@ const INITIAL_TARGET_A_NODE_ID = "n2"
 const INITIAL_TARGET_B_NODE_ID = "n3"
 const INITIAL_TARGET_A_EDGE_ID = "e1"
 const INITIAL_TARGET_B_EDGE_ID = "e2"
-const INITIAL_NODE_IDS = [ME_NODE_ID, INITIAL_TARGET_A_NODE_ID, INITIAL_TARGET_B_NODE_ID] as const
+export const INITIAL_NODE_IDS = [
+  ME_NODE_ID,
+  INITIAL_TARGET_A_NODE_ID,
+  INITIAL_TARGET_B_NODE_ID,
+] as const
 
 export const INITIAL_NODE_ID_COUNTER = getNextInitialNodeIdCounter(INITIAL_NODE_IDS)
 export const GRAPH_EXPORT_FILE_NAME = "network_graph.json"
@@ -316,8 +322,8 @@ export function createEdge(
   return { id: `e${idNumber}`, source, target, type, leverage: { ...DEFAULT_EDGE_LEVERAGE } }
 }
 
-export function toDomainNode({ id, label, W, S, R, lastContact }: GraphNode): GraphNode {
-  return { id, label, W, S, R, lastContact }
+export function toDomainNode({ id, label, W, S, R, lastContact, note }: GraphNode): GraphNode {
+  return { id, label, W, S, R, lastContact, note }
 }
 
 /** Combines validated domain nodes with their mutable canvas layout. */

@@ -132,14 +132,19 @@ function getStepReach(fromId: string, { nodeId, edge }: Step) {
     : strength * ANALYSIS_THRESHOLDS.indirectDecay
 }
 
+type RouteSearch = {
+  from?: string
+  stopAt?: ReadonlySet<string>
+  weigh?: (nodeId: string) => number
+}
+
 export function getWarmestRoutes(
   adjacency: Adjacency,
-  sourceId = ME_NODE_ID,
-  endIds: ReadonlySet<string> = new Set(),
+  { from = ME_NODE_ID, stopAt = new Set(), weigh = () => 1 }: RouteSearch = {},
 ) {
   const reach = new Map<string, number>()
   const previousStep = new Map<string, Step>()
-  const pending = new Map([[sourceId, 1]])
+  const pending = new Map([[from, 1]])
 
   while (pending.size > 0) {
     const [current, currentReach] = [...pending].reduce((best, entry) =>
@@ -147,12 +152,12 @@ export function getWarmestRoutes(
     )
     pending.delete(current)
     reach.set(current, currentReach)
-    if (endIds.has(current)) continue
+    if (stopAt.has(current)) continue
 
     for (const step of adjacency.get(current) ?? []) {
       if (reach.has(step.nodeId) || step.nodeId === ME_NODE_ID) continue
 
-      const stepReach = currentReach * getStepReach(current, step)
+      const stepReach = currentReach * getStepReach(current, step) * weigh(step.nodeId)
       const best = pending.get(step.nodeId) ?? 0
       const previous = previousStep.get(step.nodeId)
       if (stepReach < best || (stepReach === best && previous && previous.nodeId < current)) {

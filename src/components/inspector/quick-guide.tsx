@@ -9,12 +9,19 @@ import {
   Network,
   Search,
   SlidersHorizontal,
+  Users,
   Waypoints,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { MiniNodeVisual } from "@/components/graph/mini-node-visual"
+import { useToday } from "@/components/graph/use-today"
+import { Button } from "@/components/ui/button"
 import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
+import { createSampleGraph } from "@/lib/graph/sample"
+import { INITIAL_NODE_IDS } from "@/lib/graph/structure"
 import { cn } from "@/lib/utils"
+import { useGraphStore } from "@/store/use-graph-store"
 
 import { EdgeVisualizer } from "./edge-visualizer"
 
@@ -37,6 +44,22 @@ const METRICS = [
 /** Explains the graph model, controls, and analysis workflow in the empty inspector. */
 export function QuickGuide() {
   const t = useTranslations("Home")
+  const graphT = useTranslations("Graph")
+  const actionsT = useTranslations("Actions")
+  const notificationsT = useTranslations("Notifications")
+  const today = useToday()
+  const isStarter = useGraphStore((state) => state.nodes.length <= INITIAL_NODE_IDS.length)
+
+  const loadSample = () => {
+    const { replaceGraph, undo } = useGraphStore.getState()
+    replaceGraph(
+      createSampleGraph(
+        (name) => (name === "me" ? graphT("initialNodes.me") : t(`samplePeople.${name}`)),
+        today,
+      ),
+    )
+    toast(notificationsT("sampleLoaded"), { action: { label: actionsT("undo"), onClick: undo } })
+  }
 
   return (
     <div className="h-full min-h-0 scrollbar-thin overflow-y-auto">
@@ -54,6 +77,19 @@ export function QuickGuide() {
             </div>
           </div>
         </header>
+
+        {isStarter && (
+          <section className="bg-shade-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl p-3">
+            <Users className="text-text-muted size-4 shrink-0" aria-hidden="true" />
+            <div className="min-w-48 flex-1">
+              <h4 className="text-text-main text-app-md font-semibold">{t("sampleTitle")}</h4>
+              <p className="text-text-muted text-app-sm leading-relaxed">{t("sampleBody")}</p>
+            </div>
+            <Button className="bg-shade-3 hover:bg-shade-4 shrink-0" onClick={loadSample}>
+              {t("sampleButton")}
+            </Button>
+          </section>
+        )}
 
         <section
           className="bg-shade-2 border-shade-3 rounded-2xl border p-3"

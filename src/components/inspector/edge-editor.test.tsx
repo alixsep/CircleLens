@@ -62,11 +62,16 @@ function createStore(edgeReturnNodeId: string | null): GraphState {
     graphPersisted: false,
     persistenceIssue: null,
     autoSavePaused: false,
+    past: [],
+    future: [],
+    undo: vi.fn(),
+    redo: vi.fn(),
     loadGraph: vi.fn(),
     reloadSavedGraph: vi.fn(),
     saveGraph: vi.fn(),
     saveGraphIfDirty: vi.fn(),
     importGraph: vi.fn(),
+    replaceGraph: vi.fn(),
     clearPersistenceIssue: vi.fn(),
     setCamera: vi.fn(),
     setSelection: vi.fn(),
@@ -89,6 +94,9 @@ function createStore(edgeReturnNodeId: string | null): GraphState {
     completeMove: vi.fn(),
     undoMove: vi.fn(),
     skipMove: vi.fn(),
+    logContact: vi.fn(),
+    reviseContact: vi.fn(),
+    forgetContact: vi.fn(),
   }
 }
 

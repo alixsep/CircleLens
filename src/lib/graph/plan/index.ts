@@ -9,22 +9,16 @@ import {
   weighCapital,
 } from "@/lib/graph/analysis"
 
-import { applyMoveOutcome, revertMoveOutcome } from "./outcome"
+import { applyMoveOutcome } from "./outcome"
 import { PLAN_HISTORY_LIMIT, WEEK_DAYS } from "./schema"
 
 import type { Network } from "./outcome"
-import type { Move, Plan, Week, WeekRecord } from "./schema"
+import type { Contact, Move, Plan, Week, WeekRecord } from "./schema"
 import type { CapitalByGoal, MoveOutcome } from "@/lib/graph/analysis"
 import type { GraphNode } from "@/lib/graph/structure"
 
 export type { Network } from "./outcome"
 export * from "./schema"
-
-export type Resolution<N extends GraphNode = GraphNode> = Network<N> & {
-  plan: Plan
-  move: Move
-  before: Network<N> & Pick<Plan, "replies">
-}
 
 export function getPlanContext(plan: Plan, { nodes, edges }: Network, date: string) {
   return createAnalysisContext(nodes, edges, plan.weights, date, plan.replies)
@@ -96,7 +90,7 @@ function fillWeek(plan: Plan, network: Network, today: string): Plan {
     getPlanContext(plan, network, today),
     movesPerWeek - week.moves.length,
     [...week.moves.flatMap(getMovePeople), ...week.skipped],
-    plan.focus?.personId,
+    plan.focus,
   )
 
   return added.length === 0
@@ -158,20 +152,12 @@ export function skipMove(plan: Plan, network: Network, index: number, today: str
   return replaced || move.kind === "letGo" ? swapped : plan
 }
 
-function recordReply(
-  replies: Plan["replies"],
-  move: Move,
-  outcome: MoveOutcome,
-  date: string,
-): Plan["replies"] {
-  if (move.kind === "letGo" || move.kind === "broker") return replies
+function addContact(replies: Plan["replies"], personId: string, contact: Contact) {
+  const log = [...(replies[personId] ?? []), contact]
+    .sort((first, second) => first.date.localeCompare(second.date))
+    .slice(-REPLY_MEMORY.count)
 
-  const { personId } = move
-
-  return {
-    ...replies,
-    [personId]: [...(replies[personId] ?? []), { date, outcome }].slice(-REPLY_MEMORY.count),
-  }
+  return { ...replies, [personId]: log }
 }
 
 export function resolveMove<N extends GraphNode>(
@@ -180,7 +166,7 @@ export function resolveMove<N extends GraphNode>(
   index: number,
   outcome: MoveOutcome,
   today: string,
-): Resolution<N> | null {
+): (Network<N> & { plan: Plan }) | null {
   const { week } = plan
   const move = week?.moves[index]
   if (!week || !move || move.outcome) return null
@@ -188,43 +174,53 @@ export function resolveMove<N extends GraphNode>(
   const moves = week.moves.map((candidate) =>
     candidate === move ? { ...candidate, outcome } : candidate,
   )
+  const answered = move.kind !== "letGo" && move.kind !== "broker"
+  const contact = { date: today, outcome, kind: move.kind }
 
   return {
     ...applyMoveOutcome(network, move, outcome, today),
     plan: {
       ...plan,
       week: { ...week, moves },
-      replies: recordReply(plan.replies, move, outcome, today),
+      replies: answered ? addContact(plan.replies, move.personId, contact) : plan.replies,
     },
-    move,
-    before: { nodes: network.nodes, edges: network.edges, replies: plan.replies },
   }
 }
 
-export function revertMove<N extends GraphNode>(
+export function logContact<N extends GraphNode>(
   plan: Plan,
-  network: Network<N>,
-  { move, before, nodes, edges }: Resolution<N>,
+  nodes: N[],
+  personId: string,
+  contact: Contact,
 ) {
-  const { week } = plan
-  const index =
-    week?.moves.findIndex(
-      (candidate) =>
-        candidate.outcome && candidate.kind === move.kind && candidate.personId === move.personId,
-    ) ?? -1
-  if (!week || index === -1 || network.nodes !== nodes || network.edges !== edges) return null
+  return {
+    nodes: nodes.map((node) =>
+      node.id === personId && (node.lastContact ?? "") < contact.date
+        ? { ...node, lastContact: contact.date }
+        : node,
+    ),
+    plan: { ...plan, replies: addContact(plan.replies, personId, contact) },
+  }
+}
+
+export function forgetContact(plan: Plan, personId: string, contact: Contact): Plan {
+  const log = (plan.replies[personId] ?? []).filter((candidate) => candidate !== contact)
+  const others = Object.entries(plan.replies).filter(([id]) => id !== personId)
 
   return {
-    ...revertMoveOutcome(network, before),
-    plan: {
-      ...plan,
-      week: {
-        ...week,
-        moves: week.moves.map((candidate, at) => (at === index ? move : candidate)),
-      },
-      replies: before.replies,
-    },
+    ...plan,
+    replies: Object.fromEntries(log.length ? [...others, [personId, log]] : others),
   }
+}
+
+export function reviseContact<N extends GraphNode>(
+  plan: Plan,
+  nodes: N[],
+  personId: string,
+  previous: Contact,
+  next: Contact,
+) {
+  return logContact(forgetContact(plan, personId, previous), nodes, personId, next)
 }
 
 export function forgetPerson(plan: Plan, personId: string): Plan {

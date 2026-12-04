@@ -78,15 +78,15 @@ export function ActPanel() {
   }, [setHighlight])
 
   const recordOutcome = (index: number, outcome: MoveOutcome) => {
-    const resolution = completeMove(index, outcome, week.today)
+    const checkpoint = completeMove(index, outcome, week.today)
     setSelectedKey(null)
-    if (!resolution) return
+    if (!checkpoint) return
 
     toast(t("recorded"), {
       action: {
         label: t("undo"),
         onClick: () => {
-          if (!undoMove(resolution)) toast(t("undoUnavailable"))
+          if (!undoMove(checkpoint)) toast(t("undoUnavailable"))
         },
       },
     })

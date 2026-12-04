@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 
 import { GraphCanvas } from "@/components/graph/canvas"
+import { useBackupReminder } from "@/components/graph/use-graph-files"
+import { useHistoryShortcuts } from "@/components/graph/use-history-shortcuts"
 import { usePlanSync } from "@/components/graph/use-plan-sync"
 import { DockedInspector } from "@/components/inspector/docked-inspector"
 import { TopBar } from "@/components/top-bar"
@@ -33,6 +35,8 @@ export function GraphWorkspace({ fallbackGraph }: GraphWorkspaceProps) {
   const persistenceIssue = useGraphStore((state) => state.persistenceIssue)
   const clearPersistenceIssue = useGraphStore((state) => state.clearPersistenceIssue)
   usePlanSync()
+  useHistoryShortcuts()
+  useBackupReminder()
 
   useEffect(() => {
     useGraphStore.getState().loadGraph(fallbackGraph)

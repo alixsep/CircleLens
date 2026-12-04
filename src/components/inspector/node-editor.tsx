@@ -1,17 +1,23 @@
 import { useTranslations } from "next-intl"
 
-import { Plus, Trash2 } from "lucide-react"
+import { Crosshair, History, Plus, Trash2 } from "lucide-react"
 
+import { useFocusOn } from "@/components/focus/use-focus"
 import { Button } from "@/components/ui/button"
 import { ConfirmableButton } from "@/components/ui/confirmable-button"
 import { SliderField } from "@/components/ui/slider-field"
-import { TextInput } from "@/components/ui/text-input"
+import { TextArea, TextInput } from "@/components/ui/text-input"
 import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
-import { getOppositeNodeId, ME_NODE_ID, NODE_METRIC_RANGES } from "@/lib/graph/structure"
+import {
+  getOppositeNodeId,
+  ME_NODE_ID,
+  NODE_METRIC_RANGES,
+  NODE_NOTE_LENGTH,
+} from "@/lib/graph/structure"
 import { useGraphStore } from "@/store/use-graph-store"
+import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import { ConnectionCard } from "./connection-card"
-import { ContactField } from "./contact-field"
 import { InspectorFooter, InspectorGrid, InspectorSection } from "./inspector-shell"
 
 import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
@@ -23,14 +29,13 @@ type NodeEditorProps = {
   store: GraphState
 }
 
-/**
- * Selection inspector for editing a node's label, attributes, connections, and
- * delete action.
- */
+/** Selection inspector for a person's name, notes, estimates, and connections. */
 export const NodeEditor: FC<NodeEditorProps> = ({ node, store }) => {
   const actionsT = useTranslations("Actions")
   const graphT = useTranslations("Graph")
   const connectingMode = useGraphStore((state) => state.connectingMode)
+  const openHistory = useWorkspaceStore((state) => state.openHistory)
+  const focusOn = useFocusOn()
   const getConnectionTarget = (edge: GraphEdge) => {
     const targetId = getOppositeNodeId(edge, node.id)
 
@@ -62,17 +67,36 @@ export const NodeEditor: FC<NodeEditorProps> = ({ node, store }) => {
           placeholder={graphT("nodeName")}
           spellCheck="false"
         />
-        <p className="text-text-muted text-app-xs mt-2 leading-relaxed">
-          {graphT("personEditorHelp")}
-        </p>
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <Button icon={<History size={12} />} onClick={openHistory}>
+            {actionsT("history")}
+          </Button>
+          <Button
+            className="disabled:text-text-muted disabled:hover:bg-shade-2 disabled:cursor-default"
+            icon={<Crosshair size={12} />}
+            disabled={node.id === ME_NODE_ID}
+            onClick={() => focusOn(node)}
+          >
+            {actionsT("focus")}
+          </Button>
+        </div>
         {node.id !== ME_NODE_ID && (
           <>
-            <div className="text-text-muted text-app-sm tracking-control mt-3 mb-1 uppercase">
-              {graphT("lastContact")}
-            </div>
-            <ContactField
-              value={node.lastContact}
-              onChange={(lastContact) => store.updateNode(node.id, { lastContact })}
+            <label
+              htmlFor="person-note"
+              className="text-text-muted text-app-sm tracking-control mt-3 mb-1 uppercase"
+            >
+              {graphT("notes")}
+            </label>
+            <TextArea
+              id="person-note"
+              className="@inspector:min-h-0 min-h-20 w-full flex-1"
+              value={node.note ?? ""}
+              maxLength={NODE_NOTE_LENGTH}
+              placeholder={graphT("notesPlaceholder")}
+              onChange={(event) =>
+                store.updateNode(node.id, { note: event.target.value || undefined })
+              }
             />
             <InspectorFooter>
               <ConfirmableButton

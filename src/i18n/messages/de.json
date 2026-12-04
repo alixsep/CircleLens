@@ -53,7 +53,23 @@
     "quickGuideFocusBody": "Wähle jemanden, den du erreichen willst. CircleLens findet die wärmsten Wege über Menschen, die du kennst, und setzt den nächsten Schritt jedes Weges an die Spitze deines Wochenplans.",
     "quickGuideControlsTitle": "Canvas-Steuerung",
     "quickGuideControls": "Ziehen zum Verschieben · scrollen oder pinch-zoomen · Person oder Linie auswählen, um sie zu bearbeiten.",
-    "quickGuideCaveat": "Das sind eigene Schätzungen und Gesprächsimpulse – kein Beleg für Absicht, Zustimmung oder Verpflichtung."
+    "quickGuideCaveat": "Das sind eigene Schätzungen und Gesprächsimpulse – kein Beleg für Absicht, Zustimmung oder Verpflichtung.",
+    "sampleTitle": "Neu hier?",
+    "sampleBody": "Erkunde ein Beispielnetzwerk mit elf Personen, bevor du dein eigenes anlegst.",
+    "sampleButton": "Beispiel ansehen",
+    "samplePeople": {
+      "nina": "Lena Schmidt",
+      "kenji": "Jonas Weber",
+      "amara": "Mia Fischer",
+      "sara": "Sara Wagner",
+      "lucas": "Lukas Becker",
+      "arash": "Felix Hoffmann",
+      "omar": "Paul Richter",
+      "elena": "Anna Koch",
+      "zoe": "Clara Wolf",
+      "daniel": "David Braun",
+      "mina": "Emma Keller"
+    }
   },
   "LoadingSplash": {
     "ariaLabel": "CircleLens wird geladen",
@@ -89,6 +105,7 @@
     "analysis": "Netzwerkanalyse",
     "nothingSelected": "Person oder Beziehung auswählen",
     "act": "Wochenplan",
+    "history": "Kontaktverlauf",
     "dockLabel": "Panelposition",
     "docks": {
       "bottom": "Unten",
@@ -109,9 +126,10 @@
     "edgeStrength": "Stärke",
     "unknownNode": "Unbekannt",
     "newNode": "Neue Person",
-    "personEditorHelp": "Nutze einen vertrauten Namen. Schätzungen bleiben in diesem Browser.",
     "currentEstimates": "Aktuelle Schätzungen",
     "lastContact": "Letzter Kontakt",
+    "notes": "Notizen",
+    "notesPlaceholder": "Alles, was du dir merken willst. Bleibt in diesem Browser.",
     "contactToday": "Heute",
     "contactUnlogged": "Kein Kontakt erfasst",
     "initialNodes": {
@@ -138,6 +156,25 @@
       "solidStandardTie": "Durchgezogen (Normale Bindung)",
       "solidMediumStrongTie": "Mittelstark (Starke Bindung)",
       "solidThickInnerCircle": "Dick durchgezogen (Engster Kreis)"
+    },
+    "noContacts": "Noch nichts eingetragen. Notiere, was passiert ist, und wähle, wie die Person reagiert hat.",
+    "contactNote": "Was ist passiert?",
+    "contactDate": "Datum",
+    "logAs": "Eintragen: {outcome}",
+    "editContact": "Bearbeiten",
+    "forgetContact": "Aus dem Verlauf entfernen",
+    "everyone": "Alle",
+    "contactCount": "{count, plural, =0 {Nichts erfasst} one {# Kontakt} other {# Kontakte}}",
+    "pickPerson": "Wähle jemanden auf der Karte, um einen Kontakt zu erfassen oder festzulegen, wann ihr zuletzt gesprochen habt.",
+    "logContact": "Kontakt erfassen",
+    "contactKinds": {
+      "keep": "Gemeldet",
+      "give": "Zuerst gegeben",
+      "ask": "Gefragt",
+      "revive": "Wieder verbunden",
+      "introduce": "Vorgestellt",
+      "broker": "Vermittelt",
+      "letGo": "Zurückgezogen"
     }
   },
   "Errors": {
@@ -157,15 +194,20 @@
     "invalidSavedGraphPreserved": "Gespeicherte Daten waren ungültig. Sie wurden zur Wiederherstellung bewahrt und ein sauberer Startgraph geöffnet.",
     "recoveredBackup": "Die letzte gültige Sicherung wurde wiederhergestellt. Beschädigte Daten wurden separat bewahrt.",
     "storageUnavailable": "Der Browserspeicher ist nicht verfügbar. Änderungen können derzeit nicht gespeichert werden.",
-    "saveFailed": "Speichern fehlgeschlagen. Der aktuelle Graph bleibt geöffnet; automatisches Speichern ist pausiert."
+    "saveFailed": "Speichern fehlgeschlagen. Der aktuelle Graph bleibt geöffnet; automatisches Speichern ist pausiert.",
+    "sampleLoaded": "Beispielnetzwerk geladen",
+    "backupDue": "Dein Netzwerk existiert nur in diesem Browser. Exportiere eine Sicherung, um es zu schützen."
   },
   "Actions": {
     "export": "Exportieren",
     "import": "Importieren",
     "saveLayout": "Aktuelles Layout speichern",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
     "resetView": "Ansicht zentrieren",
     "analyze": "Analysieren",
     "act": "Handeln",
+    "history": "Verlauf",
     "addPerson": "Person hinzufügen",
     "addPersonHere": "Person hier hinzufügen",
     "inspectPerson": "{person} ansehen",
@@ -179,7 +221,9 @@
     "backToGuide": "Zurück zur Kurzanleitung",
     "delete": "Löschen",
     "focus": "Fokus",
-    "focusOn": "Auf {person} fokussieren"
+    "focusOn": "Auf {person} fokussieren",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen"
   },
   "Analysis": {
     "title": "Entscheidungsperspektiven",
@@ -309,7 +353,7 @@
     "next": "Nächster Schritt: {step}",
     "talkedToday": "Heute mit {person} gesprochen",
     "exit": "Fokus beenden",
-    "empty": "Wähle eine Person, die du erreichen willst. Klicke sie auf der Karte mit rechts an oder halte sie auf einem Touchscreen gedrückt und wähle Fokussieren.",
+    "empty": "Wähle eine Person, die du erreichen willst. Wähle sie aus und tippe auf Fokus, oder finde sie in der Suche und wähle das Fadenkreuz. Auf der Karte kannst du sie auch mit rechts anklicken oder auf einem Touchscreen gedrückt halten und Fokussieren wählen.",
     "noRoute": "Noch verbindet dich niemand, den du kennst, mit {person}. Verknüpfe die Person mit denen, die sie kennen, dann erscheint hier der wärmste Weg.",
     "reached": "Du bist mit {person} verbunden. Dein Wochenplan hält die Beziehung ab jetzt warm.",
     "routeList": "Wege zu {person}"
