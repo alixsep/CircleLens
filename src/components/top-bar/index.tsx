@@ -4,6 +4,8 @@ import { useLocale, useTranslations } from "next-intl"
 
 import {
   BarChart3,
+  BookUser,
+  Contact,
   Crosshair,
   Download,
   History,
@@ -11,6 +13,7 @@ import {
   LayoutGrid,
   ListChecks,
   Menu,
+  MonitorDown,
   PanelBottom,
   PanelLeft,
   PanelRight,
@@ -23,10 +26,12 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { ContactImportDialog } from "@/components/contacts/contact-import-dialog"
 import { useGraphFiles } from "@/components/graph/use-graph-files"
 import { getHistoryShortcuts } from "@/components/graph/use-history-shortcuts"
 import { CircleLensIcon } from "@/components/top-bar/circlelens-icon"
 import { PersonSearch } from "@/components/top-bar/person-search"
+import { useInstallPrompt } from "@/components/top-bar/use-install-prompt"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -103,7 +108,17 @@ export function TopBar() {
   const graphT = useTranslations("Graph")
   const pathname = usePathname()
   const router = useRouter()
-  const { fileInputRef, exportGraph, importGraph } = useGraphFiles()
+  const {
+    fileInputRef,
+    contactInputRef,
+    contactImport,
+    closeContactImport,
+    exportGraph,
+    importGraph,
+    exportContacts,
+    importContacts,
+  } = useGraphFiles()
+  const installApp = useInstallPrompt()
   const openView = useWorkspaceStore((state) => state.openView)
   const inspectorDock = useWorkspaceStore((state) => state.inspectorDock)
   const setInspectorDock = useWorkspaceStore((state) => state.setInspectorDock)
@@ -201,6 +216,18 @@ export function TopBar() {
                 <Download className="size-3.5" /> {actionsT("export")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => contactInputRef.current?.click()}>
+                <BookUser className="size-3.5" /> {actionsT("importContacts")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={exportContacts}>
+                <Contact className="size-3.5" /> {actionsT("exportContacts")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {installApp && (
+                <DropdownMenuItem onSelect={installApp}>
+                  <MonitorDown className="size-3.5" /> {actionsT("installApp")}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuLabel>CircleLens v{packageJson.version}</DropdownMenuLabel>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -312,6 +339,14 @@ export function TopBar() {
           accept=".json,application/json"
           onChange={importGraph}
         />
+        <input
+          ref={contactInputRef}
+          type="file"
+          className="hidden"
+          accept=".vcf,.vcard,.csv,text/vcard,text/x-vcard,text/csv"
+          onChange={importContacts}
+        />
+        {contactImport && <ContactImportDialog {...contactImport} onClose={closeContactImport} />}
       </div>
     </header>
   )

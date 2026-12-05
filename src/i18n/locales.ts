@@ -27,6 +27,19 @@ export const LOCALE_NAMES = {
   ja: "日本語",
 } as const satisfies Record<AppLocale, string>
 
+export const LEGACY_ENCODINGS = {
+  en: "windows-1252",
+  fr: "windows-1252",
+  es: "windows-1252",
+  de: "windows-1252",
+  pt: "windows-1252",
+  ja: "shift_jis",
+  zh: "gbk",
+  hi: "windows-1252",
+  ar: "windows-1256",
+  fa: "windows-1256",
+} as const satisfies Record<AppLocale, string>
+
 export function getLocaleDirection(locale: AppLocale) {
   return (RTL_LOCALES as readonly AppLocale[]).includes(locale) ? "rtl" : "ltr"
 }

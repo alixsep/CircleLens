@@ -9,6 +9,7 @@ import { GraphCanvas } from "@/components/graph/canvas"
 import { useBackupReminder } from "@/components/graph/use-graph-files"
 import { useHistoryShortcuts } from "@/components/graph/use-history-shortcuts"
 import { usePlanSync } from "@/components/graph/use-plan-sync"
+import { useServiceWorker } from "@/components/graph/use-service-worker"
 import { DockedInspector } from "@/components/inspector/docked-inspector"
 import { TopBar } from "@/components/top-bar"
 import { Toaster } from "@/components/ui/sonner"
@@ -25,6 +26,7 @@ export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) 
   usePlanSync()
   useHistoryShortcuts()
   useBackupReminder()
+  useServiceWorker()
 
   useEffect(() => {
     useGraphStore.getState().loadGraph(fallbackGraph)

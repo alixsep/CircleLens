@@ -94,6 +94,17 @@ describe("planMoves", () => {
     ])
   })
 
+  it("leads with the check-ins you scheduled once they come due, most overdue first", () => {
+    const cadences: Record<string, number> = { n5: 1, n6: 7, n2: 365 }
+    const scheduled = nodes.map((person) => ({ ...person, cadence: cadences[person.id] }))
+
+    expect(planMoves(analyze({ nodes: scheduled }), 3, [])).toEqual([
+      { kind: "keep", personId: "n5" },
+      { kind: "keep", personId: "n6" },
+      { kind: "ask", personId: "n3" },
+    ])
+  })
+
   it("respects the requested count and people already in the week", () => {
     expect(planMoves(analyze(), 2, ["n2"])).toEqual([
       { kind: "ask", personId: "n3" },

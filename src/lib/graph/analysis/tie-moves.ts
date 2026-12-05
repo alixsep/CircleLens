@@ -1,3 +1,4 @@
+import { rankBy } from "./context"
 import { isEngaged } from "./strategy"
 import { ANALYSIS_THRESHOLDS } from "./types"
 
@@ -17,6 +18,16 @@ export function findKeepMoves({ ties }: AnalysisContext): MoveCandidate[] {
       move: { kind: "keep", personId: tie.person.id },
       score: (tie.value * Math.min(tie.overdue, 2)) / 2,
     }))
+}
+
+export function findDueCheckIns({ ties }: AnalysisContext): MoveCandidate[] {
+  const due = ties.filter((tie) => tie.person.cadence && tie.overdue >= 1)
+
+  return rankBy(
+    due,
+    (tie) => tie.overdue,
+    (tie) => tie.person,
+  ).map((tie) => ({ move: { kind: "keep", personId: tie.person.id }, score: tie.overdue }))
 }
 
 export function findGiveMoves({ ties }: AnalysisContext): MoveCandidate[] {

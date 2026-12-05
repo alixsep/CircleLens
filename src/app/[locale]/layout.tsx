@@ -5,17 +5,20 @@ import { notFound } from "next/navigation"
 import { LoadingSplashGate } from "@/components/loading-splash/gate"
 import { getLocaleDirection } from "@/i18n/locales"
 import { routing } from "@/i18n/routing"
+import { BASE_PATH } from "@/lib/base-path"
 import { fontVariables } from "@/lib/fonts"
 import { LOADING_HINT_KEYS } from "@/lib/loading-splash/splash-screen"
 
 import type { LoadingSplashCopy } from "@/lib/loading-splash/splash-screen"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 
 type LocaleLayoutProps = {
   children: ReactNode
   params: Promise<{ locale: string }>
 }
+
+export const viewport: Viewport = { themeColor: "#191919" }
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -35,6 +38,8 @@ export async function generateMetadata({
   return {
     title: t("metadata.title"),
     description: t("metadata.description"),
+    manifest: `${BASE_PATH}/${locale}/manifest.webmanifest`,
+    appleWebApp: { title: t("metadata.title"), statusBarStyle: "black" },
   }
 }
 

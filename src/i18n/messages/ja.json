@@ -20,7 +20,7 @@
     "quickGuideVisualPerson": "人物",
     "quickGuideVisualCaption": "人物、つながり、周囲の文脈を一緒に見えるようにします。",
     "quickGuideMapTitle": "1. つながりをマップする",
-    "quickGuideMapBody": "知っている人物を追加してつなぎ、知人から身近な輪まで関係の強さを設定します。",
+    "quickGuideMapBody": "知っている人物を追加するか連絡先から読み込み、つないで、知人から身近な輪まで関係の強さを設定します。",
     "quickGuideMetricsTitle": "2. 3つの結果を推定する",
     "quickGuideMetricsBody": "固定された人物像ではなく、現在のプロフィールを0〜5で推定します。",
     "quickGuideMetrics": {
@@ -114,7 +114,7 @@
     },
     "focus": "フォーカス",
     "actions": "アクション",
-    "search": "人を検索",
+    "search": "人やメモを検索",
     "noMatches": "該当する人がいません"
   },
   "Graph": {
@@ -130,8 +130,21 @@
     "lastContact": "最後の連絡",
     "notes": "メモ",
     "notesPlaceholder": "覚えておきたいこと。このブラウザ内にだけ保存されます。",
+    "contactDetails": "連絡先",
     "contactToday": "今日",
     "contactUnlogged": "連絡の記録なし",
+    "keepInTouch": "連絡の頻度",
+    "cadences": {
+      "auto": "自動",
+      "weekly": "毎週",
+      "biweekly": "2週間ごと",
+      "monthly": "毎月",
+      "quarterly": "3か月ごと",
+      "halfYearly": "6か月ごと",
+      "yearly": "毎年"
+    },
+    "dueTitle": "連絡のタイミング",
+    "overdue": "{days, plural, =0 {今日が目安} other {#日超過}}",
     "initialNodes": {
       "me": "自分",
       "targetA": "連絡先 A",
@@ -179,13 +192,15 @@
   },
   "Errors": {
     "invalidGraphFileFormat": "グラフファイルの形式が無効です",
-    "graphFileTooLarge": "グラフファイルが大きすぎます",
-    "graphFileReadFailed": "グラフファイルを読み取れませんでした"
+    "fileTooLarge": "ファイルが大きすぎます",
+    "fileReadFailed": "ファイルを読み取れませんでした",
+    "noContactsFound": "このファイルには名前のある連絡先がありません"
   },
   "Notifications": {
     "saved": "グラフと現在の配置を保存しました",
     "exported": "グラフを書き出しました",
     "imported": "グラフを読み込みました",
+    "contactsExported": "連絡先を書き出しました",
     "personAdded": "新しい人物を追加しました",
     "viewReset": "表示を中央に戻しました",
     "relationshipAdded": "関係を追加しました",
@@ -196,11 +211,14 @@
     "storageUnavailable": "ブラウザストレージを利用できません。現在は変更を保存できません。",
     "saveFailed": "保存に失敗しました。現在のグラフは開いたまま、自動保存を一時停止しました。",
     "sampleLoaded": "サンプルネットワークを読み込みました",
-    "backupDue": "ネットワークはこのブラウザにしか保存されていません。バックアップをエクスポートしておきましょう。"
+    "backupDue": "ネットワークはこのブラウザにしか保存されていません。バックアップをエクスポートしておきましょう。",
+    "updateReady": "CircleLensの新しいバージョンを利用できます"
   },
   "Actions": {
     "export": "書き出す",
     "import": "読み込む",
+    "importContacts": "連絡先を読み込む",
+    "exportContacts": "連絡先を書き出す",
     "saveLayout": "現在の配置を保存",
     "save": "保存",
     "cancel": "キャンセル",
@@ -223,7 +241,9 @@
     "focus": "フォーカス",
     "focusOn": "{person}にフォーカス",
     "undo": "元に戻す",
-    "redo": "やり直す"
+    "redo": "やり直す",
+    "installApp": "アプリをインストール",
+    "reload": "再読み込み"
   },
   "Analysis": {
     "title": "意思決定レンズ",
@@ -331,7 +351,8 @@
       "reciprocated": "前回は温かい反応",
       "secondChance": "一度冷たい反応、もう一度",
       "coldTwice": "2回続けて冷たい反応",
-      "toward": "{value}へ"
+      "toward": "{value}へ",
+      "every": "{value, plural, other {#日ごと}}"
     },
     "outcomes": {
       "warm": "温かい反応",
@@ -357,5 +378,20 @@
     "noRoute": "{person}につながる知り合いはまだいません。その人を知っている人と結ぶと、最も温かいルートがここに表示されます。",
     "reached": "{person}とつながっています。ここからは週間プランが関係を温かく保ちます。",
     "routeList": "{person}へのルート"
+  },
+  "Contacts": {
+    "title": "連絡先を読み込む",
+    "description": "マップに載せる人を選んでください。新しい人はあなたの周りに知人として加わります。すでにマップにいる人は位置を保ったまま、新しい電話番号やメールが追加されます。",
+    "counts": "新規 {fresh, number} 人 · マップ上 {linked, number} 人",
+    "skipped": "読み取れない・名前なし {count, number} 件",
+    "search": "連絡先を検索",
+    "selectShown": "表示中をすべて選択",
+    "narrowToSelect": "{limit, number}人以下に絞り込むとまとめて選択できます",
+    "selected": "{count, number}人を選択",
+    "full": "マップに入れられるのは{limit, number}人までです。",
+    "allLinked": "このファイルの全員がすでにマップにいます。電話番号とメールを更新します。",
+    "confirm": "{count, plural, =0 {情報を更新} other {#人を追加}}",
+    "added": "{count, plural, other {#人をあなたの周りに追加しました}}",
+    "updated": "連絡先情報を更新しました"
   }
 }

@@ -143,6 +143,23 @@ describe("useGraphStore", () => {
     })
   })
 
+  describe("contacts", () => {
+    it("imports chosen contacts as one undo step and skips imports that change nothing", () => {
+      load()
+      const cards = ["Cy", "Dee"].map((name) => ({ name, phones: [], emails: [] }))
+      store().importContacts([], cards)
+
+      expect(store().nodes.map(({ label }) => label)).toEqual(["Me", "Ana", "Ben", "Cy", "Dee"])
+      expect(store().past).toHaveLength(1)
+
+      store().importContacts([{ card: cards[0], personId: "n4" }], [])
+      expect(store().past).toHaveLength(1)
+
+      store().undo()
+      expect(store().nodes).toHaveLength(3)
+    })
+  })
+
   describe("history", () => {
     it("merges a quick run of edits to one field into a single undo step", () => {
       load()

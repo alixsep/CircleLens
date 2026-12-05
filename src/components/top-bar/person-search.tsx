@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 
-import { Crosshair, Search } from "lucide-react"
+import { Crosshair, History, Search, StickyNote } from "lucide-react"
 
 import { useFocusOn } from "@/components/focus/use-focus"
 import { MiniNodeVisual } from "@/components/graph/mini-node-visual"
@@ -15,13 +15,35 @@ import { cn } from "@/lib/utils"
 import { useGraphStore } from "@/store/use-graph-store"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
-import type { GraphNode } from "@/lib/graph/structure"
+import type { SearchHit } from "@/lib/graph/search"
+import type { GraphNode, GraphRuntimeNode } from "@/lib/graph/structure"
 import type { KeyboardEvent } from "react"
+
+const EXCERPT_ICONS = { note: StickyNote, history: History }
+
+function Excerpt({ hit }: { hit: SearchHit<GraphNode> }) {
+  if (!hit.excerpt || hit.field === "name") return null
+
+  const Icon = EXCERPT_ICONS[hit.field]
+  const { before, match, after } = hit.excerpt
+
+  return (
+    <span className="text-text-muted text-app-xs flex min-w-0 items-center gap-1">
+      <Icon className="size-3 shrink-0" aria-hidden="true" />
+      <bdi className="truncate">
+        {before}
+        <mark className="text-text-main bg-transparent font-semibold">{match}</mark>
+        {after}
+      </bdi>
+    </span>
+  )
+}
 
 export function PersonSearch() {
   const t = useTranslations("Navigation")
   const actionsT = useTranslations("Actions")
   const nodes = useGraphStore((state) => state.nodes)
+  const replies = useGraphStore((state) => state.plan.replies)
   const revealNode = useGraphStore((state) => state.revealNode)
   const openView = useWorkspaceStore((state) => state.openView)
   const focusOn = useFocusOn()
@@ -30,8 +52,8 @@ export function PersonSearch() {
   const [query, setQuery] = useState("")
   const [isFocused, setIsFocused] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
-  const results = useMemo(() => searchPeople(nodes, query), [nodes, query])
-  const activePerson = results.at(activeIndex)
+  const results = useMemo(() => searchPeople(nodes, replies, query), [nodes, replies, query])
+  const activeHit = results.at(activeIndex)
   const isOpen = isFocused && query.trim() !== ""
 
   useEffect(() => {
@@ -51,9 +73,9 @@ export function PersonSearch() {
     inputRef.current?.blur()
   }
 
-  const reveal = (person: GraphNode) => {
+  const reveal = ({ person, field }: SearchHit<GraphRuntimeNode>) => {
     revealNode(person.id)
-    openView("selection")
+    openView(field === "history" ? "history" : "selection")
     close()
   }
 
@@ -70,9 +92,9 @@ export function PersonSearch() {
     if (step && results.length) {
       event.preventDefault()
       setActiveIndex((index) => (index + step + results.length) % results.length)
-    } else if (event.key === "Enter" && activePerson) {
-      if (event.shiftKey) focus(activePerson)
-      else reveal(activePerson)
+    } else if (event.key === "Enter" && activeHit) {
+      if (event.shiftKey) focus(activeHit.person)
+      else reveal(activeHit)
     } else if (event.key === "Escape") {
       close()
     }
@@ -94,7 +116,7 @@ export function PersonSearch() {
             aria-expanded={isOpen}
             aria-controls={listId}
             aria-autocomplete="list"
-            aria-activedescendant={activePerson && `${listId}-${activePerson.id}`}
+            aria-activedescendant={activeHit && `${listId}-${activeHit.person.id}`}
             placeholder={t("search")}
             value={query}
             className="text-text-main text-app-sm placeholder:text-text-muted size-full rounded-lg bg-transparent ps-7 pe-2 outline-none max-sm:not-focus:placeholder:text-transparent [&::-webkit-search-cancel-button]:hidden"
@@ -110,44 +132,51 @@ export function PersonSearch() {
       </PopoverAnchor>
       <PopoverContent
         align="end"
-        className="w-56 min-w-(--radix-popover-trigger-width) p-1.5 ring-0"
+        className="w-64 min-w-(--radix-popover-trigger-width) p-1.5 ring-0"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         {results.length ? (
           <ul id={listId} role="listbox" aria-label={t("search")}>
-            {results.map((person, index) => (
-              <li
-                key={person.id}
-                id={`${listId}-${person.id}`}
-                role="option"
-                aria-selected={index === activeIndex}
-                className={cn(
-                  "group/option text-app-sm flex h-8 cursor-pointer items-center gap-2 rounded-lg ps-2.5 pe-1",
-                  index === activeIndex && "bg-shade-2",
-                )}
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => reveal(person)}
-              >
-                <MiniNodeVisual node={person} className="size-4 shrink-0" />
-                <span className="flex-1 truncate">{person.label}</span>
-                {person.id !== ME_NODE_ID && (
-                  <IconButton
-                    icon={Crosshair}
-                    iconClassName="size-3.5"
-                    label={actionsT("focusOn", { person: person.label })}
-                    tabIndex={-1}
-                    aria-keyshortcuts="Shift+Enter"
-                    className="size-6 rounded-md opacity-0 transition-[opacity,color,background-color] group-aria-selected/option:opacity-100"
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      focus(person)
-                    }}
-                  />
-                )}
-              </li>
-            ))}
+            {results.map((hit, index) => {
+              const { person } = hit
+
+              return (
+                <li
+                  key={person.id}
+                  id={`${listId}-${person.id}`}
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  className={cn(
+                    "group/option text-app-sm flex min-h-8 cursor-pointer items-center gap-2 rounded-lg py-1 ps-2.5 pe-1",
+                    index === activeIndex && "bg-shade-2",
+                  )}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => reveal(hit)}
+                >
+                  <MiniNodeVisual node={person} className="size-4 shrink-0" />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate">{person.label}</span>
+                    <Excerpt hit={hit} />
+                  </span>
+                  {person.id !== ME_NODE_ID && (
+                    <IconButton
+                      icon={Crosshair}
+                      iconClassName="size-3.5"
+                      label={actionsT("focusOn", { person: person.label })}
+                      tabIndex={-1}
+                      aria-keyshortcuts="Shift+Enter"
+                      className="size-6 rounded-md opacity-0 transition-[opacity,color,background-color] group-aria-selected/option:opacity-100"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        focus(person)
+                      }}
+                    />
+                  )}
+                </li>
+              )
+            })}
           </ul>
         ) : (
           <p id={listId} className="text-text-muted text-app-sm px-2.5 py-2">

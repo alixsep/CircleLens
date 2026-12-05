@@ -1,12 +1,20 @@
 import { useTranslations } from "next-intl"
 
-import { Crosshair, History, Plus, Trash2 } from "lucide-react"
+import { Contact, Crosshair, History, Mail, Phone, Plus, Trash2 } from "lucide-react"
 
 import { useFocusOn } from "@/components/focus/use-focus"
 import { Button } from "@/components/ui/button"
 import { ConfirmableButton } from "@/components/ui/confirmable-button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { SliderField } from "@/components/ui/slider-field"
 import { TextArea, TextInput } from "@/components/ui/text-input"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { useDirection } from "@/i18n/use-direction"
 import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
 import {
   getOppositeNodeId,
@@ -21,6 +29,42 @@ import { ConnectionCard } from "./connection-card"
 import { InspectorFooter, InspectorGrid, InspectorSection, SectionLabel } from "./inspector-shell"
 
 import type { GraphRuntimeNode } from "@/lib/graph/structure"
+
+function ContactMenu({ node }: { node: GraphRuntimeNode }) {
+  const t = useTranslations("Graph")
+  const direction = useDirection()
+  const links = [
+    ...(node.phones ?? []).map((value) => ({ value, href: `tel:${value}`, icon: Phone })),
+    ...(node.emails ?? []).map((value) => ({ value, href: `mailto:${value}`, icon: Mail })),
+  ]
+  if (links.length === 0) return null
+
+  return (
+    <DropdownMenu dir={direction}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger
+            aria-label={t("contactDetails")}
+            className="bg-shade-2 hover:bg-shade-3 data-[state=open]:bg-shade-3 text-text-muted hover:text-text-main data-[state=open]:text-text-main flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors"
+          >
+            <Contact className="size-4" aria-hidden="true" />
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{t("contactDetails")}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end">
+        {links.map(({ value, href, icon: Icon }) => (
+          <DropdownMenuItem key={href} asChild>
+            <a href={href}>
+              <Icon className="text-text-muted size-3.5 shrink-0" aria-hidden="true" />
+              <bdi dir="ltr">{value}</bdi>
+            </a>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 const METRICS = [
   { metric: "W", label: "attributes.wealth" },
@@ -54,14 +98,17 @@ export function NodeEditor({ node }: { node: GraphRuntimeNode }) {
     <InspectorGrid className="@inspector:h-62 @inspector:grid-cols-3">
       <InspectorSection className="flex min-h-0 flex-col">
         <SectionLabel>{t("nodeName")}</SectionLabel>
-        <TextInput
-          type="text"
-          className="w-full"
-          value={node.label}
-          placeholder={t("nodeName")}
-          spellCheck="false"
-          onChange={(event) => updateNode(node.id, { label: event.target.value })}
-        />
+        <div className="flex gap-1.5">
+          <TextInput
+            type="text"
+            className="w-full min-w-0"
+            value={node.label}
+            placeholder={t("nodeName")}
+            spellCheck="false"
+            onChange={(event) => updateNode(node.id, { label: event.target.value })}
+          />
+          <ContactMenu node={node} />
+        </div>
         <div className="mt-2 grid grid-cols-2 gap-1.5">
           <Button icon={<History size={12} />} onClick={() => openView("history")}>
             {actionsT("history")}

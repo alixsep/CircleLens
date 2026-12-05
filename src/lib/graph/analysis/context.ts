@@ -23,6 +23,7 @@ export type Tie = {
   fit: number
   given: number
   received: number
+  cadence: number
   overdue: number
   daysSinceContact?: number
   stance?: Stance
@@ -192,12 +193,13 @@ function createTies(
     const daysSinceContact = person.lastContact
       ? getDaysBetween(person.lastContact, today)
       : undefined
-    const overdue =
-      (daysSinceContact ?? CONTACT_CADENCE_DAYS[edge.type]) / CONTACT_CADENCE_DAYS[edge.type]
+    const cadence = person.cadence ?? CONTACT_CADENCE_DAYS[edge.type]
+    const overdue = (daysSinceContact ?? cadence) / cadence
 
     return {
       edge,
       person,
+      cadence,
       fit: fit.get(nodeId) ?? 0,
       given: getFeeling(edge, ME_NODE_ID),
       received: getFeeling(edge, nodeId),

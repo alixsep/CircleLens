@@ -20,7 +20,7 @@
     "quickGuideVisualPerson": "人物",
     "quickGuideVisualCaption": "让人物、关系和周围背景同时保持可见。",
     "quickGuideMapTitle": "1. 建立你的圈子",
-    "quickGuideMapBody": "添加你认识的人，连接他们，并把每段关系从认识到核心圈进行标记。",
+    "quickGuideMapBody": "添加你认识的人或从通讯录导入，连接他们，并把每段关系从认识到核心圈进行标记。",
     "quickGuideMetricsTitle": "2. 估计三个结果",
     "quickGuideMetricsBody": "用 0–5 估计当前状态，不要把它当成固定身份。",
     "quickGuideMetrics": {
@@ -114,7 +114,7 @@
     },
     "focus": "聚焦",
     "actions": "操作",
-    "search": "搜索联系人",
+    "search": "搜索联系人和备注",
     "noMatches": "没有匹配的人"
   },
   "Graph": {
@@ -130,8 +130,21 @@
     "lastContact": "上次联系",
     "notes": "备注",
     "notesPlaceholder": "值得记住的事。仅保存在此浏览器中。",
+    "contactDetails": "联系方式",
     "contactToday": "今天",
     "contactUnlogged": "未记录联系",
+    "keepInTouch": "联系频率",
+    "cadences": {
+      "auto": "自动",
+      "weekly": "每周",
+      "biweekly": "每两周",
+      "monthly": "每月",
+      "quarterly": "每三个月",
+      "halfYearly": "每半年",
+      "yearly": "每年"
+    },
+    "dueTitle": "该联系了",
+    "overdue": "{days, plural, =0 {今天到期} other {已超期 # 天}}",
     "initialNodes": {
       "me": "我",
       "targetA": "联系人 A",
@@ -179,13 +192,15 @@
   },
   "Errors": {
     "invalidGraphFileFormat": "图谱文件格式无效",
-    "graphFileTooLarge": "图谱文件过大",
-    "graphFileReadFailed": "无法读取图谱文件"
+    "fileTooLarge": "文件过大",
+    "fileReadFailed": "无法读取文件",
+    "noContactsFound": "此文件中没有带姓名的联系人"
   },
   "Notifications": {
     "saved": "已保存图谱和当前布局",
     "exported": "已导出图谱",
     "imported": "已导入图谱",
+    "contactsExported": "已导出联系人",
     "personAdded": "已添加新人物",
     "viewReset": "视图已居中",
     "relationshipAdded": "已添加关系",
@@ -196,11 +211,14 @@
     "storageUnavailable": "浏览器存储不可用，目前无法保存更改。",
     "saveFailed": "保存失败。当前图谱仍保持打开，自动保存已暂停。",
     "sampleLoaded": "已载入示例网络",
-    "backupDue": "你的网络只保存在这个浏览器里。导出一份备份以确保安全。"
+    "backupDue": "你的网络只保存在这个浏览器里。导出一份备份以确保安全。",
+    "updateReady": "CircleLens 新版本已就绪"
   },
   "Actions": {
     "export": "导出",
     "import": "导入",
+    "importContacts": "导入联系人",
+    "exportContacts": "导出联系人",
     "saveLayout": "保存当前布局",
     "save": "保存",
     "cancel": "取消",
@@ -223,7 +241,9 @@
     "focus": "聚焦",
     "focusOn": "聚焦于 {person}",
     "undo": "撤销",
-    "redo": "重做"
+    "redo": "重做",
+    "installApp": "安装应用",
+    "reload": "重新加载"
   },
   "Analysis": {
     "title": "决策视角",
@@ -331,7 +351,8 @@
       "reciprocated": "上次反应热情",
       "secondChance": "冷淡过一次,再试一次",
       "coldTwice": "连续两次反应冷淡",
-      "toward": "通往 {value}"
+      "toward": "通往 {value}",
+      "every": "{value, plural, other {每 # 天}}"
     },
     "outcomes": {
       "warm": "反应热情",
@@ -357,5 +378,20 @@
     "noRoute": "你认识的人里还没有谁能把你和 {person} 联系起来。把对方和认识他们的人连起来，最热络的路径就会出现在这里。",
     "reached": "你已经和 {person} 建立了联系。接下来由每周计划帮你维系这段关系。",
     "routeList": "通往 {person} 的路径"
+  },
+  "Contacts": {
+    "title": "导入联系人",
+    "description": "选择哪些人应出现在你的图谱中。新的人会以“认识”的关系加在你周围。已在图谱中的人保持原位，并补充新的电话或邮箱。",
+    "counts": "{fresh, number} 位新联系人 · {linked, number} 位已在图谱中",
+    "skipped": "{count, number} 个无法读取或无姓名",
+    "search": "搜索联系人",
+    "selectShown": "全选当前列表",
+    "narrowToSelect": "将列表缩小到 {limit, number} 人以内即可一次全选",
+    "selected": "已选 {count, number} 位",
+    "full": "图谱最多可容纳 {limit, number} 人。",
+    "allLinked": "此文件中的人都已在你的图谱中，将更新他们的电话和邮箱。",
+    "confirm": "{count, plural, =0 {更新信息} other {添加 # 人}}",
+    "added": "{count, plural, other {已在你周围添加 # 人}}",
+    "updated": "联系方式已更新"
   }
 }

@@ -20,7 +20,7 @@
     "quickGuideVisualPerson": "Person",
     "quickGuideVisualCaption": "Keep the person, the tie, and the surrounding context visible together.",
     "quickGuideMapTitle": "1. Map your circle",
-    "quickGuideMapBody": "Add people you know, connect them, and set each relationship from acquaintance to inner circle.",
+    "quickGuideMapBody": "Add people you know or import them from your contacts, connect them, and set each relationship from acquaintance to inner circle.",
     "quickGuideMetricsTitle": "2. Estimate three outcomes",
     "quickGuideMetricsBody": "Use 0–5 estimates for the current profile, not a fixed identity.",
     "quickGuideMetrics": {
@@ -114,7 +114,7 @@
     },
     "focus": "Focus",
     "actions": "Actions",
-    "search": "Search people",
+    "search": "Search people and notes",
     "noMatches": "No one matches"
   },
   "Graph": {
@@ -130,8 +130,21 @@
     "lastContact": "Last contact",
     "notes": "Notes",
     "notesPlaceholder": "Anything worth remembering. Private to this browser.",
+    "contactDetails": "Contact details",
     "contactToday": "Today",
     "contactUnlogged": "No contact logged",
+    "keepInTouch": "Keep in touch",
+    "cadences": {
+      "auto": "Automatic",
+      "weekly": "Every week",
+      "biweekly": "Every 2 weeks",
+      "monthly": "Every month",
+      "quarterly": "Every 3 months",
+      "halfYearly": "Every 6 months",
+      "yearly": "Every year"
+    },
+    "dueTitle": "Due for a check-in",
+    "overdue": "{days, plural, =0 {Due today} one {# day overdue} other {# days overdue}}",
     "initialNodes": {
       "me": "Me",
       "targetA": "Target A",
@@ -179,13 +192,15 @@
   },
   "Errors": {
     "invalidGraphFileFormat": "Invalid graph file format",
-    "graphFileTooLarge": "Graph file is too large",
-    "graphFileReadFailed": "Graph file could not be read"
+    "fileTooLarge": "The file is too large",
+    "fileReadFailed": "The file could not be read",
+    "noContactsFound": "No named contacts were found in this file"
   },
   "Notifications": {
     "saved": "Graph and current layout saved",
     "exported": "Graph exported",
     "imported": "Graph imported",
+    "contactsExported": "Contacts exported",
     "personAdded": "New person added",
     "viewReset": "View centered",
     "relationshipAdded": "Relationship added",
@@ -196,11 +211,14 @@
     "storageUnavailable": "Browser storage is unavailable. Changes cannot be saved right now.",
     "saveFailed": "Saving failed. Your current graph remains open; automatic saving is paused.",
     "sampleLoaded": "Sample network loaded",
-    "backupDue": "Your network lives only in this browser. Export a backup to keep it safe."
+    "backupDue": "Your network lives only in this browser. Export a backup to keep it safe.",
+    "updateReady": "A new version of CircleLens is ready"
   },
   "Actions": {
     "export": "Export",
     "import": "Import",
+    "importContacts": "Import contacts",
+    "exportContacts": "Export contacts",
     "saveLayout": "Save current layout",
     "save": "Save",
     "cancel": "Cancel",
@@ -223,7 +241,9 @@
     "focus": "Focus",
     "focusOn": "Focus on {person}",
     "undo": "Undo",
-    "redo": "Redo"
+    "redo": "Redo",
+    "installApp": "Install app",
+    "reload": "Reload"
   },
   "Analysis": {
     "title": "Decision lenses",
@@ -331,7 +351,8 @@
       "reciprocated": "Warm last time",
       "secondChance": "One cold response, try again",
       "coldTwice": "Two cold responses in a row",
-      "toward": "Toward {value}"
+      "toward": "Toward {value}",
+      "every": "{value, plural, one {Every day} other {Every # days}}"
     },
     "outcomes": {
       "warm": "Warm response",
@@ -357,5 +378,20 @@
     "noRoute": "Nobody you know connects you to {person} yet. Link them to whoever knows them, and the warmest way in shows up here.",
     "reached": "You're connected to {person}. Your weekly plan keeps the tie warm from here.",
     "routeList": "Routes to {person}"
+  },
+  "Contacts": {
+    "title": "Import contacts",
+    "description": "Choose who belongs on your map. New people join as acquaintances around you. People already on it keep their place and pick up any new phone numbers or emails.",
+    "counts": "{fresh, number} new · {linked, number} already on your map",
+    "skipped": "{count, number} unreadable or unnamed",
+    "search": "Search contacts",
+    "selectShown": "Select all shown",
+    "narrowToSelect": "Narrow the list to {limit, number} or fewer to select them all at once",
+    "selected": "{count, number} selected",
+    "full": "Your map can hold up to {limit, number} people.",
+    "allLinked": "Everyone in this file is already on your map. Their phone numbers and emails will be updated.",
+    "confirm": "{count, plural, =0 {Update details} one {Add # person} other {Add # people}}",
+    "added": "{count, plural, one {Added # person around you} other {Added # people around you}}",
+    "updated": "Contact details updated"
   }
 }

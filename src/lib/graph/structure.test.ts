@@ -8,6 +8,7 @@ import v010 from "./saved-formats/v0.1.0.json"
 import v020 from "./saved-formats/v0.2.0.json"
 import v030 from "./saved-formats/v0.3.0.json"
 import v040 from "./saved-formats/v0.4.0.json"
+import v050 from "./saved-formats/v0.5.0.json"
 
 import type { GraphData } from "@/lib/graph/structure"
 
@@ -63,9 +64,10 @@ describe("parseGraphData", () => {
     ["v0.2.0", v020],
     ["v0.3.0", v030],
     ["v0.4.0", v040],
+    ["v0.5.0", v050],
   ] as [string, Partial<GraphData>][])("loads a graph saved by %s", (_, saved) => {
     expect(parseGraphData(saved)).toMatchObject({
-      schemaVersion: 3,
+      schemaVersion: 4,
       nodes: saved.nodes,
       edges: saved.edges,
       plan: saved.plan ?? createInitialPlan(),
@@ -83,7 +85,7 @@ describe("parseGraphData", () => {
     }
 
     expect(parseGraphData(legacy)).toMatchObject({
-      schemaVersion: 3,
+      schemaVersion: 4,
       plan: createInitialPlan(),
       nodes: [{ id: "n1" }, { id: "n2", label: "Ava" }],
       edges: [{ leverage: { sourceToTarget: 0, targetToSource: 0 } }],
@@ -98,7 +100,7 @@ describe("parseGraphData", () => {
   })
 
   it("returns null for anything else", () => {
-    expect(parseGraphData({ ...createGraph(), schemaVersion: 4 })).toBeNull()
+    expect(parseGraphData({ ...createGraph(), schemaVersion: 5 })).toBeNull()
     expect(parseGraphData("graph")).toBeNull()
   })
 })

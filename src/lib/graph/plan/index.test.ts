@@ -7,6 +7,7 @@ import {
   forgetContact,
   forgetPerson,
   getCapitalTrend,
+  getDuePeople,
   getStreak,
   logContact,
   replanWeek,
@@ -321,6 +322,24 @@ describe("weekly plan edits", () => {
     expect(
       forgetPerson({ ...plan, focus: { personId, goal: "status" } }, personId).focus,
     ).toBeUndefined()
+  })
+})
+
+describe("getDuePeople", () => {
+  it("lists only people with a rhythm who are due, never-logged and most overdue first", () => {
+    const people = [
+      node("n2", "Ana", { cadence: 7, lastContact: "2026-05-20" }),
+      node("n3", "Ben", { cadence: 7, lastContact: "2026-05-28" }),
+      node("n4", "Cy", { cadence: 30 }),
+      node("n5", "Dee", { cadence: 14, lastContact: "2026-05-18" }),
+      node("n6", "Eve", { lastContact: "2025-01-01" }),
+    ]
+
+    expect(getDuePeople(people, START).map(({ person, overdue }) => [person.id, overdue])).toEqual([
+      ["n4", Infinity],
+      ["n2", 5],
+      ["n5", 0],
+    ])
   })
 })
 

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 4,
+  "nodeIdCounter": 4,
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Me",
+      "W": 3,
+      "S": 3,
+      "R": 3
+    },
+    {
+      "id": "n2",
+      "label": "Ana",
+      "W": 5,
+      "S": 4,
+      "R": 1,
+      "lastContact": "2026-06-02",
+      "note": "Met at the design meetup",
+      "cadence": 30,
+      "phones": ["+1 555 010 2030"],
+      "emails": ["ana@example.com"]
+    },
+    {
+      "id": "n3",
+      "label": "Ben",
+      "W": 1,
+      "S": 2,
+      "R": 5,
+      "lastContact": "2026-06-03",
+      "cadence": 90
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "n1",
+      "target": "n2",
+      "type": 4,
+      "leverage": {
+        "sourceToTarget": 0,
+        "targetToSource": 1
+      }
+    },
+    {
+      "id": "e2",
+      "source": "n1",
+      "target": "n3",
+      "type": 2,
+      "leverage": {
+        "sourceToTarget": 0,
+        "targetToSource": 0
+      }
+    }
+  ],
+  "layout": {
+    "nodes": [
+      {
+        "nodeId": "n1",
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "vy": 0
+      },
+      {
+        "nodeId": "n2",
+        "x": 100,
+        "y": 100,
+        "vx": 0,
+        "vy": 0
+      },
+      {
+        "nodeId": "n3",
+        "x": -100,
+        "y": 150,
+        "vx": 0,
+        "vy": 0
+      }
+    ]
+  },
+  "plan": {
+    "movesPerWeek": 3,
+    "weights": {
+      "wealth": 0.3333333333333333,
+      "social": 0.3333333333333333,
+      "status": 0.3333333333333333
+    },
+    "history": [],
+    "replies": {
+      "n2": [
+        {
+          "date": "2026-06-02",
+          "outcome": "warm",
+          "kind": "keep"
+        }
+      ],
+      "n3": [
+        {
+          "date": "2026-06-03",
+          "outcome": "cold",
+          "note": "Call"
+        }
+      ]
+    },
+    "week": {
+      "start": "2026-06-01",
+      "capital": {
+        "wealth": 88,
+        "social": 56,
+        "status": 80
+      },
+      "moves": [
+        {
+          "kind": "keep",
+          "personId": "n2",
+          "outcome": "warm"
+        },
+        {
+          "kind": "give",
+          "personId": "n3"
+        }
+      ],
+      "skipped": []
+    },
+    "focus": {
+      "personId": "n3",
+      "goal": "social"
+    }
+  }
+}

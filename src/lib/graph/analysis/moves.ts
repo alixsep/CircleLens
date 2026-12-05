@@ -5,6 +5,7 @@ import { findRoutes, getAim } from "./focus"
 import { findBrokerMoves, findIntroductions } from "./pair-moves"
 import {
   findAskMoves,
+  findDueCheckIns,
   findGiveMoves,
   findKeepMoves,
   findLetGoMoves,
@@ -53,8 +54,13 @@ export function planMoves(
     getMovePeople(move).forEach((id) => taken.add(id))
   }
 
-  for (const { next } of focus ? findRoutes(context, focus) : []) {
-    if (moves.length < count && isFree(next)) take(next)
+  const priority = [
+    ...(focus ? findRoutes(context, focus).map(({ next }) => next) : []),
+    ...findDueCheckIns(context).map(({ move }) => move),
+  ]
+
+  for (const move of priority) {
+    if (moves.length < count && isFree(move)) take(move)
   }
 
   let progressed = true
@@ -127,6 +133,7 @@ function getFacts(move: PlannedMove, context: AnalysisContext): MoveFact[] {
       return [
         { key: "worth", value: toCapital(tie?.value ?? 0) },
         getContactFact(tie),
+        ...(tie?.person.cadence ? [{ key: "every" as const, value: tie.cadence }] : []),
         ...getStanceFacts(tie),
         ...(tie?.stranded.length
           ? [{ key: "onlyRoute" as const, value: tie.stranded.length }]

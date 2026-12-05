@@ -1,6 +1,7 @@
 import { create } from "zustand"
 
 import { centerCameraOn, DEFAULT_CAMERA, glideCamera } from "@/lib/graph/canvas/camera"
+import { addContacts } from "@/lib/graph/contacts"
 import { loadPersistedGraph, persistGraphWithBackup } from "@/lib/graph/persistence"
 import {
   createInitialPlan,
@@ -18,6 +19,7 @@ import {
 import {
   createEdge,
   createGraphData,
+  createNodeIds,
   edgeConnectsNodes,
   EdgeLeverageSchema,
   EdgeSchema,
@@ -30,8 +32,10 @@ import {
 } from "@/lib/graph/structure"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
+import type { ContactCard } from "@/lib/contacts"
 import type { AnalysisWeights, Focus, MoveOutcome } from "@/lib/graph/analysis"
 import type { Camera } from "@/lib/graph/canvas/camera"
+import type { ContactMatch } from "@/lib/graph/contacts"
 import type { PersistenceIssue } from "@/lib/graph/persistence"
 import type { Contact, Plan } from "@/lib/graph/plan"
 import type {
@@ -154,6 +158,7 @@ interface GraphState {
   setDraggedNode: (nodeId: string | null) => void
   setConnectingMode: (mode: boolean) => void
   addNode: (label: string, position?: { x: number; y: number }) => void
+  importContacts: (matches: ContactMatch[], chosen: ContactCard[]) => boolean
   updateNode: (id: string, data: Partial<Omit<GraphNode, "id">>) => void
   deleteNode: (id: string) => void
   addEdge: (source: string, target: string) => boolean
@@ -328,13 +333,10 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 
   addNode: (label, position) =>
     set((state) => {
-      const ids = new Set(state.nodes.map((node) => node.id))
-      let counter = Math.max(1, state.nodeIdCounter)
-      while (ids.has(`n${counter}`)) counter += 1
-
+      const { ids, nodeIdCounter } = createNodeIds(state.nodes, state.nodeIdCounter, 1)
       const { camera } = state
       const node: GraphRuntimeNode = {
-        id: `n${counter}`,
+        id: ids[0],
         label,
         W: 0,
         S: 0,
@@ -347,11 +349,18 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 
       return commit(state, {
         nodes: [...state.nodes, node],
-        nodeIdCounter: counter + 1,
+        nodeIdCounter,
         ...NO_SELECTION,
         selectedNodeId: node.id,
       })
     }),
+
+  importContacts: (matches, chosen) => {
+    const state = get()
+    const { changed, ...network } = addContacts(state, matches, chosen)
+    if (changed) set(commit(state, { ...network, ...keepSelection(state, network) }))
+    return changed
+  },
 
   updateNode: (id, data) =>
     set((state) => {

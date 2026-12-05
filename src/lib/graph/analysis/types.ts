@@ -74,6 +74,17 @@ export const CONTACT_CADENCE_DAYS = {
   5: 10,
 } as const
 
+export const CADENCES = {
+  weekly: 7,
+  biweekly: 14,
+  monthly: 30,
+  quarterly: 90,
+  halfYearly: 180,
+  yearly: 365,
+} as const
+
+export const CADENCE_RANGE = { min: 1, max: 365 } as const
+
 export const ANALYSIS_THRESHOLDS = {
   highFit: 0.5,
   lowFit: 0.3,
@@ -110,7 +121,7 @@ export const DEFAULT_ANALYSIS_WEIGHTS: AnalysisWeights = {
 }
 
 export type MoveFact =
-  | { key: "fit" | "worth" | "quiet" | "onlyRoute"; value: number }
+  | { key: "fit" | "worth" | "quiet" | "onlyRoute" | "every"; value: number }
   | { key: "via" | "toward"; value: string }
   | {
       key:

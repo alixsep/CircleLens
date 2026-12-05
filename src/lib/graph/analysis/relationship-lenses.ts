@@ -1,7 +1,6 @@
 import { ME_NODE_ID } from "@/lib/graph/structure"
 
 import { getFitPercent, rankBy } from "./context"
-import { CONTACT_CADENCE_DAYS } from "./types"
 
 import type { AnalysisContext, Tie } from "./context"
 import type { Finding } from "./types"
@@ -38,7 +37,7 @@ export function findDormantTies(context: AnalysisContext): Finding[] {
       person: tie.person.label,
       fit: getFitPercent(context, tie.person.id),
       days: tie.daysSinceContact ?? 0,
-      cadence: CONTACT_CADENCE_DAYS[tie.edge.type],
+      cadence: tie.cadence,
     },
   }))
 }

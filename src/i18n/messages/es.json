@@ -20,7 +20,7 @@
     "quickGuideVisualPerson": "Persona",
     "quickGuideVisualCaption": "Mantén visibles a la persona, el vínculo y su contexto a la vez.",
     "quickGuideMapTitle": "1. Mapea tu círculo",
-    "quickGuideMapBody": "Añade a las personas que conoces, conéctalas y define cada relación desde conocido hasta círculo íntimo.",
+    "quickGuideMapBody": "Añade a las personas que conoces o impórtalas desde tus contactos, conéctalas y define cada relación desde conocido hasta círculo íntimo.",
     "quickGuideMetricsTitle": "2. Estima tres resultados",
     "quickGuideMetricsBody": "Usa estimaciones de 0 a 5 para el perfil actual, no como una identidad fija.",
     "quickGuideMetrics": {
@@ -114,7 +114,7 @@
     },
     "focus": "Enfoque",
     "actions": "Acciones",
-    "search": "Buscar personas",
+    "search": "Buscar personas y notas",
     "noMatches": "Nadie coincide"
   },
   "Graph": {
@@ -130,8 +130,21 @@
     "lastContact": "Último contacto",
     "notes": "Notas",
     "notesPlaceholder": "Lo que valga la pena recordar. Se queda en este navegador.",
+    "contactDetails": "Datos de contacto",
     "contactToday": "Hoy",
     "contactUnlogged": "Sin contacto registrado",
+    "keepInTouch": "Mantener el contacto",
+    "cadences": {
+      "auto": "Automático",
+      "weekly": "Cada semana",
+      "biweekly": "Cada 2 semanas",
+      "monthly": "Cada mes",
+      "quarterly": "Cada 3 meses",
+      "halfYearly": "Cada 6 meses",
+      "yearly": "Cada año"
+    },
+    "dueTitle": "Toca escribirles",
+    "overdue": "{days, plural, =0 {Toca hoy} one {# día de retraso} other {# días de retraso}}",
     "initialNodes": {
       "me": "Yo",
       "targetA": "Contacto A",
@@ -179,13 +192,15 @@
   },
   "Errors": {
     "invalidGraphFileFormat": "Formato de archivo de grafo no válido",
-    "graphFileTooLarge": "El archivo del grafo es demasiado grande",
-    "graphFileReadFailed": "No se pudo leer el archivo del grafo"
+    "fileTooLarge": "El archivo es demasiado grande",
+    "fileReadFailed": "No se pudo leer el archivo",
+    "noContactsFound": "No se encontraron contactos con nombre en este archivo"
   },
   "Notifications": {
     "saved": "Grafo y disposición actual guardados",
     "exported": "Grafo exportado",
     "imported": "Grafo importado",
+    "contactsExported": "Contactos exportados",
     "personAdded": "Nueva persona añadida",
     "viewReset": "Vista centrada",
     "relationshipAdded": "Relación añadida",
@@ -196,11 +211,14 @@
     "storageUnavailable": "El almacenamiento del navegador no está disponible. Los cambios no se pueden guardar ahora.",
     "saveFailed": "No se pudo guardar. El grafo actual sigue abierto y el guardado automático está pausado.",
     "sampleLoaded": "Red de ejemplo cargada",
-    "backupDue": "Tu red solo vive en este navegador. Exporta una copia de seguridad para protegerla."
+    "backupDue": "Tu red solo vive en este navegador. Exporta una copia de seguridad para protegerla.",
+    "updateReady": "Hay una nueva versión de CircleLens lista"
   },
   "Actions": {
     "export": "Exportar",
     "import": "Importar",
+    "importContacts": "Importar contactos",
+    "exportContacts": "Exportar contactos",
     "saveLayout": "Guardar disposición",
     "save": "Guardar",
     "cancel": "Cancelar",
@@ -223,7 +241,9 @@
     "focus": "Enfocar",
     "focusOn": "Enfocarse en {person}",
     "undo": "Deshacer",
-    "redo": "Rehacer"
+    "redo": "Rehacer",
+    "installApp": "Instalar la app",
+    "reload": "Recargar"
   },
   "Analysis": {
     "title": "Enfoques de decisión",
@@ -331,7 +351,8 @@
       "reciprocated": "Cálido la última vez",
       "secondChance": "Una respuesta fría, inténtalo de nuevo",
       "coldTwice": "Dos respuestas frías seguidas",
-      "toward": "Hacia {value}"
+      "toward": "Hacia {value}",
+      "every": "{value, plural, one {Cada día} other {Cada # días}}"
     },
     "outcomes": {
       "warm": "Respuesta cálida",
@@ -357,5 +378,20 @@
     "noRoute": "Nadie que conoces te conecta todavía con {person}. Vincúlala con quien la conozca y aquí aparecerá el camino más cálido.",
     "reached": "Ya estás conectado con {person}. Tu plan semanal mantiene el lazo cálido a partir de ahora.",
     "routeList": "Caminos hacia {person}"
+  },
+  "Contacts": {
+    "title": "Importar contactos",
+    "description": "Elige quién tiene un lugar en tu mapa. Las personas nuevas entran como conocidos a tu alrededor. Quienes ya están conservan su lugar y reciben sus nuevos teléfonos o correos.",
+    "counts": "{fresh, number} nuevos · {linked, number} ya en tu mapa",
+    "skipped": "{count, number} ilegibles o sin nombre",
+    "search": "Buscar contactos",
+    "selectShown": "Seleccionar todo lo visible",
+    "narrowToSelect": "Reduce la lista a {limit, number} o menos para seleccionarlos todos a la vez",
+    "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+    "full": "Tu mapa admite hasta {limit, number} personas.",
+    "allLinked": "Todas las personas de este archivo ya están en tu mapa. Sus teléfonos y correos se actualizarán.",
+    "confirm": "{count, plural, =0 {Actualizar datos} one {Añadir # persona} other {Añadir # personas}}",
+    "added": "{count, plural, one {# persona añadida a tu alrededor} other {# personas añadidas a tu alrededor}}",
+    "updated": "Datos de contacto actualizados"
   }
 }

@@ -13,16 +13,17 @@ import { DatePicker } from "@/components/ui/date-picker"
 import { TextArea } from "@/components/ui/text-input"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { MOVE_OUTCOMES } from "@/lib/graph/analysis"
-import { CONTACT_NOTE_LENGTH } from "@/lib/graph/plan"
+import { CONTACT_NOTE_LENGTH, getDuePeople } from "@/lib/graph/plan"
 import { ME_NODE_ID } from "@/lib/graph/structure"
 import { cn } from "@/lib/utils"
 import { useGraphStore } from "@/store/use-graph-store"
 
+import { CadencePicker } from "./cadence-picker"
 import { ContactEntry } from "./contact-entry"
 
 import type { MoveOutcome } from "@/lib/graph/analysis"
 import type { Contact } from "@/lib/graph/plan"
-import type { GraphNode } from "@/lib/graph/structure"
+import type { GraphNode, GraphRuntimeNode } from "@/lib/graph/structure"
 
 function Composer({ person }: { person: GraphNode }) {
   const t = useTranslations("Graph")
@@ -40,7 +41,7 @@ function Composer({ person }: { person: GraphNode }) {
   return (
     <section className="flex min-h-0 flex-col">
       <SectionLabel>{t("lastContact")}</SectionLabel>
-      <div className="flex gap-1.5">
+      <div className="flex shrink-0 gap-1.5">
         <DatePicker
           label={t("lastContact")}
           placeholder={t("contactUnlogged")}
@@ -53,6 +54,11 @@ function Composer({ person }: { person: GraphNode }) {
           {t("contactToday")}
         </Button>
       </div>
+      <CadencePicker
+        className="mt-1.5"
+        value={person.cadence}
+        onChange={(cadence) => updateNode(person.id, { cadence })}
+      />
       <SectionLabel htmlFor="contact-note" className="mt-3">
         {t("logContact")}
       </SectionLabel>
@@ -89,12 +95,40 @@ function Composer({ person }: { person: GraphNode }) {
   )
 }
 
+function DueList({ due }: { due: ReturnType<typeof getDuePeople<GraphRuntimeNode>> }) {
+  const t = useTranslations("Graph")
+  const revealNode = useGraphStore((state) => state.revealNode)
+
+  return (
+    <section className="flex min-h-0 flex-col">
+      <SectionLabel>{t("dueTitle")}</SectionLabel>
+      <ul className="flex min-h-0 scrollbar-thin flex-col gap-1 overflow-y-auto">
+        {due.map(({ person, overdue }) => (
+          <li key={person.id}>
+            <button
+              type="button"
+              className="bg-shade-2 hover:bg-shade-3 flex min-h-11 w-full cursor-pointer flex-col justify-center rounded-xl px-2.5 text-start transition-colors"
+              onClick={() => revealNode(person.id)}
+            >
+              <span className="text-text-main text-app-sm w-full truncate">{person.label}</span>
+              <span className="text-text-muted text-app-xs">
+                {Number.isFinite(overdue) ? t("overdue", { days: overdue }) : t("contactUnlogged")}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export function HistoryPanel() {
   const t = useTranslations("Graph")
   const nodes = useGraphStore((state) => state.nodes)
   const replies = useGraphStore((state) => state.plan.replies)
   const selectedNodeId = useGraphStore((state) => state.selectedNodeId)
   const setSelection = useGraphStore((state) => state.setSelection)
+  const today = useToday()
   const [editing, setEditing] = useState<Contact | null>(null)
   const person = nodes.find((node) => node.id === selectedNodeId && node.id !== ME_NODE_ID)
   const labels = new Map(nodes.map((node) => [node.id, node.label]))
@@ -104,6 +138,7 @@ export function HistoryPanel() {
       contacts.toReversed().map((contact) => ({ personId, contact })),
     )
     .sort((a, b) => b.contact.date.localeCompare(a.contact.date))
+  const due = person ? [] : getDuePeople(nodes, today)
 
   return (
     <div className="@inspector:h-full flex min-h-0 max-w-full flex-col p-3 pt-0">
@@ -131,6 +166,8 @@ export function HistoryPanel() {
       <div className="@inspector:grid-cols-[240px_minmax(0,1fr)] @inspector:gap-6 grid min-h-0 flex-1 grid-cols-1 gap-3">
         {person ? (
           <Composer key={person.id} person={person} />
+        ) : due.length > 0 ? (
+          <DueList due={due} />
         ) : (
           <p
             className={cn(
@@ -143,7 +180,7 @@ export function HistoryPanel() {
           </p>
         )}
 
-        {(person || entries.length > 0) && (
+        {(person || entries.length > 0 || due.length > 0) && (
           <ol className="@inspector:overflow-y-auto @inspector:pe-1 flex min-h-0 scrollbar-thin flex-col gap-1">
             {entries.length === 0 ? (
               <li className="bg-shade-2 text-text-muted text-app-sm flex min-h-24 flex-1 items-center justify-center rounded-xl p-3 text-center leading-relaxed">

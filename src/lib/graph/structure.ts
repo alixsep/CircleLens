@@ -1,16 +1,17 @@
 import { z } from "zod"
 
-import { getMovePeople } from "@/lib/graph/analysis/types"
+import { CONTACT_LIMITS } from "@/lib/contacts"
+import { CADENCE_RANGE, getMovePeople } from "@/lib/graph/analysis/types"
 import { createInitialPlan, PlanSchema } from "@/lib/graph/plan/schema"
 
 import type { Plan } from "@/lib/graph/plan/schema"
 
-const GRAPH_SCHEMA_VERSION = 3
+const GRAPH_SCHEMA_VERSION = 4
 export const ME_NODE_ID = "n1"
 export const NODE_METRIC_RANGE = { min: 0, max: 5 } as const
 export const LEVERAGE_RANGE = { min: -2, max: 2 } as const
 export const NODE_NOTE_LENGTH = 2000
-const GRAPH_SIZE_LIMITS = { nodes: 2000, edges: 20000 } as const
+export const GRAPH_SIZE_LIMITS = { nodes: 2000, edges: 20000 } as const
 const NEUTRAL_LEVERAGE = { sourceToTarget: 0, targetToSource: 0 } as const
 
 const finiteNumber = z.number().finite()
@@ -18,8 +19,10 @@ const boundedInteger = ({ min, max }: { min: number; max: number }) =>
   z.number().int().min(min).max(max)
 const metric = boundedInteger(NODE_METRIC_RANGE)
 const leverage = boundedInteger(LEVERAGE_RANGE)
+const details = (length: number) =>
+  z.array(z.string().min(1).max(length)).max(CONTACT_LIMITS.details).optional()
 
-export const NodeSchema = z.object({
+const NodeV3Schema = z.object({
   id: z.string().min(1),
   label: z.string(),
   W: metric,
@@ -27,6 +30,12 @@ export const NodeSchema = z.object({
   R: metric,
   lastContact: z.iso.date().optional(),
   note: z.string().max(NODE_NOTE_LENGTH).optional(),
+})
+
+export const NodeSchema = NodeV3Schema.extend({
+  cadence: boundedInteger(CADENCE_RANGE).optional(),
+  phones: details(CONTACT_LIMITS.phone),
+  emails: details(CONTACT_LIMITS.email),
 })
 
 const NodeLayoutSchema = z.object({
@@ -47,16 +56,19 @@ export const EdgeSchema = z.object({
   leverage: EdgeLeverageSchema,
 })
 
-const GraphContentSchema = z.object({
+const GraphV2Schema = z.object({
+  schemaVersion: z.literal(2),
   nodeIdCounter: z.number().int().nonnegative(),
-  nodes: z.array(NodeSchema).max(GRAPH_SIZE_LIMITS.nodes),
+  nodes: z.array(NodeV3Schema).max(GRAPH_SIZE_LIMITS.nodes),
   edges: z.array(EdgeSchema).max(GRAPH_SIZE_LIMITS.edges),
   layout: z.object({ nodes: z.array(NodeLayoutSchema).max(GRAPH_SIZE_LIMITS.nodes) }),
 })
 
-const GraphSchema = GraphContentSchema.extend({
+const GraphV3Schema = GraphV2Schema.extend({ schemaVersion: z.literal(3), plan: PlanSchema })
+
+const GraphSchema = GraphV3Schema.extend({
   schemaVersion: z.literal(GRAPH_SCHEMA_VERSION),
-  plan: PlanSchema,
+  nodes: z.array(NodeSchema).max(GRAPH_SIZE_LIMITS.nodes),
 }).superRefine(({ nodes, edges, layout, plan }, ctx) => {
   const fail = (path: (string | number)[], message: string) =>
     ctx.addIssue({ code: "custom", path, message })
@@ -131,8 +143,32 @@ export function createEdge(
   return { id: `e${highest + 1}`, source, target, type, leverage: { ...NEUTRAL_LEVERAGE } }
 }
 
-export function toDomainNode({ id, label, W, S, R, lastContact, note }: GraphNode): GraphNode {
-  return { id, label, W, S, R, lastContact, note }
+export function toDomainNode({
+  id,
+  label,
+  W,
+  S,
+  R,
+  lastContact,
+  note,
+  cadence,
+  phones,
+  emails,
+}: GraphNode): GraphNode {
+  return { id, label, W, S, R, lastContact, note, cadence, phones, emails }
+}
+
+export function createNodeIds(nodes: { id: string }[], nodeIdCounter: number, count: number) {
+  const taken = new Set(nodes.map((node) => node.id))
+  const ids: string[] = []
+  let counter = Math.max(1, nodeIdCounter)
+
+  while (ids.length < count) {
+    if (!taken.has(`n${counter}`)) ids.push(`n${counter}`)
+    counter += 1
+  }
+
+  return { ids, nodeIdCounter: counter }
 }
 
 export function hydrateRuntimeNodes({ nodes, layout }: GraphData): GraphRuntimeNode[] {
@@ -164,7 +200,7 @@ const GraphV1Schema = z.object({
   nodeIdCounter: z.number().int().nonnegative(),
   nodes: z
     .array(
-      NodeSchema.extend({
+      NodeV3Schema.extend({
         L: leverage,
         x: finiteNumber,
         y: finiteNumber,
@@ -175,8 +211,6 @@ const GraphV1Schema = z.object({
     .max(GRAPH_SIZE_LIMITS.nodes),
   edges: z.array(EdgeSchema.omit({ leverage: true })).max(GRAPH_SIZE_LIMITS.edges),
 })
-
-const GraphV2Schema = GraphContentSchema.extend({ schemaVersion: z.literal(2) })
 
 const migrateFrom =
   <T>(schema: z.ZodType<T>, migrate: (graph: T) => unknown) =>
@@ -193,10 +227,14 @@ const MIGRATIONS = [
     edges: graph.edges.map((edge) => ({ ...edge, leverage: { ...NEUTRAL_LEVERAGE } })),
     layout: { nodes: graph.nodes.map(({ id, x, y, vx, vy }) => ({ nodeId: id, x, y, vx, vy })) },
   })),
-  migrateFrom(GraphV2Schema, (graph): z.input<typeof GraphSchema> => ({
+  migrateFrom(GraphV2Schema, (graph): z.input<typeof GraphV3Schema> => ({
     ...graph,
     schemaVersion: 3,
     plan: createInitialPlan(),
+  })),
+  migrateFrom(GraphV3Schema, (graph): z.input<typeof GraphSchema> => ({
+    ...graph,
+    schemaVersion: 4,
   })),
 ]
 

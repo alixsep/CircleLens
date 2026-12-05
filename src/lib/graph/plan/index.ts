@@ -241,6 +241,23 @@ export function forgetPerson(plan: Plan, personId: string): Plan {
   }
 }
 
+export function getDuePeople<N extends GraphNode>(nodes: N[], today: string) {
+  const due = nodes.flatMap((person) => {
+    if (!person.cadence) return []
+
+    const overdue = person.lastContact
+      ? getDaysBetween(person.lastContact, today) - person.cadence
+      : Infinity
+
+    return overdue >= 0 ? [{ person, overdue }] : []
+  })
+
+  return due.sort(
+    (first, second) =>
+      second.overdue - first.overdue || first.person.label.localeCompare(second.person.label),
+  )
+}
+
 export function getStreak({ week, history }: Plan) {
   if (!week) return 0
 

@@ -16,7 +16,7 @@ const { When, Then } = createBdd()
 const downloads = new WeakMap<Page, Promise<Download>>()
 
 async function importGraphFile(page: Page, graph: GraphData | string, fileName = "graph.json") {
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('input[accept*=".json"]').setInputFiles({
     name: fileName,
     mimeType: "application/json",
     buffer: Buffer.from(typeof graph === "string" ? graph : JSON.stringify(graph)),
@@ -50,7 +50,7 @@ When("I export the graph", async ({ page }) => {
   downloads.set(page, downloadPromise)
 
   await page.getByRole("button", { name: "Menu" }).click()
-  await page.getByRole("menuitem", { name: "Export" }).click()
+  await page.getByRole("menuitem", { name: "Export", exact: true }).click()
 })
 
 Then("I should see the invalid graph file warning", async ({ page }) => {

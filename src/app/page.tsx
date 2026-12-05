@@ -1,6 +1,7 @@
 import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { BASE_PATH } from "@/lib/base-path"
 
-const DEFAULT_LOCALE_PATH = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/${DEFAULT_LOCALE}/`
+const DEFAULT_LOCALE_PATH = `${BASE_PATH}/${DEFAULT_LOCALE}/`
 
 export default function RootPage() {
   return (
