@@ -393,5 +393,79 @@
     "confirm": "{count, plural, =0 {Actualizar datos} one {Añadir # persona} other {Añadir # personas}}",
     "added": "{count, plural, one {# persona añadida a tu alrededor} other {# personas añadidas a tu alrededor}}",
     "updated": "Datos de contacto actualizados"
+  },
+  "Lock": {
+    "title": "CircleLens está bloqueado",
+    "description": "Introduce tu frase de contraseña para abrir tu mapa.",
+    "passphrase": "Frase de contraseña",
+    "currentPassphrase": "Frase de contraseña actual",
+    "newPassphrase": "Nueva frase de contraseña",
+    "confirmPassphrase": "Repite la frase de contraseña",
+    "passphraseOrRecoveryKey": "Frase de contraseña o clave de recuperación",
+    "show": "Mostrar la frase de contraseña",
+    "hide": "Ocultar la frase de contraseña",
+    "hint": "Unas cuantas palabras sin relación entre sí son fáciles de recordar y difíciles de adivinar.",
+    "understand": "Entiendo que si olvido mi frase de contraseña y pierdo mi clave de recuperación, nadie podrá abrir este mapa, ni siquiera yo.",
+    "unlock": "Desbloquear",
+    "unlocking": "Desbloqueando…",
+    "lockNow": "Bloquear ahora",
+    "wrongPassphrase": "Esa frase de contraseña no coincide.",
+    "recoveryKey": "Clave de recuperación",
+    "wrongRecoveryKey": "Esa clave de recuperación no coincide.",
+    "tooShort": "Usa al menos {min, number} caracteres.",
+    "mismatch": "Las frases de contraseña no coinciden.",
+    "changeFailed": "No se pudo actualizar la frase de contraseña. No ha cambiado nada.",
+    "forgot": "¿Olvidaste tu frase de contraseña?",
+    "recoverDescription": "Introduce tu clave de recuperación y elige una nueva frase de contraseña.",
+    "usePassphrase": "Usar la frase de contraseña",
+    "lostBoth": "¿También perdiste la clave de recuperación? Nadie puede recuperar el mapa, pero puedes borrarlo y empezar de nuevo.",
+    "erase": "Borrar mapa",
+    "erased": "Mapa borrado",
+    "recovery": {
+      "title": "Guarda tu clave de recuperación",
+      "description": "Si olvidas tu frase de contraseña, esta clave es la única otra forma de entrar en tu mapa. Anótala o guárdala en otro dispositivo, no en este: quien la tenga puede abrir tu mapa.",
+      "copy": "Copiar",
+      "copied": "Clave de recuperación copiada",
+      "download": "Descargar",
+      "saved": "He guardado mi clave de recuperación fuera de este dispositivo",
+      "file": "Clave de recuperación de CircleLens\n\n{recoveryKey}\n\nSi olvidas tu frase de contraseña, elige «¿Olvidaste tu frase de contraseña?» en la pantalla de bloqueo e introduce esta clave.\nQuien tenga esta clave puede abrir tu mapa. Guárdala lejos del dispositivo donde está tu mapa."
+    },
+    "modes": {
+      "set": {
+        "menu": "Bloquear con frase de contraseña",
+        "title": "Bloquear con una frase de contraseña",
+        "description": "Tu mapa se cifra en este dispositivo, igual que las copias de seguridad que exportes. Se bloquea tras {minutes, plural, one {# minuto} other {# minutos}} en segundo plano. Después recibirás una clave de recuperación por si olvidas la frase de contraseña.",
+        "confirm": "Continuar",
+        "finish": "Bloquear mapa",
+        "done": "Tu mapa ahora está cifrado"
+      },
+      "change": {
+        "menu": "Cambiar frase de contraseña",
+        "title": "Cambiar frase de contraseña",
+        "description": "Todo lo guardado en este dispositivo se vuelve a cifrar con la nueva frase de contraseña, y tu clave de recuperación sigue funcionando. Las copias exportadas antes conservan la frase anterior.",
+        "confirm": "Cambiar",
+        "done": "Frase de contraseña cambiada"
+      },
+      "recoveryKey": {
+        "menu": "Nueva clave de recuperación",
+        "title": "Nueva clave de recuperación",
+        "description": "Introduce tu frase de contraseña para obtener una nueva clave de recuperación. La anterior deja de funcionar para el mapa de este dispositivo.",
+        "confirm": "Continuar",
+        "finish": "Reemplazar clave",
+        "done": "Clave de recuperación reemplazada"
+      },
+      "remove": {
+        "menu": "Quitar frase de contraseña",
+        "title": "Quitar frase de contraseña",
+        "description": "Tu mapa se guardará en este dispositivo sin cifrar, y las copias de seguridad exportadas tampoco se cifrarán.",
+        "confirm": "Quitar",
+        "done": "Frase de contraseña quitada"
+      },
+      "backup": {
+        "title": "Copia de seguridad cifrada",
+        "description": "Esta copia de seguridad está cifrada. Introduce la frase de contraseña o la clave de recuperación con la que se bloqueó para importarla.",
+        "confirm": "Importar"
+      }
+    }
   }
 }

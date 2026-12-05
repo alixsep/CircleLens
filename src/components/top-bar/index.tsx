@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 import {
@@ -12,6 +13,7 @@ import {
   Languages,
   LayoutGrid,
   ListChecks,
+  Lock,
   Menu,
   MonitorDown,
   PanelBottom,
@@ -29,6 +31,8 @@ import { toast } from "sonner"
 import { ContactImportDialog } from "@/components/contacts/contact-import-dialog"
 import { useGraphFiles } from "@/components/graph/use-graph-files"
 import { getHistoryShortcuts } from "@/components/graph/use-history-shortcuts"
+import { LockDialog, LockMenuItems } from "@/components/lock/lock-menu"
+import { PassphraseDialog } from "@/components/lock/passphrase-dialog"
 import { CircleLensIcon } from "@/components/top-bar/circlelens-icon"
 import { PersonSearch } from "@/components/top-bar/person-search"
 import { useInstallPrompt } from "@/components/top-bar/use-install-prompt"
@@ -55,6 +59,7 @@ import { INSPECTOR_DOCKS, useWorkspaceStore } from "@/store/use-workspace-store"
 
 import packageJson from "../../../package.json"
 
+import type { LockMode } from "@/components/lock/lock-menu"
 import type { AppLocale } from "@/i18n/locales"
 import type { InspectorDock, InspectorView } from "@/store/use-workspace-store"
 import type { LucideIcon } from "lucide-react"
@@ -106,6 +111,7 @@ export function TopBar() {
   const navigationT = useTranslations("Navigation")
   const notificationsT = useTranslations("Notifications")
   const graphT = useTranslations("Graph")
+  const lockT = useTranslations("Lock")
   const pathname = usePathname()
   const router = useRouter()
   const {
@@ -113,12 +119,17 @@ export function TopBar() {
     contactInputRef,
     contactImport,
     closeContactImport,
+    lockedBackup,
+    openLockedBackup,
+    closeLockedBackup,
     exportGraph,
     importGraph,
     exportContacts,
     importContacts,
   } = useGraphFiles()
   const installApp = useInstallPrompt()
+  const [lockMode, setLockMode] = useState<LockMode | null>(null)
+  const hasPassphrase = useGraphStore((state) => state.vault !== null)
   const openView = useWorkspaceStore((state) => state.openView)
   const inspectorDock = useWorkspaceStore((state) => state.inspectorDock)
   const setInspectorDock = useWorkspaceStore((state) => state.setInspectorDock)
@@ -132,8 +143,8 @@ export function TopBar() {
     toast(notificationsT("personAdded"))
   }
 
-  const saveGraph = () => {
-    if (useGraphStore.getState().saveGraph()) toast(notificationsT("saved"))
+  const saveGraph = async () => {
+    if (await useGraphStore.getState().saveGraph()) toast(notificationsT("saved"))
   }
 
   const resetView = () => {
@@ -223,6 +234,8 @@ export function TopBar() {
                 <Contact className="size-3.5" /> {actionsT("exportContacts")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <LockMenuItems onChoose={setLockMode} />
+              <DropdownMenuSeparator />
               {installApp && (
                 <DropdownMenuItem onSelect={installApp}>
                   <MonitorDown className="size-3.5" /> {actionsT("installApp")}
@@ -284,13 +297,28 @@ export function TopBar() {
           dir="ltr"
         >
           <CircleLensIcon showBackground={false} className="size-4" title="" aria-hidden="true" />
-          <span className="text-text-main text-app-sm font-semibold tracking-[0.12em] uppercase">
+          <span className="text-text-main text-app-sm max-xs:hidden font-semibold tracking-[0.12em] uppercase">
             CircleLens
           </span>
         </div>
 
         <div className="flex min-w-20 items-center justify-end gap-1 sm:gap-1.5">
           <PersonSearch />
+          {hasPassphrase && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={lockT("lockNow")}
+                  className={cn(toolbarButtonClassName, "shrink-0")}
+                  onClick={() => void useGraphStore.getState().lock()}
+                >
+                  <Lock className="size-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{lockT("lockNow")}</TooltipContent>
+            </Tooltip>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <a
@@ -347,6 +375,14 @@ export function TopBar() {
           onChange={importContacts}
         />
         {contactImport && <ContactImportDialog {...contactImport} onClose={closeContactImport} />}
+        {lockMode && <LockDialog mode={lockMode} onClose={() => setLockMode(null)} />}
+        {lockedBackup && (
+          <PassphraseDialog
+            mode="backup"
+            onSubmit={({ current }) => openLockedBackup(current)}
+            onClose={closeLockedBackup}
+          />
+        )}
       </div>
     </header>
   )

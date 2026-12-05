@@ -393,5 +393,79 @@
     "confirm": "{count, plural, =0 {更新信息} other {添加 # 人}}",
     "added": "{count, plural, other {已在你周围添加 # 人}}",
     "updated": "联系方式已更新"
+  },
+  "Lock": {
+    "title": "CircleLens 已锁定",
+    "description": "输入密码短语以打开你的地图。",
+    "passphrase": "密码短语",
+    "currentPassphrase": "当前密码短语",
+    "newPassphrase": "新密码短语",
+    "confirmPassphrase": "再次输入密码短语",
+    "passphraseOrRecoveryKey": "密码短语或恢复密钥",
+    "show": "显示密码短语",
+    "hide": "隐藏密码短语",
+    "hint": "几个互不相关的词，好记又难猜。",
+    "understand": "我明白：如果我忘记密码短语又丢失恢复密钥，任何人都无法打开这张地图，包括我自己。",
+    "unlock": "解锁",
+    "unlocking": "正在解锁…",
+    "lockNow": "立即锁定",
+    "wrongPassphrase": "密码短语不正确。",
+    "recoveryKey": "恢复密钥",
+    "wrongRecoveryKey": "恢复密钥不正确。",
+    "tooShort": "请至少使用 {min, number} 个字符。",
+    "mismatch": "两次输入的密码短语不一致。",
+    "changeFailed": "无法更新密码短语，未做任何更改。",
+    "forgot": "忘记密码短语了？",
+    "recoverDescription": "输入你的恢复密钥，并设置新的密码短语。",
+    "usePassphrase": "改用密码短语",
+    "lostBoth": "恢复密钥也丢了？没有人能恢复这张地图，但你可以清除它并重新开始。",
+    "erase": "清除地图",
+    "erased": "地图已清除",
+    "recovery": {
+      "title": "保存你的恢复密钥",
+      "description": "如果忘记密码短语，这把密钥是进入地图的唯一其他方式。请把它写下来或保存在另一台设备上，不要放在这台设备上：任何拿到它的人都能打开你的地图。",
+      "copy": "复制",
+      "copied": "恢复密钥已复制",
+      "download": "下载",
+      "saved": "我已把恢复密钥保存在这台设备以外的地方",
+      "file": "CircleLens 恢复密钥\n\n{recoveryKey}\n\n如果忘记密码短语，请在锁定界面选择“忘记密码短语了？”并输入这把密钥。\n任何拿到这把密钥的人都能打开你的地图。请把它保存在远离地图所在设备的地方。"
+    },
+    "modes": {
+      "set": {
+        "menu": "用密码短语锁定",
+        "title": "用密码短语锁定",
+        "description": "你的地图会在此设备上加密，导出的备份也会加密。在后台 {minutes, plural, other {# 分钟}}后自动锁定。接下来你会拿到一把恢复密钥，以防忘记密码短语。",
+        "confirm": "继续",
+        "finish": "锁定地图",
+        "done": "你的地图已加密"
+      },
+      "change": {
+        "menu": "更改密码短语",
+        "title": "更改密码短语",
+        "description": "此设备上保存的所有内容都会用新密码短语重新加密，你的恢复密钥仍然有效。之前导出的备份仍使用旧密码短语。",
+        "confirm": "更改",
+        "done": "密码短语已更改"
+      },
+      "recoveryKey": {
+        "menu": "新的恢复密钥",
+        "title": "新的恢复密钥",
+        "description": "输入密码短语以获取新的恢复密钥。旧密钥将无法再用于此设备上的地图。",
+        "confirm": "继续",
+        "finish": "替换密钥",
+        "done": "恢复密钥已替换"
+      },
+      "remove": {
+        "menu": "移除密码短语",
+        "title": "移除密码短语",
+        "description": "你的地图将不加密地保存在此设备上，导出的备份也不再加密。",
+        "confirm": "移除",
+        "done": "密码短语已移除"
+      },
+      "backup": {
+        "title": "加密的备份",
+        "description": "此备份已加密。输入锁定它时使用的密码短语或恢复密钥即可导入。",
+        "confirm": "导入"
+      }
+    }
   }
 }

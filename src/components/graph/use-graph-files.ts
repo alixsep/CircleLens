@@ -8,12 +8,15 @@ import { toast } from "sonner"
 import { useToday } from "@/components/graph/use-today"
 import { LEGACY_ENCODINGS } from "@/i18n/locales"
 import { decodeContactFile, parseContacts, toVCards } from "@/lib/contacts"
-import { deferBackupReminder, isBackupDue } from "@/lib/graph/persistence"
+import { download } from "@/lib/download"
+import { deferBackupReminder, encodeText, isBackupDue } from "@/lib/graph/persistence"
 import { createGraphData, ME_NODE_ID } from "@/lib/graph/structure"
+import { isSealedBy, openVault, readSealed } from "@/lib/vault"
 import { useGraphStore } from "@/store/use-graph-store"
 
 import type { AppLocale } from "@/i18n/locales"
 import type { ContactCard } from "@/lib/contacts"
+import type { Vault } from "@/lib/vault"
 import type { CountryCode } from "libphonenumber-js"
 import type { ChangeEvent } from "react"
 
@@ -22,15 +25,6 @@ const CONTACTS_FILE_NAME = "circlelens_contacts.vcf"
 const MAX_GRAPH_BYTES = 5 * 1024 * 1024
 const MAX_CONTACT_BYTES = 50 * 1024 * 1024
 const BACKUP_TOAST_MS = 12000
-
-function download(data: string, fileName: string, type: string) {
-  const url = URL.createObjectURL(new Blob([data], { type }))
-  const anchor = document.createElement("a")
-  anchor.href = url
-  anchor.download = fileName
-  anchor.click()
-  URL.revokeObjectURL(url)
-}
 
 function takeFile(event: ChangeEvent<HTMLInputElement>) {
   const file = event.target.files?.[0]
@@ -48,6 +42,7 @@ export function useGraphFiles() {
     cards: ContactCard[]
     skipped: number
   } | null>(null)
+  const [lockedBackup, setLockedBackup] = useState<string | null>(null)
   const today = useToday()
 
   const readFile = async (file: File, maxBytes: number) => {
@@ -64,12 +59,18 @@ export function useGraphFiles() {
     }
   }
 
-  const exportGraph = () => {
-    const { nodeIdCounter, nodes, edges, plan } = useGraphStore.getState()
+  const exportGraph = async () => {
+    const { nodeIdCounter, nodes, edges, plan, vault } = useGraphStore.getState()
     const data = createGraphData(nodeIdCounter, nodes, edges, plan)
-    download(JSON.stringify(data, null, 2), GRAPH_FILE_NAME, "application/json")
+    const file = await encodeText(JSON.stringify(data, null, 2), vault)
+    download(file, GRAPH_FILE_NAME, "application/json")
     deferBackupReminder(localStorage, today)
     toast(notificationsT("exported"))
+  }
+
+  const finishImport = async (text: string, vault?: Vault) => {
+    if (await useGraphStore.getState().importGraph(text, vault)) toast(notificationsT("imported"))
+    else toast.error(errorsT("invalidGraphFileFormat"))
   }
 
   const importGraph = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -77,9 +78,23 @@ export function useGraphFiles() {
     const bytes = file ? await readFile(file, MAX_GRAPH_BYTES) : null
     if (bytes === null) return
 
-    const json = new TextDecoder().decode(bytes)
-    if (useGraphStore.getState().importGraph(json)) toast(notificationsT("imported"))
-    else toast.error(errorsT("invalidGraphFileFormat"))
+    const text = new TextDecoder().decode(bytes)
+    const sealed = readSealed(text)
+    if (sealed && !isSealedBy(sealed, useGraphStore.getState().vault)) setLockedBackup(text)
+    else await finishImport(text)
+  }
+
+  const openLockedBackup = async (secret: string) => {
+    const sealed = readSealed(lockedBackup)
+    const vault =
+      sealed &&
+      ((await openVault(sealed, "passphrase", secret)) ??
+        (await openVault(sealed, "recoveryKey", secret)))
+    if (!lockedBackup || !vault) return false
+
+    setLockedBackup(null)
+    await finishImport(lockedBackup, vault)
+    return true
   }
 
   const exportContacts = async () => {
@@ -105,6 +120,9 @@ export function useGraphFiles() {
     contactInputRef,
     contactImport,
     closeContactImport: () => setContactImport(null),
+    lockedBackup,
+    openLockedBackup,
+    closeLockedBackup: () => setLockedBackup(null),
     exportGraph,
     importGraph,
     exportContacts,

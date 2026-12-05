@@ -22,7 +22,7 @@ Importing the same file again, every month for example, doesn't create duplicate
 
 ## Your data
 
-Your graph stays in the browser. Export a JSON backup when you want to keep a copy; CircleLens reminds you once your network is worth keeping. Install CircleLens from the browser or the app menu to use it like a desktop or phone app; it works offline, and offers to reload when a new version is ready.
+Your graph stays in the browser. Export a JSON backup when you want to keep a copy; CircleLens reminds you once your network is worth keeping. Lock it with a passphrase from the app menu and everything saved on the device, and every backup you export, is encrypted with AES-GCM under an Argon2id key. It locks itself after two minutes in the background. Setting a passphrase also gives you a recovery key, the only other way in if you forget it; keep it somewhere other than the device. Without either, nobody can open the map, and the only way forward is to erase it and start over. Install CircleLens from the browser or the app menu to use it like a desktop or phone app; it works offline, and offers to reload when a new version is ready.
 
 ## Run locally
 

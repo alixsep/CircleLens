@@ -25,9 +25,9 @@ export function useServiceWorker() {
         duration: Infinity,
         action: {
           label: actionsT("reload"),
-          onClick: () => {
+          onClick: async () => {
             updating = true
-            useGraphStore.getState().saveGraphIfDirty()
+            await useGraphStore.getState().saveGraphIfDirty()
             worker.postMessage("skipWaiting")
           },
         },

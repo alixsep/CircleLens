@@ -393,5 +393,79 @@
     "confirm": "{count, plural, =0 {Update details} one {Add # person} other {Add # people}}",
     "added": "{count, plural, one {Added # person around you} other {Added # people around you}}",
     "updated": "Contact details updated"
+  },
+  "Lock": {
+    "title": "CircleLens is locked",
+    "description": "Enter your passphrase to open your map.",
+    "passphrase": "Passphrase",
+    "currentPassphrase": "Current passphrase",
+    "newPassphrase": "New passphrase",
+    "confirmPassphrase": "Repeat passphrase",
+    "passphraseOrRecoveryKey": "Passphrase or recovery key",
+    "show": "Show passphrase",
+    "hide": "Hide passphrase",
+    "hint": "A few unrelated words are easy to remember and hard to guess.",
+    "understand": "I understand that if I forget my passphrase and lose my recovery key, nobody can open this map, not even me.",
+    "unlock": "Unlock",
+    "unlocking": "Unlocking…",
+    "lockNow": "Lock now",
+    "wrongPassphrase": "That passphrase doesn't match.",
+    "recoveryKey": "Recovery key",
+    "wrongRecoveryKey": "That recovery key doesn't match.",
+    "tooShort": "Use at least {min, number} characters.",
+    "mismatch": "The passphrases don't match.",
+    "changeFailed": "Couldn't update the passphrase. Nothing was changed.",
+    "forgot": "Forgot your passphrase?",
+    "recoverDescription": "Enter your recovery key and choose a new passphrase.",
+    "usePassphrase": "Use your passphrase instead",
+    "lostBoth": "Lost your recovery key too? Nobody can recover the map, but you can erase it and start over.",
+    "erase": "Erase map",
+    "erased": "Map erased",
+    "recovery": {
+      "title": "Save your recovery key",
+      "description": "If you forget your passphrase, this key is the only other way into your map. Write it down or keep it on another device, not on this one: anyone who has it can open your map.",
+      "copy": "Copy",
+      "copied": "Recovery key copied",
+      "download": "Download",
+      "saved": "I've saved my recovery key somewhere other than this device",
+      "file": "CircleLens recovery key\n\n{recoveryKey}\n\nIf you forget your passphrase, choose “Forgot your passphrase?” on the lock screen and enter this key.\nAnyone who has this key can open your map. Keep it away from the device your map is on."
+    },
+    "modes": {
+      "set": {
+        "menu": "Lock with passphrase",
+        "title": "Lock with a passphrase",
+        "description": "Your map is encrypted on this device, and so are the backups you export. It locks after {minutes, plural, one {# minute} other {# minutes}} in the background. Next, you'll get a recovery key in case you forget the passphrase.",
+        "confirm": "Continue",
+        "finish": "Lock map",
+        "done": "Your map is now encrypted"
+      },
+      "change": {
+        "menu": "Change passphrase",
+        "title": "Change passphrase",
+        "description": "Everything saved on this device is re-encrypted with the new passphrase, and your recovery key keeps working. Backups you exported earlier keep the old passphrase.",
+        "confirm": "Change",
+        "done": "Passphrase changed"
+      },
+      "recoveryKey": {
+        "menu": "New recovery key",
+        "title": "New recovery key",
+        "description": "Enter your passphrase to get a new recovery key. The old one stops working for the map on this device.",
+        "confirm": "Continue",
+        "finish": "Replace key",
+        "done": "Recovery key replaced"
+      },
+      "remove": {
+        "menu": "Remove passphrase",
+        "title": "Remove passphrase",
+        "description": "Your map will be saved on this device without encryption, and exported backups won't be encrypted either.",
+        "confirm": "Remove",
+        "done": "Passphrase removed"
+      },
+      "backup": {
+        "title": "Encrypted backup",
+        "description": "This backup is encrypted. Enter the passphrase or recovery key it was locked with to import it.",
+        "confirm": "Import"
+      }
+    }
   }
 }

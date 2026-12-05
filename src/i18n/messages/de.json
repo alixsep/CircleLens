@@ -393,5 +393,79 @@
     "confirm": "{count, plural, =0 {Daten aktualisieren} one {# Person hinzufügen} other {# Personen hinzufügen}}",
     "added": "{count, plural, one {# Person rund um dich hinzugefügt} other {# Personen rund um dich hinzugefügt}}",
     "updated": "Kontaktdaten aktualisiert"
+  },
+  "Lock": {
+    "title": "CircleLens ist gesperrt",
+    "description": "Gib deine Passphrase ein, um deine Karte zu öffnen.",
+    "passphrase": "Passphrase",
+    "currentPassphrase": "Aktuelle Passphrase",
+    "newPassphrase": "Neue Passphrase",
+    "confirmPassphrase": "Passphrase wiederholen",
+    "passphraseOrRecoveryKey": "Passphrase oder Wiederherstellungsschlüssel",
+    "show": "Passphrase anzeigen",
+    "hide": "Passphrase verbergen",
+    "hint": "Ein paar zusammenhanglose Wörter sind leicht zu merken und schwer zu erraten.",
+    "understand": "Mir ist klar: Wenn ich die Passphrase vergesse und den Wiederherstellungsschlüssel verliere, kann niemand diese Karte öffnen, auch ich nicht.",
+    "unlock": "Entsperren",
+    "unlocking": "Wird entsperrt…",
+    "lockNow": "Jetzt sperren",
+    "wrongPassphrase": "Diese Passphrase stimmt nicht.",
+    "recoveryKey": "Wiederherstellungsschlüssel",
+    "wrongRecoveryKey": "Dieser Wiederherstellungsschlüssel stimmt nicht.",
+    "tooShort": "Verwende mindestens {min, number} Zeichen.",
+    "mismatch": "Die Passphrasen stimmen nicht überein.",
+    "changeFailed": "Die Passphrase konnte nicht geändert werden. Es hat sich nichts geändert.",
+    "forgot": "Passphrase vergessen?",
+    "recoverDescription": "Gib deinen Wiederherstellungsschlüssel ein und wähle eine neue Passphrase.",
+    "usePassphrase": "Stattdessen mit Passphrase entsperren",
+    "lostBoth": "Auch den Wiederherstellungsschlüssel verloren? Niemand kann die Karte wiederherstellen, aber du kannst sie löschen und neu anfangen.",
+    "erase": "Karte löschen",
+    "erased": "Karte gelöscht",
+    "recovery": {
+      "title": "Wiederherstellungsschlüssel sichern",
+      "description": "Wenn du die Passphrase vergisst, ist dieser Schlüssel der einzige andere Weg zu deiner Karte. Schreib ihn auf oder bewahre ihn auf einem anderen Gerät auf, nicht auf diesem: Wer ihn hat, kann deine Karte öffnen.",
+      "copy": "Kopieren",
+      "copied": "Wiederherstellungsschlüssel kopiert",
+      "download": "Herunterladen",
+      "saved": "Ich habe den Wiederherstellungsschlüssel außerhalb dieses Geräts gesichert",
+      "file": "CircleLens-Wiederherstellungsschlüssel\n\n{recoveryKey}\n\nWenn du deine Passphrase vergisst, wähle auf dem Sperrbildschirm „Passphrase vergessen?“ und gib diesen Schlüssel ein.\nWer diesen Schlüssel hat, kann deine Karte öffnen. Bewahre ihn getrennt von dem Gerät auf, auf dem deine Karte liegt."
+    },
+    "modes": {
+      "set": {
+        "menu": "Mit Passphrase sperren",
+        "title": "Mit einer Passphrase sperren",
+        "description": "Deine Karte wird auf diesem Gerät verschlüsselt, ebenso die Backups, die du exportierst. Sie sperrt sich nach {minutes, plural, one {# Minute} other {# Minuten}} im Hintergrund. Danach bekommst du einen Wiederherstellungsschlüssel für den Fall, dass du die Passphrase vergisst.",
+        "confirm": "Weiter",
+        "finish": "Karte sperren",
+        "done": "Deine Karte ist jetzt verschlüsselt"
+      },
+      "change": {
+        "menu": "Passphrase ändern",
+        "title": "Passphrase ändern",
+        "description": "Alles, was auf diesem Gerät gespeichert ist, wird mit der neuen Passphrase neu verschlüsselt, und dein Wiederherstellungsschlüssel funktioniert weiter. Früher exportierte Backups behalten die alte Passphrase.",
+        "confirm": "Ändern",
+        "done": "Passphrase geändert"
+      },
+      "recoveryKey": {
+        "menu": "Neuer Wiederherstellungsschlüssel",
+        "title": "Neuer Wiederherstellungsschlüssel",
+        "description": "Gib deine Passphrase ein, um einen neuen Wiederherstellungsschlüssel zu erhalten. Der alte funktioniert für die Karte auf diesem Gerät nicht mehr.",
+        "confirm": "Weiter",
+        "finish": "Schlüssel ersetzen",
+        "done": "Wiederherstellungsschlüssel ersetzt"
+      },
+      "remove": {
+        "menu": "Passphrase entfernen",
+        "title": "Passphrase entfernen",
+        "description": "Deine Karte wird auf diesem Gerät unverschlüsselt gespeichert, und exportierte Backups werden ebenfalls nicht verschlüsselt.",
+        "confirm": "Entfernen",
+        "done": "Passphrase entfernt"
+      },
+      "backup": {
+        "title": "Verschlüsseltes Backup",
+        "description": "Dieses Backup ist verschlüsselt. Gib die Passphrase oder den Wiederherstellungsschlüssel ein, mit dem es gesperrt wurde, um es zu importieren.",
+        "confirm": "Importieren"
+      }
+    }
   }
 }

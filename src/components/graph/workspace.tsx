@@ -11,6 +11,8 @@ import { useHistoryShortcuts } from "@/components/graph/use-history-shortcuts"
 import { usePlanSync } from "@/components/graph/use-plan-sync"
 import { useServiceWorker } from "@/components/graph/use-service-worker"
 import { DockedInspector } from "@/components/inspector/docked-inspector"
+import { LockScreen } from "@/components/lock/lock-screen"
+import { useAutoLock } from "@/components/lock/use-auto-lock"
 import { TopBar } from "@/components/top-bar"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -22,20 +24,23 @@ import type { GraphData } from "@/lib/graph/structure"
 
 export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) {
   const notificationsT = useTranslations("Notifications")
+  const lockT = useTranslations("Lock")
+  const access = useGraphStore((state) => state.access)
   const persistenceIssue = useGraphStore((state) => state.persistenceIssue)
   usePlanSync()
   useHistoryShortcuts()
   useBackupReminder()
   useServiceWorker()
+  useAutoLock()
 
   useEffect(() => {
-    useGraphStore.getState().loadGraph(fallbackGraph)
+    void useGraphStore.getState().loadGraph(fallbackGraph)
     useWorkspaceStore.getState().restoreInspectorDock()
   }, [fallbackGraph])
 
   useEffect(() => {
     const reloadFromOtherTab = ({ key }: StorageEvent) => {
-      if (key === GRAPH_STORAGE_KEY) useGraphStore.getState().reloadSavedGraph()
+      if (key === GRAPH_STORAGE_KEY) void useGraphStore.getState().reloadSavedGraph()
     }
 
     window.addEventListener("storage", reloadFromOtherTab)
@@ -50,14 +55,29 @@ export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) 
     useGraphStore.getState().clearPersistenceIssue()
   }, [notificationsT, persistenceIssue])
 
+  const eraseGraph = async () => {
+    if (await useGraphStore.getState().eraseGraph(fallbackGraph)) toast(lockT("erased"))
+  }
+
   return (
     <TooltipProvider>
-      <main className="text-app-md text-text-main relative h-full w-full overflow-hidden select-none">
-        <TopBar />
-        <DockedInspector />
-        <GraphCanvas />
-        <Toaster />
-      </main>
+      {access === "open" && (
+        <main className="text-app-md text-text-main relative h-full w-full overflow-hidden select-none">
+          <TopBar />
+          <DockedInspector />
+          <GraphCanvas />
+        </main>
+      )}
+      {access === "locked" && (
+        <LockScreen
+          onUnlock={(passphrase) => useGraphStore.getState().loadGraph(fallbackGraph, passphrase)}
+          onRecover={(recoveryKey, passphrase) =>
+            useGraphStore.getState().recover(fallbackGraph, recoveryKey, passphrase)
+          }
+          onErase={eraseGraph}
+        />
+      )}
+      <Toaster />
     </TooltipProvider>
   )
 }

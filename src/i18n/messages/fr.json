@@ -393,5 +393,79 @@
     "confirm": "{count, plural, =0 {Mettre à jour} one {Ajouter # personne} other {Ajouter # personnes}}",
     "added": "{count, plural, one {# personne ajoutée autour de vous} other {# personnes ajoutées autour de vous}}",
     "updated": "Coordonnées mises à jour"
+  },
+  "Lock": {
+    "title": "CircleLens est verrouillé",
+    "description": "Saisissez votre phrase secrète pour ouvrir votre carte.",
+    "passphrase": "Phrase secrète",
+    "currentPassphrase": "Phrase secrète actuelle",
+    "newPassphrase": "Nouvelle phrase secrète",
+    "confirmPassphrase": "Répétez la phrase secrète",
+    "passphraseOrRecoveryKey": "Phrase secrète ou clé de récupération",
+    "show": "Afficher la phrase secrète",
+    "hide": "Masquer la phrase secrète",
+    "hint": "Quelques mots sans rapport entre eux sont faciles à retenir et difficiles à deviner.",
+    "understand": "Je comprends que si j'oublie ma phrase secrète et perds ma clé de récupération, personne ne pourra ouvrir cette carte, pas même moi.",
+    "unlock": "Déverrouiller",
+    "unlocking": "Déverrouillage…",
+    "lockNow": "Verrouiller",
+    "wrongPassphrase": "Cette phrase secrète ne correspond pas.",
+    "recoveryKey": "Clé de récupération",
+    "wrongRecoveryKey": "Cette clé de récupération ne correspond pas.",
+    "tooShort": "Utilisez au moins {min, number} caractères.",
+    "mismatch": "Les phrases secrètes ne correspondent pas.",
+    "changeFailed": "Impossible de mettre à jour la phrase secrète. Rien n'a changé.",
+    "forgot": "Phrase secrète oubliée ?",
+    "recoverDescription": "Saisissez votre clé de récupération et choisissez une nouvelle phrase secrète.",
+    "usePassphrase": "Utiliser plutôt la phrase secrète",
+    "lostBoth": "Vous avez aussi perdu la clé de récupération ? Personne ne peut récupérer la carte, mais vous pouvez l'effacer et repartir de zéro.",
+    "erase": "Effacer la carte",
+    "erased": "Carte effacée",
+    "recovery": {
+      "title": "Conservez votre clé de récupération",
+      "description": "Si vous oubliez votre phrase secrète, cette clé est le seul autre moyen d'ouvrir votre carte. Notez-la ou gardez-la sur un autre appareil, pas sur celui-ci : quiconque la possède peut ouvrir votre carte.",
+      "copy": "Copier",
+      "copied": "Clé de récupération copiée",
+      "download": "Télécharger",
+      "saved": "J'ai conservé ma clé de récupération ailleurs que sur cet appareil",
+      "file": "Clé de récupération CircleLens\n\n{recoveryKey}\n\nSi vous oubliez votre phrase secrète, choisissez « Phrase secrète oubliée ? » sur l'écran de verrouillage et saisissez cette clé.\nQuiconque possède cette clé peut ouvrir votre carte. Gardez-la loin de l'appareil où se trouve votre carte."
+    },
+    "modes": {
+      "set": {
+        "menu": "Verrouiller avec une phrase secrète",
+        "title": "Verrouiller avec une phrase secrète",
+        "description": "Votre carte est chiffrée sur cet appareil, tout comme les sauvegardes que vous exportez. Elle se verrouille après {minutes, plural, one {# minute} other {# minutes}} en arrière-plan. Vous recevrez ensuite une clé de récupération au cas où vous oublieriez la phrase secrète.",
+        "confirm": "Continuer",
+        "finish": "Verrouiller la carte",
+        "done": "Votre carte est désormais chiffrée"
+      },
+      "change": {
+        "menu": "Changer de phrase secrète",
+        "title": "Changer de phrase secrète",
+        "description": "Tout ce qui est enregistré sur cet appareil est rechiffré avec la nouvelle phrase secrète, et votre clé de récupération reste valable. Les sauvegardes exportées auparavant gardent l'ancienne phrase secrète.",
+        "confirm": "Changer",
+        "done": "Phrase secrète changée"
+      },
+      "recoveryKey": {
+        "menu": "Nouvelle clé de récupération",
+        "title": "Nouvelle clé de récupération",
+        "description": "Saisissez votre phrase secrète pour obtenir une nouvelle clé de récupération. L'ancienne cesse de fonctionner pour la carte de cet appareil.",
+        "confirm": "Continuer",
+        "finish": "Remplacer la clé",
+        "done": "Clé de récupération remplacée"
+      },
+      "remove": {
+        "menu": "Retirer la phrase secrète",
+        "title": "Retirer la phrase secrète",
+        "description": "Votre carte sera enregistrée sur cet appareil sans chiffrement, et les sauvegardes exportées ne seront plus chiffrées non plus.",
+        "confirm": "Retirer",
+        "done": "Phrase secrète retirée"
+      },
+      "backup": {
+        "title": "Sauvegarde chiffrée",
+        "description": "Cette sauvegarde est chiffrée. Saisissez la phrase secrète ou la clé de récupération avec laquelle elle a été verrouillée pour l'importer.",
+        "confirm": "Importer"
+      }
+    }
   }
 }

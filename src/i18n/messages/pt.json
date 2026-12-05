@@ -393,5 +393,79 @@
     "confirm": "{count, plural, =0 {Atualizar dados} one {Adicionar # pessoa} other {Adicionar # pessoas}}",
     "added": "{count, plural, one {# pessoa adicionada ao seu redor} other {# pessoas adicionadas ao seu redor}}",
     "updated": "Dados de contato atualizados"
+  },
+  "Lock": {
+    "title": "O CircleLens está bloqueado",
+    "description": "Digite sua frase secreta para abrir seu mapa.",
+    "passphrase": "Frase secreta",
+    "currentPassphrase": "Frase secreta atual",
+    "newPassphrase": "Nova frase secreta",
+    "confirmPassphrase": "Repita a frase secreta",
+    "passphraseOrRecoveryKey": "Frase secreta ou chave de recuperação",
+    "show": "Mostrar frase secreta",
+    "hide": "Ocultar frase secreta",
+    "hint": "Algumas palavras sem relação entre si são fáceis de lembrar e difíceis de adivinhar.",
+    "understand": "Entendo que, se eu esquecer minha frase secreta e perder minha chave de recuperação, ninguém poderá abrir este mapa, nem eu.",
+    "unlock": "Desbloquear",
+    "unlocking": "Desbloqueando…",
+    "lockNow": "Bloquear agora",
+    "wrongPassphrase": "Essa frase secreta não confere.",
+    "recoveryKey": "Chave de recuperação",
+    "wrongRecoveryKey": "Essa chave de recuperação não confere.",
+    "tooShort": "Use pelo menos {min, number} caracteres.",
+    "mismatch": "As frases secretas não conferem.",
+    "changeFailed": "Não foi possível atualizar a frase secreta. Nada foi alterado.",
+    "forgot": "Esqueceu sua frase secreta?",
+    "recoverDescription": "Digite sua chave de recuperação e escolha uma nova frase secreta.",
+    "usePassphrase": "Usar a frase secreta",
+    "lostBoth": "Perdeu a chave de recuperação também? Ninguém pode recuperar o mapa, mas você pode apagá-lo e começar de novo.",
+    "erase": "Apagar mapa",
+    "erased": "Mapa apagado",
+    "recovery": {
+      "title": "Guarde sua chave de recuperação",
+      "description": "Se você esquecer sua frase secreta, esta chave é a única outra forma de abrir seu mapa. Anote-a ou guarde-a em outro dispositivo, não neste: quem a tiver pode abrir seu mapa.",
+      "copy": "Copiar",
+      "copied": "Chave de recuperação copiada",
+      "download": "Baixar",
+      "saved": "Guardei minha chave de recuperação fora deste dispositivo",
+      "file": "Chave de recuperação do CircleLens\n\n{recoveryKey}\n\nSe você esquecer sua frase secreta, escolha “Esqueceu sua frase secreta?” na tela de bloqueio e digite esta chave.\nQuem tiver esta chave pode abrir seu mapa. Guarde-a longe do dispositivo em que está seu mapa."
+    },
+    "modes": {
+      "set": {
+        "menu": "Bloquear com frase secreta",
+        "title": "Bloquear com uma frase secreta",
+        "description": "Seu mapa é criptografado neste dispositivo, assim como os backups que você exporta. Ele é bloqueado após {minutes, plural, one {# minuto} other {# minutos}} em segundo plano. Em seguida, você receberá uma chave de recuperação caso esqueça a frase secreta.",
+        "confirm": "Continuar",
+        "finish": "Bloquear mapa",
+        "done": "Seu mapa agora está criptografado"
+      },
+      "change": {
+        "menu": "Alterar frase secreta",
+        "title": "Alterar frase secreta",
+        "description": "Tudo o que está salvo neste dispositivo é criptografado de novo com a nova frase secreta, e sua chave de recuperação continua funcionando. Backups exportados antes continuam com a frase antiga.",
+        "confirm": "Alterar",
+        "done": "Frase secreta alterada"
+      },
+      "recoveryKey": {
+        "menu": "Nova chave de recuperação",
+        "title": "Nova chave de recuperação",
+        "description": "Digite sua frase secreta para receber uma nova chave de recuperação. A antiga deixa de funcionar para o mapa deste dispositivo.",
+        "confirm": "Continuar",
+        "finish": "Substituir chave",
+        "done": "Chave de recuperação substituída"
+      },
+      "remove": {
+        "menu": "Remover frase secreta",
+        "title": "Remover frase secreta",
+        "description": "Seu mapa será salvo neste dispositivo sem criptografia, e os backups exportados também não serão criptografados.",
+        "confirm": "Remover",
+        "done": "Frase secreta removida"
+      },
+      "backup": {
+        "title": "Backup criptografado",
+        "description": "Este backup está criptografado. Digite a frase secreta ou a chave de recuperação usada para bloqueá-lo para importá-lo.",
+        "confirm": "Importar"
+      }
+    }
   }
 }

@@ -261,7 +261,7 @@ export function GraphCanvas() {
         },
       })
 
-      state.saveGraphIfDirty()
+      void state.saveGraphIfDirty()
       frame = requestAnimationFrame(loop)
     }
 

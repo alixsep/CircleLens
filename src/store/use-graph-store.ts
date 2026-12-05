@@ -2,7 +2,14 @@ import { create } from "zustand"
 
 import { centerCameraOn, DEFAULT_CAMERA, glideCamera } from "@/lib/graph/canvas/camera"
 import { addContacts } from "@/lib/graph/contacts"
-import { loadPersistedGraph, persistGraphWithBackup } from "@/lib/graph/persistence"
+import {
+  eraseSavedGraph,
+  findSealedGraph,
+  loadPersistedGraph,
+  persistGraphWithBackup,
+  readGraphText,
+  recodeSavedGraph,
+} from "@/lib/graph/persistence"
 import {
   createInitialPlan,
   forgetContact,
@@ -27,9 +34,9 @@ import {
   hydrateRuntimeNodes,
   ME_NODE_ID,
   NodeSchema,
-  parseGraphData,
   toDomainNode,
 } from "@/lib/graph/structure"
+import { isSealedBy, matchesPassphrase, openVault, rekeyVault } from "@/lib/vault"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import type { ContactCard } from "@/lib/contacts"
@@ -45,13 +52,26 @@ import type {
   GraphNode,
   GraphRuntimeNode,
 } from "@/lib/graph/structure"
+import type { Secrets, Vault } from "@/lib/vault"
 
 const HISTORY_LIMIT = 100
 const HISTORY_MERGE_MS = 1000
 
 type Snapshot = Pick<GraphState, "nodeIdCounter" | "nodes" | "edges" | "plan">
+type LockChange = "changed" | "wrongPassphrase" | "saveFailed"
 
 let lastChange = { key: "", at: 0 }
+let storageQueue = Promise.resolve()
+let saveQueued = false
+
+function enqueue<T>(task: () => Promise<T>) {
+  const run = storageQueue.then(task)
+  storageQueue = run.then(
+    () => undefined,
+    () => undefined,
+  )
+  return run
+}
 
 const NO_SELECTION = {
   selectedNodeId: null,
@@ -65,6 +85,39 @@ const FRESH_VIEW = {
   camera: DEFAULT_CAMERA,
   cameraTarget: null,
   draggedNodeId: null,
+}
+
+function emptyGraph(): Snapshot {
+  return { nodeIdCounter: 1, nodes: [], edges: [], plan: createInitialPlan() }
+}
+
+function lockedState() {
+  useWorkspaceStore.getState().resetWorkspace()
+  return {
+    ...emptyGraph(),
+    ...FRESH_VIEW,
+    ...forgetHistory(),
+    access: "locked" as const,
+    vault: null,
+    graphDirty: false,
+  }
+}
+
+async function openSavedGraph(fallbackGraph: GraphData, vault: Vault | null) {
+  const { graph, issue } = await loadPersistedGraph(localStorage, vault)
+  useWorkspaceStore.getState().resetWorkspace()
+
+  return {
+    ...toGraphState(graph ?? fallbackGraph),
+    ...FRESH_VIEW,
+    ...forgetHistory(),
+    access: "open" as const,
+    vault,
+    graphDirty: issue === "recoveredBackup",
+    graphPersisted: graph !== null,
+    persistenceIssue: issue,
+    autoSavePaused: issue === "storageUnavailable" || issue === "saveFailed",
+  }
 }
 
 function toGraphState(data: GraphData) {
@@ -135,6 +188,8 @@ interface GraphState {
   edgeReturnNodeId: string | null
   draggedNodeId: string | null
   connectingMode: boolean
+  access: "loading" | "locked" | "open"
+  vault: Vault | null
   graphDirty: boolean
   graphPersisted: boolean
   persistenceIssue: PersistenceIssue | null
@@ -143,11 +198,16 @@ interface GraphState {
   future: Snapshot[]
   undo: () => boolean
   redo: () => boolean
-  loadGraph: (fallbackGraph: GraphData) => void
-  reloadSavedGraph: () => void
-  saveGraph: () => boolean
-  saveGraphIfDirty: () => void
-  importGraph: (json: string) => boolean
+  loadGraph: (fallbackGraph: GraphData, passphrase?: string) => Promise<boolean>
+  reloadSavedGraph: () => Promise<void>
+  saveGraph: () => Promise<boolean>
+  saveGraphIfDirty: () => Promise<void>
+  lock: () => Promise<void>
+  recover: (fallbackGraph: GraphData, recoveryKey: string, passphrase: string) => Promise<boolean>
+  checkPassphrase: (passphrase: string) => Promise<boolean>
+  changeLock: (current: string | null, secrets: Partial<Secrets> | null) => Promise<LockChange>
+  eraseGraph: (fallbackGraph: GraphData) => Promise<boolean>
+  importGraph: (text: string, vault?: Vault | null) => Promise<boolean>
   replaceGraph: (graph: GraphData) => void
   clearPersistenceIssue: () => void
   setCamera: (camera: Camera) => void
@@ -178,11 +238,10 @@ interface GraphState {
 }
 
 export const useGraphStore = create<GraphState>((set, get) => ({
-  nodeIdCounter: 1,
-  nodes: [],
-  edges: [],
-  plan: createInitialPlan(),
+  ...emptyGraph(),
   ...FRESH_VIEW,
+  access: "loading",
+  vault: null,
   graphDirty: false,
   graphPersisted: false,
   persistenceIssue: null,
@@ -218,58 +277,127 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     return true
   },
 
-  loadGraph: (fallbackGraph) => {
-    const { graph, issue } = loadPersistedGraph(localStorage)
+  loadGraph: (fallbackGraph, passphrase) =>
+    enqueue(async () => {
+      const sealed = findSealedGraph(localStorage)
+      const vault =
+        sealed && passphrase !== undefined
+          ? await openVault(sealed, "passphrase", passphrase)
+          : null
+      if (sealed && !vault) {
+        if (get().access !== "locked") set(lockedState())
+        return false
+      }
 
-    useWorkspaceStore.getState().resetWorkspace()
-    set({
-      ...toGraphState(graph ?? fallbackGraph),
-      ...FRESH_VIEW,
-      ...forgetHistory(),
-      graphDirty: issue === "recoveredBackup",
-      graphPersisted: graph !== null,
-      persistenceIssue: issue,
-      autoSavePaused: issue === "storageUnavailable" || issue === "saveFailed",
-    })
-  },
+      set(await openSavedGraph(fallbackGraph, vault))
+      return true
+    }),
 
-  reloadSavedGraph: () => {
-    const { graph } = loadPersistedGraph(localStorage)
-    if (!graph) return
+  recover: (fallbackGraph, recoveryKey, passphrase) =>
+    enqueue(async () => {
+      const sealed = findSealedGraph(localStorage)
+      const recovered = sealed && (await openVault(sealed, "recoveryKey", recoveryKey))
+      if (!recovered) return false
 
-    set((state) => {
-      if (state.graphDirty) return state
+      const vault = await rekeyVault(recovered, { passphrase })
+      const rekeyed = await recodeSavedGraph(localStorage, recovered, vault)
+      const opened = await openSavedGraph(fallbackGraph, rekeyed ? vault : recovered)
+      set(rekeyed ? opened : { ...opened, persistenceIssue: "saveFailed" })
+      return true
+    }),
 
-      const next = toGraphState(graph)
-      return { ...next, ...keepSelection(state, next), ...forgetHistory(), graphPersisted: true }
-    })
-  },
+  reloadSavedGraph: () =>
+    enqueue(async () => {
+      const { access, vault } = get()
+      const sealed = findSealedGraph(localStorage)
+      if (sealed && !isSealedBy(sealed, vault)) {
+        if (access === "open") set(lockedState())
+        return
+      }
+
+      const nextVault = sealed ? vault : null
+      const { graph } = await loadPersistedGraph(localStorage, nextVault)
+      if (!graph) return
+
+      set((state) => {
+        if (state.graphDirty && state.vault === nextVault) return state
+
+        const next = toGraphState(graph)
+        return {
+          ...next,
+          ...keepSelection(state, next),
+          ...forgetHistory(),
+          access: "open",
+          vault: nextVault,
+          graphPersisted: true,
+        }
+      })
+    }),
 
   saveGraph: () => {
-    const { nodeIdCounter, nodes, edges, plan } = get()
+    saveQueued = true
+    return enqueue(async () => {
+      saveQueued = false
+      const { access, vault, nodeIdCounter, nodes, edges, plan } = get()
+      if (access !== "open") return false
 
-    if (!persistGraphWithBackup(localStorage, createGraphData(nodeIdCounter, nodes, edges, plan))) {
-      set({ persistenceIssue: "saveFailed", autoSavePaused: true })
-      return false
-    }
-
-    set({ graphDirty: false, graphPersisted: true, persistenceIssue: null, autoSavePaused: false })
-    return true
+      set({ graphDirty: false })
+      const graph = createGraphData(nodeIdCounter, nodes, edges, plan)
+      const saved = await persistGraphWithBackup(localStorage, graph, vault)
+      set(
+        saved
+          ? { graphPersisted: true, persistenceIssue: null, autoSavePaused: false }
+          : { graphDirty: true, persistenceIssue: "saveFailed", autoSavePaused: true },
+      )
+      return saved
+    })
   },
 
   saveGraphIfDirty: () => {
     const state = get()
-    if (state.graphDirty && !state.autoSavePaused) state.saveGraph()
+    if (state.graphDirty && !state.autoSavePaused && !saveQueued) void state.saveGraph()
+    return storageQueue
   },
 
-  importGraph: (json) => {
-    try {
-      const graph = parseGraphData(JSON.parse(json))
-      if (graph) get().replaceGraph(graph)
-      return graph !== null
-    } catch {
-      return false
-    }
+  lock: async () => {
+    if (!get().vault) return
+
+    await get().saveGraphIfDirty()
+    set(lockedState())
+  },
+
+  checkPassphrase: async (passphrase) => {
+    const { vault } = get()
+    return vault !== null && matchesPassphrase(vault, passphrase)
+  },
+
+  changeLock: async (current, secrets) => {
+    const change = await enqueue(async (): Promise<LockChange> => {
+      const { vault } = get()
+      if (vault && !(current !== null && (await matchesPassphrase(vault, current)))) {
+        return "wrongPassphrase"
+      }
+
+      const nextVault = secrets && (await rekeyVault(vault, secrets))
+      if (!(await recodeSavedGraph(localStorage, vault, nextVault))) return "saveFailed"
+
+      set({ vault: nextVault })
+      return "changed"
+    })
+
+    if (change === "changed") await get().saveGraph()
+    return change
+  },
+
+  eraseGraph: async (fallbackGraph) => {
+    const erased = await enqueue(async () => eraseSavedGraph(localStorage))
+    return erased && get().loadGraph(fallbackGraph)
+  },
+
+  importGraph: async (text, vault = get().vault) => {
+    const graph = await readGraphText(text, vault)
+    if (graph) get().replaceGraph(graph)
+    return graph !== null
   },
 
   replaceGraph: (graph) => {
