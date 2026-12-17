@@ -255,7 +255,8 @@
     "undo": "Deshacer",
     "redo": "Rehacer",
     "installApp": "Instalar la app",
-    "reload": "Recargar"
+    "reload": "Recargar",
+    "close": "Cerrar"
   },
   "Analysis": {
     "title": "Enfoques de decisión",
@@ -530,5 +531,15 @@
     "add": "Añadir",
     "added": "Añadido: {names}",
     "full": "Tu mapa está lleno"
+  },
+  "Shortcuts": {
+    "title": "Atajos de teclado",
+    "description": "Las teclas de letra funcionan siempre que no estés escribiendo.",
+    "groups": {
+      "people": "Personas",
+      "panels": "Paneles",
+      "view": "Vista",
+      "general": "General"
+    }
   }
 }

@@ -57,3 +57,14 @@ Feature: App shell and localization
     When I open the English workspace
     And I open network analysis
     Then the mobile bottom inspector should remain inside the viewport
+
+  Scenario: Keyboard user adds a person and looks up the shortcuts
+    Given I start with a fresh browser graph
+    When I open the English workspace
+    And I press "r"
+    Then "Rings" should be off in the top bar
+    When I press "n"
+    And I type "Sina"
+    Then the new person should be named "Sina"
+    When I press "ControlOrMeta+/"
+    Then the keyboard shortcuts should include "Met someone"

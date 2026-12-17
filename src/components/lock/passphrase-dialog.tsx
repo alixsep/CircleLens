@@ -51,7 +51,7 @@ export function PassphraseDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent>
+      <DialogContent closeLabel={actionsT("close")}>
         <DialogTitle>{t(`modes.${mode}.title`)}</DialogTitle>
         <DialogDescription>
           {t(`modes.${mode}.description`, { minutes: AUTO_LOCK_MINUTES })}

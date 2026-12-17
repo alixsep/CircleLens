@@ -41,7 +41,7 @@ export function RecoveryKeyDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent>
+      <DialogContent closeLabel={actionsT("close")}>
         <DialogTitle>{t("recovery.title")}</DialogTitle>
         <DialogDescription>{t("recovery.description")}</DialogDescription>
         <p

@@ -255,7 +255,8 @@
     "undo": "Annuler",
     "redo": "Rétablir",
     "installApp": "Installer l’application",
-    "reload": "Recharger"
+    "reload": "Recharger",
+    "close": "Fermer"
   },
   "Analysis": {
     "title": "Angles de décision",
@@ -530,5 +531,15 @@
     "add": "Ajouter",
     "added": "Ajouté : {names}",
     "full": "Votre carte est pleine"
+  },
+  "Shortcuts": {
+    "title": "Raccourcis clavier",
+    "description": "Les touches de lettre fonctionnent tant que vous n'êtes pas en train d'écrire.",
+    "groups": {
+      "people": "Personnes",
+      "panels": "Panneaux",
+      "view": "Affichage",
+      "general": "Général"
+    }
   }
 }

@@ -7,6 +7,7 @@ import { BarChart3, Crosshair, Focus, Link2, Plus, ScanSearch } from "lucide-rea
 import { toast } from "sonner"
 
 import { useFocusOn } from "@/components/focus/use-focus"
+import { useAddPerson } from "@/components/graph/use-add-person"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -18,6 +19,7 @@ import { useDirection } from "@/i18n/use-direction"
 import { DEFAULT_CAMERA, toWorld, zoomAt } from "@/lib/graph/canvas/camera"
 import { drawGraph } from "@/lib/graph/canvas/draw-graph"
 import { findEdgeAt, findNodeAt } from "@/lib/graph/canvas/hit-test"
+import { createSprings } from "@/lib/graph/canvas/springs"
 import { PHYSICS, stepPhysics } from "@/lib/graph/physics"
 import { ME_NODE_ID } from "@/lib/graph/structure"
 import { getTagSpotlight, TAG_COLORS } from "@/lib/graph/tags"
@@ -39,7 +41,6 @@ type ContextTarget =
   | { type: "edge"; edgeId: string }
 
 const IDLE: Interaction = { type: "idle" }
-const NO_TAG_COLORS = new Map<string, string>()
 
 function viewportOf(canvas: HTMLCanvasElement) {
   return { width: canvas.clientWidth, height: canvas.clientHeight }
@@ -75,6 +76,7 @@ export function GraphCanvas() {
   const direction = useDirection()
   const selfBadge = graphT("selfBadge")
   const focusOn = useFocusOn()
+  const addPerson = useAddPerson()
   const openView = useWorkspaceStore((state) => state.openView)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const interactionRef = useRef<Interaction>(IDLE)
@@ -172,11 +174,6 @@ export function GraphCanvas() {
     )
   }
 
-  const addPerson = (point: Point) => {
-    useGraphStore.getState().addNode(graphT("newPerson"), point)
-    toast(notificationsT("personAdded"))
-  }
-
   const relateFrom = (nodeId: string) => {
     if (isPickingTarget(nodeId)) return connectTo(nodeId)
 
@@ -192,6 +189,7 @@ export function GraphCanvas() {
     if (!canvas || !ctx) return
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const springs = createSprings()
     let frame = 0
     let lastTime: number | null = null
     let backlogMs = 0
@@ -260,6 +258,7 @@ export function GraphCanvas() {
         highlightStart = time
       }
 
+      springs.advance(reducedMotion.matches ? Number.POSITIVE_INFINITY : elapsedMs)
       drawGraph(ctx, viewport, {
         nodes: state.nodes,
         edges: state.edges,
@@ -277,8 +276,10 @@ export function GraphCanvas() {
         spotlight: highlight?.spotlight
           ? { nodeIds: new Set(highlight.nodeIds), edgeIds: new Set(highlight.edgeIds) }
           : tagScene.spotlight,
-        tagColors: display.tags ? tagScene.tagColors : NO_TAG_COLORS,
+        tagColors: tagScene.tagColors,
         rings: display.rings,
+        tags: display.tags,
+        ease: springs.ease,
       })
 
       void state.saveGraphIfDirty()
@@ -325,7 +326,7 @@ export function GraphCanvas() {
           />
         </div>
       </ContextMenuTrigger>
-      <ContextMenuContent>
+      <ContextMenuContent onCloseAutoFocus={(event) => event.preventDefault()}>
         {contextTarget?.type === "empty" && (
           <>
             <ContextMenuItem onSelect={() => addPerson(contextTarget.point)}>

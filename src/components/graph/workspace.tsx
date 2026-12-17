@@ -7,14 +7,14 @@ import { toast } from "sonner"
 
 import { GraphCanvas } from "@/components/graph/canvas"
 import { useBackupReminder } from "@/components/graph/use-graph-files"
-import { useHistoryShortcuts } from "@/components/graph/use-history-shortcuts"
 import { usePlanSync } from "@/components/graph/use-plan-sync"
 import { useServiceWorker } from "@/components/graph/use-service-worker"
 import { DockedInspector } from "@/components/inspector/docked-inspector"
 import { LockScreen } from "@/components/lock/lock-screen"
 import { useAutoLock } from "@/components/lock/use-auto-lock"
 import { QuickAddDialog } from "@/components/quick-add/quick-add-dialog"
-import { useQuickAddShortcut } from "@/components/quick-add/use-quick-add-shortcut"
+import { ShortcutsDialog } from "@/components/shortcuts/shortcuts-dialog"
+import { useAppShortcuts } from "@/components/shortcuts/use-app-shortcuts"
 import { TagLegend } from "@/components/tags/tag-legend"
 import { TopBar } from "@/components/top-bar"
 import { Toaster } from "@/components/ui/sonner"
@@ -32,11 +32,10 @@ export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) 
   const persistenceIssue = useGraphStore((state) => state.persistenceIssue)
   const dock = useWorkspaceStore((state) => state.inspectorDock)
   usePlanSync()
-  useHistoryShortcuts()
   useBackupReminder()
   useServiceWorker()
   useAutoLock()
-  useQuickAddShortcut()
+  useAppShortcuts()
 
   useEffect(() => {
     void useGraphStore.getState().loadGraph(fallbackGraph)
@@ -73,6 +72,7 @@ export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) 
           <DockedInspector />
           <GraphCanvas />
           <QuickAddDialog />
+          <ShortcutsDialog />
         </main>
       )}
       {access === "locked" && (

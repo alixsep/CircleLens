@@ -1,6 +1,8 @@
 @theme {
   --animate-confirm-countdown: confirm-countdown 6s linear forwards;
   --animate-fade-in: fade-in 0.2s ease-out forwards;
+  --animate-fade-out: fade-out 0.12s ease-in forwards;
+  --animate-appear: appear 0.2s ease-out;
   --animate-loading-logo-settle: loading-logo-settle 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   --animate-loading-lens-settle: loading-lens-settle 0.8s ease-out 0.72s forwards;
   --animate-loading-handle-appear-disappear: loading-handle-appear-disappear 1.25s ease-out 0.72s
@@ -17,6 +19,18 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 

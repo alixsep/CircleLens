@@ -10,6 +10,7 @@ import {
   Crosshair,
   Download,
   History,
+  Keyboard,
   Languages,
   LayoutGrid,
   ListChecks,
@@ -32,10 +33,8 @@ import { toast } from "sonner"
 
 import { ContactImportDialog } from "@/components/contacts/contact-import-dialog"
 import { useGraphFiles } from "@/components/graph/use-graph-files"
-import { getHistoryShortcuts } from "@/components/graph/use-history-shortcuts"
 import { LockDialog, LockMenuItems } from "@/components/lock/lock-menu"
 import { PassphraseDialog } from "@/components/lock/passphrase-dialog"
-import { QUICK_ADD_SHORTCUT } from "@/components/quick-add/use-quick-add-shortcut"
 import { CircleLensIcon } from "@/components/top-bar/circlelens-icon"
 import { PersonSearch } from "@/components/top-bar/person-search"
 import { useInstallPrompt } from "@/components/top-bar/use-install-prompt"
@@ -50,6 +49,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { ShortcutKeys } from "@/components/ui/shortcut-keys"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { LOCALE_NAMES, SUPPORTED_LOCALES } from "@/i18n/locales"
 import { usePathname, useRouter } from "@/i18n/navigation"
@@ -64,6 +64,7 @@ import packageJson from "../../../package.json"
 
 import type { LockMode } from "@/components/lock/lock-menu"
 import type { AppLocale } from "@/i18n/locales"
+import type { ShortcutName } from "@/lib/keyboard"
 import type { Display, InspectorDock, InspectorView } from "@/store/use-workspace-store"
 import type { LucideIcon } from "lucide-react"
 
@@ -103,12 +104,8 @@ function GitHubIcon() {
   )
 }
 
-function MenuShortcut({ children }: { children: string }) {
-  return (
-    <kbd className="text-text-muted text-app-xs ms-auto ps-4 font-sans tracking-wide" dir="ltr">
-      {children}
-    </kbd>
-  )
+function MenuShortcut({ name }: { name: ShortcutName }) {
+  return <ShortcutKeys name={name} className="text-text-muted text-app-xs ms-auto ps-4" />
 }
 
 export function TopBar() {
@@ -119,6 +116,8 @@ export function TopBar() {
   const navigationT = useTranslations("Navigation")
   const notificationsT = useTranslations("Notifications")
   const lockT = useTranslations("Lock")
+  const quickAddT = useTranslations("QuickAdd")
+  const shortcutsT = useTranslations("Shortcuts")
   const pathname = usePathname()
   const router = useRouter()
   const {
@@ -139,10 +138,11 @@ export function TopBar() {
   const hasPassphrase = useGraphStore((state) => state.vault !== null)
   const openView = useWorkspaceStore((state) => state.openView)
   const setQuickAddOpen = useWorkspaceStore((state) => state.setQuickAddOpen)
+  const setShortcutsOpen = useWorkspaceStore((state) => state.setShortcutsOpen)
   const inspectorDock = useWorkspaceStore((state) => state.inspectorDock)
   const setInspectorDock = useWorkspaceStore((state) => state.setInspectorDock)
   const display = useWorkspaceStore((state) => state.display)
-  const setDisplay = useWorkspaceStore((state) => state.setDisplay)
+  const toggleDisplay = useWorkspaceStore((state) => state.toggleDisplay)
   const week = useGraphStore((state) => state.plan.week)
   const canUndo = useGraphStore((state) => state.past.length > 0)
   const canRedo = useGraphStore((state) => state.future.length > 0)
@@ -186,7 +186,7 @@ export function TopBar() {
                 }}
               >
                 <Undo2 className="size-3.5" /> {actionsT("undo")}
-                <MenuShortcut>{getHistoryShortcuts().undo}</MenuShortcut>
+                <MenuShortcut name="undo" />
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={!canRedo}
@@ -196,7 +196,7 @@ export function TopBar() {
                 }}
               >
                 <Redo2 className="size-3.5" /> {actionsT("redo")}
-                <MenuShortcut>{getHistoryShortcuts().redo}</MenuShortcut>
+                <MenuShortcut name="redo" />
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={saveGraph}>
@@ -204,6 +204,13 @@ export function TopBar() {
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={resetView}>
                 <RotateCcw className="size-3.5" /> {actionsT("resetView")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="hidden pointer-fine:flex"
+                onSelect={() => setShortcutsOpen(true)}
+              >
+                <Keyboard className="size-3.5" /> {shortcutsT("title")}
+                <MenuShortcut name="shortcuts" />
               </DropdownMenuItem>
               <DropdownMenuGroup className="inspector:block hidden">
                 <DropdownMenuSeparator />
@@ -270,8 +277,8 @@ export function TopBar() {
               </button>
             </TooltipTrigger>
             <TooltipContent>
-              {actionsT("addPerson")}
-              <kbd className="text-text-muted ms-2 font-sans">{QUICK_ADD_SHORTCUT}</kbd>
+              {quickAddT("title")}
+              <ShortcutKeys name="metSomeone" className="text-text-muted ms-2" />
             </TooltipContent>
           </Tooltip>
           <DropdownMenu dir={direction}>
@@ -297,10 +304,9 @@ export function TopBar() {
                 <DropdownMenuItem key={view} onSelect={() => openView(view)}>
                   <Icon className="size-3.5" /> {actionsT(label)}
                   {view === "act" && progress && (
-                    <span className="text-text-muted text-app-xs ms-auto tabular-nums">
-                      {progress}
-                    </span>
+                    <span className="text-text-muted text-app-xs tabular-nums">{progress}</span>
                   )}
+                  <MenuShortcut name={view} />
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -345,12 +351,15 @@ export function TopBar() {
                     toolbarButtonClassName,
                     "aria-[pressed=false]:text-text-muted/40 shrink-0",
                   )}
-                  onClick={() => setDisplay({ [key]: !display[key] })}
+                  onClick={() => toggleDisplay(key)}
                 >
                   <Icon className="size-3.5" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent>{navigationT(`display.${key}`)}</TooltipContent>
+              <TooltipContent>
+                {navigationT(`display.${key}`)}
+                <ShortcutKeys name={key} className="text-text-muted ms-2" />
+              </TooltipContent>
             </Tooltip>
           ))}
           <DropdownMenu dir={direction}>

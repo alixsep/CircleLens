@@ -96,7 +96,7 @@ export function TagManagerDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent closeLabel={actionsT("close")}>
         <DialogTitle>{t("manageTitle")}</DialogTitle>
         <DialogDescription>{t("manageDescription")}</DialogDescription>
         {tags.length > 0 ? (

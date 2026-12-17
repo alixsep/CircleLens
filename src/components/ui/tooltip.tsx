@@ -27,7 +27,7 @@ export function TooltipContent({
         sideOffset={sideOffset}
         className={cn(
           "bg-shade-2 text-text-main text-app-xs z-100 rounded-md px-2 py-1 shadow-[0_10px_28px_rgba(0,0,0,0.45)]",
-          "data-[state=delayed-open]:animate-fade-in",
+          "data-[state=delayed-open]:animate-fade-in data-[state=closed]:animate-fade-out",
           className,
         )}
         {...props}

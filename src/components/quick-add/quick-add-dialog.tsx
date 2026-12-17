@@ -75,7 +75,7 @@ function QuickAddForm({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
-      <DialogContent>
+      <DialogContent closeLabel={actionsT("close")}>
         <DialogTitle>{t("title")}</DialogTitle>
         <DialogDescription>{t("description")}</DialogDescription>
         <form className="mt-4 flex min-h-0 flex-col gap-3" onSubmit={add}>

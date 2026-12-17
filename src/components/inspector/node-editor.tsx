@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl"
 
 import { Plus } from "lucide-react"
 
+import { PERSON_NAME_ID } from "@/components/graph/use-add-person"
 import { TagField } from "@/components/tags/tag-field"
 import { Button } from "@/components/ui/button"
 import { SliderField } from "@/components/ui/slider-field"
@@ -50,9 +51,10 @@ export function NodeEditor({ node }: { node: GraphRuntimeNode }) {
   return (
     <InspectorGrid className="@inspector:h-62 @inspector:grid-cols-3">
       <InspectorSection className="flex min-h-0 flex-col">
-        <SectionLabel>{t("name")}</SectionLabel>
+        <SectionLabel htmlFor={PERSON_NAME_ID}>{t("name")}</SectionLabel>
         <div className="flex gap-1.5">
           <TextInput
+            id={PERSON_NAME_ID}
             type="text"
             className="w-full min-w-0"
             value={node.label}

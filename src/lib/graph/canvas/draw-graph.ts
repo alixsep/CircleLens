@@ -1,12 +1,14 @@
 import { canvasFontFamily } from "@/lib/fonts"
 import { ME_NODE_ID } from "@/lib/graph/structure"
+import { clamp01 } from "@/lib/utils"
 
 import { ANALYSIS_RENDERING, ATTRIBUTE_COLORS, EDGE_RENDERING, NODE_RENDERING } from "./config"
 import { drawHighlight } from "./draw-highlight"
 
 import type { Camera, Point, Viewport } from "./camera"
 import type { HighlightFrame } from "./draw-highlight"
-import type { GraphEdge, GraphRuntimeNode } from "@/lib/graph/structure"
+import type { Ease } from "./springs"
+import type { GraphEdge, GraphNode, GraphRuntimeNode } from "@/lib/graph/structure"
 
 type Spotlight = { nodeIds: ReadonlySet<string>; edgeIds: ReadonlySet<string> }
 
@@ -23,6 +25,17 @@ type Scene = {
   spotlight: Spotlight | null
   tagColors: ReadonlyMap<string, string>
   rings: boolean
+  tags: boolean
+  ease: Ease
+}
+
+type Visibility = { rings: number; tags: number }
+
+type NodeLook = Partial<Visibility> & {
+  selected?: boolean
+  glow?: number
+  colors?: readonly string[]
+  values?: Pick<GraphNode, "W" | "S" | "R">
 }
 
 export function strokeEdge(
@@ -60,25 +73,29 @@ function fillCore(ctx: CanvasRenderingContext2D, { x, y }: Point, colors: readon
 export function drawNodeShape(
   ctx: CanvasRenderingContext2D,
   node: GraphRuntimeNode,
-  { selected = false, glow = 0, rings = true, colors = [] as readonly string[] } = {},
+  { selected = false, glow = 0, rings = 1, tags = 1, colors = [], values = node }: NodeLook = {},
 ) {
   const { BASE_RADIUS, RINGS, RING_WIDTH, RING_BG, RING_MAX_VALUE } = NODE_RENDERING
+  const alpha = ctx.globalAlpha
 
-  fillCore(
-    ctx,
-    node,
-    colors.length > 0 ? colors : [selected ? NODE_RENDERING.SELECTED_FILL : NODE_RENDERING.FILL],
-  )
+  fillCore(ctx, node, [selected ? NODE_RENDERING.SELECTED_FILL : NODE_RENDERING.FILL])
+  if (colors.length > 0 && tags > 0) {
+    ctx.globalAlpha = clamp01(alpha * tags)
+    fillCore(ctx, node, colors)
+    ctx.globalAlpha = alpha
+  }
   ctx.beginPath()
   ctx.arc(node.x, node.y, BASE_RADIUS, 0, Math.PI * 2)
   ctx.strokeStyle = selected ? NODE_RENDERING.SELECTED_FILL : NODE_RENDERING.BORDER_COLOR
   ctx.lineWidth = NODE_RENDERING.BORDER_WIDTH
   ctx.stroke()
-  if (!rings) return
+  if (rings <= 0) return
 
+  ctx.globalAlpha = clamp01(alpha * rings)
   ctx.lineWidth = RING_WIDTH
-  for (const { metric, radius } of RINGS) {
-    const value = Math.min(node[metric], RING_MAX_VALUE)
+  for (const ring of RINGS) {
+    const radius = BASE_RADIUS + (ring.radius - BASE_RADIUS) * rings
+    const value = Math.min(values[ring.metric], RING_MAX_VALUE)
 
     ctx.beginPath()
     ctx.arc(node.x, node.y, radius, 0, Math.PI * 2)
@@ -94,37 +111,65 @@ export function drawNodeShape(
       -Math.PI / 2,
       -Math.PI / 2 + (value / RING_MAX_VALUE) * Math.PI * 2,
     )
-    ctx.strokeStyle = ctx.shadowColor = ATTRIBUTE_COLORS[metric]
+    ctx.strokeStyle = ctx.shadowColor = ATTRIBUTE_COLORS[ring.metric]
     ctx.shadowBlur = glow
     ctx.lineCap = "round"
     ctx.stroke()
     ctx.shadowBlur = 0
     ctx.lineCap = "butt"
   }
+  ctx.globalAlpha = alpha
 }
 
-function getNodeRadius(rings: boolean) {
+function getNodeRadius(rings: number) {
   const { BASE_RADIUS, RINGS } = NODE_RENDERING
 
-  return rings ? RINGS[RINGS.length - 1].radius : BASE_RADIUS
+  return BASE_RADIUS + (RINGS[RINGS.length - 1].radius - BASE_RADIUS) * rings
 }
 
-function drawNode(ctx: CanvasRenderingContext2D, node: GraphRuntimeNode, scene: Scene) {
+function drawScaled(
+  ctx: CanvasRenderingContext2D,
+  { x, y }: Point,
+  scale: number,
+  draw: () => void,
+) {
+  if (scale === 1) return draw()
+
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(scale, scale)
+  ctx.translate(-x, -y)
+  draw()
+  ctx.restore()
+}
+
+function drawNode(
+  ctx: CanvasRenderingContext2D,
+  node: GraphRuntimeNode,
+  scene: Scene,
+  visibility: Visibility,
+) {
   const { LABEL_SIZE, LABEL_OFFSET, ME_LABEL_SCALE, BASE_RADIUS } = NODE_RENDERING
+  const { ease } = scene
   const selected = node.id === scene.selectedNodeId
   const isMe = node.id === ME_NODE_ID
   const fontSize = isMe ? LABEL_SIZE * ME_LABEL_SCALE : LABEL_SIZE
   const baseline =
     node.y +
-    getNodeRadius(scene.rings) +
+    getNodeRadius(visibility.rings) +
     LABEL_OFFSET +
     (isMe ? (ME_LABEL_SCALE * BASE_RADIUS) / 2 : 0)
 
   drawNodeShape(ctx, node, {
+    ...visibility,
     selected,
     glow: selected ? NODE_RENDERING.SELECTED_GLOW * scene.camera.zoom : 0,
-    rings: scene.rings,
     colors: (node.tags ?? []).flatMap((id) => scene.tagColors.get(id) ?? []),
+    values: {
+      W: ease(`node:${node.id}:W`, node.W),
+      S: ease(`node:${node.id}:S`, node.S),
+      R: ease(`node:${node.id}:R`, node.R),
+    },
   })
 
   ctx.fillStyle = isMe || selected ? NODE_RENDERING.LABEL_COLOR : NODE_RENDERING.LABEL_MUTED_COLOR
@@ -152,9 +197,12 @@ export function drawGraph(
   { width, height }: Viewport,
   scene: Scene,
 ) {
-  const { nodes, edges, nodeById, camera, highlight, spotlight } = scene
-  const dimUnlessLit = (litIds: ReadonlySet<string> | undefined, id: string) => {
-    ctx.globalAlpha = !litIds || litIds.has(id) ? 1 : ANALYSIS_RENDERING.SPOTLIGHT_DIM_ALPHA
+  const { nodes, edges, nodeById, camera, highlight, spotlight, ease } = scene
+  const light = (key: string, litIds: ReadonlySet<string> | undefined, id: string) =>
+    ease(key, !litIds || litIds.has(id) ? 1 : ANALYSIS_RENDERING.SPOTLIGHT_DIM_ALPHA)
+  const visibility = {
+    rings: ease("rings", scene.rings ? 1 : 0),
+    tags: ease("tags", scene.tags ? 1 : 0),
   }
 
   ctx.clearRect(0, 0, width, height)
@@ -167,23 +215,31 @@ export function drawGraph(
     const target = nodeById.get(edge.target)
     if (!source || !target) continue
 
-    dimUnlessLit(spotlight?.edgeIds, edge.id)
+    const drawn = Math.min(1, ease(`edge:${edge.id}:grow`, 1, 0))
+    const end = {
+      x: source.x + (target.x - source.x) * drawn,
+      y: source.y + (target.y - source.y) * drawn,
+    }
     const selected = edge.id === scene.selectedEdgeId
+
+    ctx.globalAlpha = clamp01(light(`edge:${edge.id}:lit`, spotlight?.edgeIds, edge.id))
     strokeEdge(
       ctx,
       source,
-      target,
+      end,
       edge.type,
       selected ? EDGE_RENDERING.SELECTED_COLOR : EDGE_RENDERING.COLOR,
     )
   }
 
   ctx.globalAlpha = 1
-  if (highlight) drawHighlight(ctx, highlight, edges, nodeById, getNodeRadius(scene.rings))
+  if (highlight) drawHighlight(ctx, highlight, edges, nodeById, getNodeRadius(visibility.rings))
 
   for (const node of nodes) {
-    dimUnlessLit(spotlight?.nodeIds, node.id)
-    drawNode(ctx, node, scene)
+    const grown = ease(`node:${node.id}:grow`, 1, 0)
+
+    ctx.globalAlpha = clamp01(grown * light(`node:${node.id}:lit`, spotlight?.nodeIds, node.id))
+    drawScaled(ctx, node, grown, () => drawNode(ctx, node, scene, visibility))
   }
 
   ctx.restore()

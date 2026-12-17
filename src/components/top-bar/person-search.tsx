@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useId, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 
 import { Crosshair, History, Search, StickyNote, Tag } from "lucide-react"
 
 import { useFocusOn } from "@/components/focus/use-focus"
 import { MiniNodeVisual } from "@/components/graph/mini-node-visual"
+import { useShortcut } from "@/components/shortcuts/use-shortcut"
 import { IconButton } from "@/components/ui/icon-button"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { searchPeople } from "@/lib/graph/search"
@@ -60,17 +61,7 @@ export function PersonSearch() {
   const activeHit = results.at(activeIndex)
   const isOpen = isFocused && query.trim() !== ""
 
-  useEffect(() => {
-    const focusOnShortcut = (event: globalThis.KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return
-
-      event.preventDefault()
-      inputRef.current?.focus()
-    }
-
-    window.addEventListener("keydown", focusOnShortcut)
-    return () => window.removeEventListener("keydown", focusOnShortcut)
-  }, [])
+  useShortcut("search", () => inputRef.current?.focus())
 
   const close = () => {
     setQuery("")

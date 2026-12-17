@@ -116,7 +116,7 @@ export function ContactImportDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent closeLabel={actionsT("close")}>
         <DialogTitle>{t("title")}</DialogTitle>
         <DialogDescription>{t("description")}</DialogDescription>
         <p className="text-text-muted text-app-xs mt-3 tabular-nums">

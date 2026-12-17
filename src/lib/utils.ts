@@ -45,3 +45,7 @@ export function hashToUnit(seed: string) {
 export function orNothing<T>(values: T[]) {
   return values.length > 0 ? values : undefined
 }
+
+export function clamp01(value: number) {
+  return Math.min(1, Math.max(0, value))
+}

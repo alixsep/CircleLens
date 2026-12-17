@@ -34,15 +34,17 @@ interface WorkspaceState {
   analysisHighlight: AnalysisHighlight | null
   tagFilter: string | null
   quickAddOpen: boolean
+  shortcutsOpen: boolean
   setInspectorOpen: (open: boolean) => void
   setInspectorDock: (dock: InspectorDock) => void
-  setDisplay: (display: Partial<Display>) => void
+  toggleDisplay: (key: keyof Display) => void
   setLegendOffset: (offset: Point) => void
   restorePreferences: () => void
   openView: (view: InspectorView) => void
   setAnalysisHighlight: (highlight: AnalysisHighlight | null) => void
   setTagFilter: (tagId: string | null) => void
   setQuickAddOpen: (open: boolean) => void
+  setShortcutsOpen: (open: boolean) => void
   resetWorkspace: () => void
 }
 
@@ -55,14 +57,15 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   analysisHighlight: null,
   tagFilter: null,
   quickAddOpen: false,
+  shortcutsOpen: false,
   setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
   setInspectorDock: (inspectorDock) => {
     set({ inspectorDock })
     writeItem(localStorage, DOCK_STORAGE_KEY, inspectorDock)
   },
-  setDisplay: (changes) =>
+  toggleDisplay: (key) =>
     set((state) => {
-      const display = { ...state.display, ...changes }
+      const display = { ...state.display, [key]: !state.display[key] }
       writeItem(localStorage, DISPLAY_STORAGE_KEY, JSON.stringify(display))
 
       return { display, tagFilter: display.tags ? state.tagFilter : null }
@@ -86,6 +89,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   setAnalysisHighlight: (analysisHighlight) => set({ analysisHighlight }),
   setTagFilter: (tagFilter) => set({ tagFilter }),
   setQuickAddOpen: (quickAddOpen) => set({ quickAddOpen }),
+  setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
   resetWorkspace: () =>
     set({
       inspectorOpen: false,
@@ -93,5 +97,6 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
       analysisHighlight: null,
       tagFilter: null,
       quickAddOpen: false,
+      shortcutsOpen: false,
     }),
 }))

@@ -23,7 +23,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         className={cn(
           "bg-shade-1 text-text-main z-100 min-w-48 overflow-hidden rounded-xl p-1.5 shadow-[0_18px_60px_rgba(0,0,0,0.58)]",
-          "data-[state=open]:animate-fade-in",
+          "data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out",
           className,
         )}
         {...props}

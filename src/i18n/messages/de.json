@@ -255,7 +255,8 @@
     "undo": "Rückgängig",
     "redo": "Wiederholen",
     "installApp": "App installieren",
-    "reload": "Neu laden"
+    "reload": "Neu laden",
+    "close": "Schließen"
   },
   "Analysis": {
     "title": "Entscheidungsperspektiven",
@@ -530,5 +531,15 @@
     "add": "Hinzufügen",
     "added": "Hinzugefügt: {names}",
     "full": "Deine Karte ist voll"
+  },
+  "Shortcuts": {
+    "title": "Tastenkürzel",
+    "description": "Buchstabentasten funktionieren, solange du nicht gerade tippst.",
+    "groups": {
+      "people": "Personen",
+      "panels": "Bereiche",
+      "view": "Ansicht",
+      "general": "Allgemein"
+    }
   }
 }

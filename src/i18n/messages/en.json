@@ -255,7 +255,8 @@
     "undo": "Undo",
     "redo": "Redo",
     "installApp": "Install app",
-    "reload": "Reload"
+    "reload": "Reload",
+    "close": "Close"
   },
   "Analysis": {
     "title": "Decision lenses",
@@ -530,5 +531,15 @@
     "add": "Add",
     "added": "Added {names}",
     "full": "Your map is full"
+  },
+  "Shortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "Letter keys work whenever you're not typing.",
+    "groups": {
+      "people": "People",
+      "panels": "Panels",
+      "view": "View",
+      "general": "General"
+    }
   }
 }

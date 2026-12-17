@@ -255,7 +255,8 @@
     "undo": "元に戻す",
     "redo": "やり直す",
     "installApp": "アプリをインストール",
-    "reload": "再読み込み"
+    "reload": "再読み込み",
+    "close": "閉じる"
   },
   "Analysis": {
     "title": "意思決定レンズ",
@@ -530,5 +531,15 @@
     "add": "追加",
     "added": "追加しました: {names}",
     "full": "マップがいっぱいです"
+  },
+  "Shortcuts": {
+    "title": "キーボードショートカット",
+    "description": "文字キーは入力中でなければいつでも使えます。",
+    "groups": {
+      "people": "人",
+      "panels": "パネル",
+      "view": "表示",
+      "general": "全般"
+    }
   }
 }

@@ -134,3 +134,21 @@ Then("the inspector should be docked on the {string}", async ({ page }, dock: st
     })
     .toBe(true)
 })
+
+When("I press {string}", async ({ page }, keys: string) => {
+  await page.keyboard.press(keys)
+})
+
+When("I type {string}", async ({ page }, text: string) => {
+  await page.keyboard.type(text)
+})
+
+Then("the new person should be named {string}", async ({ page }, name: string) => {
+  const nameField = page.getByTestId("inspector-content").getByRole("textbox", { name: "Name" })
+  await expect(nameField).toHaveValue(name)
+})
+
+Then("the keyboard shortcuts should include {string}", async ({ page }, label: string) => {
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" })
+  await expect(dialog.getByText(label, { exact: true })).toBeVisible()
+})

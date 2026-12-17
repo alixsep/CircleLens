@@ -14,7 +14,7 @@ const { Given, When, Then } = createBdd()
 const quickAdd = (page: Page) => page.getByRole("dialog", { name: "Met someone" })
 
 When("I open quick add", async ({ page }) => {
-  await page.keyboard.press("n")
+  await page.keyboard.press("m")
   await expect(quickAdd(page)).toBeVisible()
 })
 

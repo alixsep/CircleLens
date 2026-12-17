@@ -255,7 +255,8 @@
     "undo": "撤销",
     "redo": "重做",
     "installApp": "安装应用",
-    "reload": "重新加载"
+    "reload": "重新加载",
+    "close": "关闭"
   },
   "Analysis": {
     "title": "决策视角",
@@ -530,5 +531,15 @@
     "add": "添加",
     "added": "已添加：{names}",
     "full": "你的地图已满"
+  },
+  "Shortcuts": {
+    "title": "键盘快捷键",
+    "description": "不在输入时，字母键随时可用。",
+    "groups": {
+      "people": "人员",
+      "panels": "面板",
+      "view": "显示",
+      "general": "通用"
+    }
   }
 }

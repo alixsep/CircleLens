@@ -1,4 +1,5 @@
 import { edgeConnectsNodes } from "@/lib/graph/structure"
+import { clamp01 } from "@/lib/utils"
 
 import { getLanePoints, measurePolyline, slicePolyline } from "./analysis-geometry"
 import { ANALYSIS_RENDERING } from "./config"
@@ -15,7 +16,6 @@ export type HighlightFrame = {
 
 type Leg = { points: Point[]; lengths: number[]; start: number }
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 const easeOut = (value: number) => 1 - (1 - value) ** 3
 
 function insetSegment(from: GraphRuntimeNode, to: GraphRuntimeNode, inset: number) {

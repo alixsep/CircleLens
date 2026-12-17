@@ -23,7 +23,7 @@ export function PopoverContent({
         sideOffset={sideOffset}
         className={cn(
           "bg-shade-1 text-text-main ring-shade-3 z-100 rounded-xl p-2 shadow-[0_18px_60px_rgba(0,0,0,0.58)] ring-1 outline-hidden",
-          "data-[state=open]:animate-fade-in",
+          "data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out",
           className,
         )}
         {...props}

@@ -156,7 +156,7 @@ export function DockedInspector() {
           isExpanded ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       >
-        <div className="h-full p-2 pt-0">
+        <div key={panelView ?? node?.id ?? edge?.id} className="animate-appear h-full p-2 pt-0">
           {panelView ? (
             PANELS[panelView]
           ) : node ? (

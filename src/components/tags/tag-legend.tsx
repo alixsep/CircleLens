@@ -26,13 +26,14 @@ export function TagLegend() {
   const tagFilter = useWorkspaceStore((state) => state.tagFilter)
   const setTagFilter = useWorkspaceStore((state) => state.setTagFilter)
   const { ref, offset, dragging, handle } = useLegendDrag()
-  if (!showTags || used.length === 0) return null
+  if (used.length === 0) return null
 
   return (
     <nav
       aria-label={t("legend")}
       className={cn(
-        "pointer-events-none fixed inset-x-0 top-11 z-40 flex justify-center px-3",
+        "animate-appear pointer-events-none fixed inset-x-0 top-11 z-40 flex justify-center px-3 transition-[opacity,visibility] duration-200",
+        !showTags && "invisible opacity-0",
         DOCK_CLEARANCE[dock],
       )}
     >
