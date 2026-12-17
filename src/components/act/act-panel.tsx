@@ -59,7 +59,7 @@ export function ActPanel() {
   const movesPerWeek = useGraphStore((state) => state.plan.movesPerWeek)
   const setMovesPerWeek = useGraphStore((state) => state.setMovesPerWeek)
   const completeMove = useGraphStore((state) => state.completeMove)
-  const undoMove = useGraphStore((state) => state.undoMove)
+  const undoTo = useGraphStore((state) => state.undoTo)
   const skipMove = useGraphStore((state) => state.skipMove)
   const followUps = useFollowUps(week.today)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
@@ -81,7 +81,7 @@ export function ActPanel() {
       action: {
         label: t("undo"),
         onClick: () => {
-          if (!undoMove(checkpoint)) toast(t("undoUnavailable"))
+          if (!undoTo(checkpoint)) toast(t("undoUnavailable"))
         },
       },
     })

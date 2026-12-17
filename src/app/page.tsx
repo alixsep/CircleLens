@@ -9,7 +9,7 @@ export default function RootPage() {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `location.replace(${JSON.stringify(DEFAULT_LOCALE_PATH)})`,
+            __html: `location.replace(${JSON.stringify(DEFAULT_LOCALE_PATH)} + location.search + location.hash)`,
           }}
         />
       </head>

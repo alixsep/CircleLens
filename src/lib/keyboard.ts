@@ -7,7 +7,7 @@ export function isTypingIn(target: EventTarget | null) {
 export type Shortcut = { keys: readonly string[]; group: ShortcutGroup; anywhere?: boolean }
 
 export const SHORTCUT_GROUPS = ["people", "panels", "view", "general"] as const
-export type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number]
+type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number]
 
 export const SHORTCUTS = {
   newPerson: { keys: ["n"], group: "people" },

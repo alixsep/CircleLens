@@ -541,5 +541,49 @@
       "view": "Exibição",
       "general": "Geral"
     }
+  },
+  "Agent": {
+    "title": "Conectar um agente de IA",
+    "description": "Deixe o Claude ou outro app de IA ler e atualizar seu mapa enquanto o CircleLens estiver aberto. O que ele lê vai para o provedor de IA desse app, e você pode desfazer cada mudança.",
+    "allowConnections": "Permitir que agentes de IA se conectem",
+    "setup": "Configure seu app de IA",
+    "otherClient": "Outro",
+    "bundleHint": "Baixe a extensão e abra-a. O Claude Desktop a instala em um passo.",
+    "download": "Baixar extensão",
+    "commandHint": "Execute isto uma vez em um terminal. Requer Node.js.",
+    "linkHint": "Abre o {client} e adiciona o CircleLens. Requer Node.js.",
+    "addTo": "Adicionar ao {client}",
+    "configHint": "Adicione isto às configurações MCP do seu app. Requer Node.js.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "tryIt": "Depois pergunte ao seu agente algo como “Com quem eu deveria falar esta semana?”",
+    "allow": "Permitir",
+    "deny": "Recusar",
+    "status": {
+      "off": "Agentes de IA não podem se conectar",
+      "standby": "Conectado por outra aba do CircleLens",
+      "waiting": "Aguardando seu app de IA",
+      "connected": "Seu agente de IA está conectado",
+      "blocked": "Seu navegador bloqueou a conexão. Permita o acesso à rede local para este site nas configurações.",
+      "replaced": "Outro navegador assumiu a conexão",
+      "outdated": "O conector não corresponde a esta versão. Reinstale-o e recarregue esta página."
+    },
+    "ask": {
+      "delete_person": "Seu agente quer excluir {person}",
+      "delete_tie": "Seu agente quer remover a relação entre {person} e {other}"
+    },
+    "done": {
+      "add_person": "Seu agente adicionou {person}",
+      "update_person": "Seu agente atualizou {person}",
+      "connect_people": "Seu agente conectou {person} e {other}",
+      "update_tie": "Seu agente atualizou a relação entre {person} e {other}",
+      "log_contact": "Seu agente registrou um contato com {person}",
+      "record_move": "Seu agente registrou seu passo com {person}",
+      "skip_move": "Seu agente pulou o passo com {person}",
+      "set_focus": "Seu agente focou em {person}",
+      "clear_focus": "Seu agente tirou o foco de {person}",
+      "delete_person": "Seu agente excluiu {person}",
+      "delete_tie": "Seu agente removeu a relação entre {person} e {other}"
+    }
   }
 }

@@ -541,5 +541,49 @@
       "view": "View",
       "general": "General"
     }
+  },
+  "Agent": {
+    "title": "Connect an AI agent",
+    "description": "Let Claude or another AI app read and update your map while CircleLens is open. What it reads goes to that app's AI provider, and you can undo every change.",
+    "allowConnections": "Allow AI agents to connect",
+    "setup": "Set up your AI app",
+    "otherClient": "Other",
+    "bundleHint": "Download the extension and open it. Claude Desktop installs it in one step.",
+    "download": "Download extension",
+    "commandHint": "Run this once in a terminal. It needs Node.js.",
+    "linkHint": "Opens {client} and adds CircleLens. It needs Node.js.",
+    "addTo": "Add to {client}",
+    "configHint": "Add this to your app's MCP settings. It needs Node.js.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "tryIt": "Then ask your agent something like “Who should I catch up with this week?”",
+    "allow": "Allow",
+    "deny": "Deny",
+    "status": {
+      "off": "AI agents can't connect",
+      "standby": "Connected through another CircleLens tab",
+      "waiting": "Waiting for your AI app",
+      "connected": "Your AI agent is connected",
+      "blocked": "Your browser blocked the connection. Allow local network access for this site in its settings.",
+      "replaced": "Another browser took over the connection",
+      "outdated": "The connector doesn't match this version. Reinstall it, then reload this page."
+    },
+    "ask": {
+      "delete_person": "Your agent wants to delete {person}",
+      "delete_tie": "Your agent wants to remove the relationship between {person} and {other}"
+    },
+    "done": {
+      "add_person": "Your agent added {person}",
+      "update_person": "Your agent updated {person}",
+      "connect_people": "Your agent connected {person} and {other}",
+      "update_tie": "Your agent updated the relationship between {person} and {other}",
+      "log_contact": "Your agent logged contact with {person}",
+      "record_move": "Your agent recorded your move with {person}",
+      "skip_move": "Your agent skipped the move with {person}",
+      "set_focus": "Your agent set the focus on {person}",
+      "clear_focus": "Your agent cleared the focus on {person}",
+      "delete_person": "Your agent deleted {person}",
+      "delete_tie": "Your agent removed the relationship between {person} and {other}"
+    }
   }
 }

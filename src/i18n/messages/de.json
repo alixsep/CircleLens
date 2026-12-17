@@ -541,5 +541,49 @@
       "view": "Ansicht",
       "general": "Allgemein"
     }
+  },
+  "Agent": {
+    "title": "KI-Agent verbinden",
+    "description": "Lass Claude oder eine andere KI-App deine Karte lesen und aktualisieren, solange CircleLens geöffnet ist. Was sie liest, geht an ihren KI-Anbieter, und du kannst jede Änderung rückgängig machen.",
+    "allowConnections": "KI-Agenten die Verbindung erlauben",
+    "setup": "KI-App einrichten",
+    "otherClient": "Andere",
+    "bundleHint": "Lade die Erweiterung herunter und öffne sie. Claude Desktop installiert sie in einem Schritt.",
+    "download": "Erweiterung herunterladen",
+    "commandHint": "Führe das einmal in einem Terminal aus. Dafür wird Node.js benötigt.",
+    "linkHint": "Öffnet {client} und fügt CircleLens hinzu. Dafür wird Node.js benötigt.",
+    "addTo": "Zu {client} hinzufügen",
+    "configHint": "Füge das in die MCP-Einstellungen deiner App ein. Dafür wird Node.js benötigt.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "tryIt": "Frag deinen Agenten dann zum Beispiel: „Bei wem sollte ich mich diese Woche melden?“",
+    "allow": "Erlauben",
+    "deny": "Ablehnen",
+    "status": {
+      "off": "KI-Agenten können sich nicht verbinden",
+      "standby": "Über einen anderen CircleLens-Tab verbunden",
+      "waiting": "Warte auf deine KI-App",
+      "connected": "Dein KI-Agent ist verbunden",
+      "blocked": "Dein Browser hat die Verbindung blockiert. Erlaube in den Website-Einstellungen den Zugriff auf das lokale Netzwerk.",
+      "replaced": "Ein anderer Browser hat die Verbindung übernommen",
+      "outdated": "Der Connector passt nicht zu dieser Version. Installiere ihn neu und lade die Seite dann neu."
+    },
+    "ask": {
+      "delete_person": "Dein Agent möchte {person} löschen",
+      "delete_tie": "Dein Agent möchte die Beziehung zwischen {person} und {other} entfernen"
+    },
+    "done": {
+      "add_person": "Dein Agent hat {person} hinzugefügt",
+      "update_person": "Dein Agent hat {person} aktualisiert",
+      "connect_people": "Dein Agent hat {person} und {other} verbunden",
+      "update_tie": "Dein Agent hat die Beziehung zwischen {person} und {other} aktualisiert",
+      "log_contact": "Dein Agent hat einen Kontakt mit {person} erfasst",
+      "record_move": "Dein Agent hat deinen Schritt mit {person} erfasst",
+      "skip_move": "Dein Agent hat den Schritt mit {person} übersprungen",
+      "set_focus": "Dein Agent hat den Fokus auf {person} gesetzt",
+      "clear_focus": "Dein Agent hat den Fokus auf {person} aufgehoben",
+      "delete_person": "Dein Agent hat {person} gelöscht",
+      "delete_tie": "Dein Agent hat die Beziehung zwischen {person} und {other} entfernt"
+    }
   }
 }

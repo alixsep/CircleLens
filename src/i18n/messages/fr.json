@@ -541,5 +541,49 @@
       "view": "Affichage",
       "general": "Général"
     }
+  },
+  "Agent": {
+    "title": "Connecter un agent IA",
+    "description": "Laissez Claude ou une autre app d’IA lire et mettre à jour votre carte tant que CircleLens est ouvert. Ce qu’elle lit est envoyé à son fournisseur d’IA, et chaque modification peut être annulée.",
+    "allowConnections": "Autoriser les agents IA à se connecter",
+    "setup": "Configurer votre app d’IA",
+    "otherClient": "Autre",
+    "bundleHint": "Téléchargez l’extension et ouvrez-la. Claude Desktop l’installe en une étape.",
+    "download": "Télécharger l’extension",
+    "commandHint": "Exécutez ceci une fois dans un terminal. Node.js est requis.",
+    "linkHint": "Ouvre {client} et ajoute CircleLens. Node.js est requis.",
+    "addTo": "Ajouter à {client}",
+    "configHint": "Ajoutez ceci aux réglages MCP de votre app. Node.js est requis.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "tryIt": "Demandez ensuite à votre agent quelque chose comme « Qui devrais-je recontacter cette semaine ? »",
+    "allow": "Autoriser",
+    "deny": "Refuser",
+    "status": {
+      "off": "Les agents IA ne peuvent pas se connecter",
+      "standby": "Connecté via un autre onglet CircleLens",
+      "waiting": "En attente de votre app d’IA",
+      "connected": "Votre agent IA est connecté",
+      "blocked": "Votre navigateur a bloqué la connexion. Autorisez l’accès au réseau local pour ce site dans ses paramètres.",
+      "replaced": "Un autre navigateur a repris la connexion",
+      "outdated": "Le connecteur ne correspond pas à cette version. Réinstallez-le, puis rechargez cette page."
+    },
+    "ask": {
+      "delete_person": "Votre agent veut supprimer {person}",
+      "delete_tie": "Votre agent veut retirer la relation entre {person} et {other}"
+    },
+    "done": {
+      "add_person": "Votre agent a ajouté {person}",
+      "update_person": "Votre agent a mis à jour {person}",
+      "connect_people": "Votre agent a relié {person} et {other}",
+      "update_tie": "Votre agent a mis à jour la relation entre {person} et {other}",
+      "log_contact": "Votre agent a noté un contact avec {person}",
+      "record_move": "Votre agent a enregistré votre action avec {person}",
+      "skip_move": "Votre agent a passé l’action avec {person}",
+      "set_focus": "Votre agent a mis le focus sur {person}",
+      "clear_focus": "Votre agent a retiré le focus sur {person}",
+      "delete_person": "Votre agent a supprimé {person}",
+      "delete_tie": "Votre agent a retiré la relation entre {person} et {other}"
+    }
   }
 }

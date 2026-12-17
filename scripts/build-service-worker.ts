@@ -6,12 +6,13 @@ const OUT_DIR = path.join(process.cwd(), "out")
 const WORKER = path.join(OUT_DIR, "sw.js")
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
 const PLACEHOLDERS = { version: 'const VERSION = "dev"', assets: "const ASSETS = []" }
+const UNCACHED = ["sw.js", "agent/"]
 
 const files = readdirSync(OUT_DIR, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => path.relative(OUT_DIR, path.join(entry.parentPath, entry.name)))
   .map((file) => file.split(path.sep).join("/"))
-  .filter((file) => file !== "sw.js")
+  .filter((file) => !UNCACHED.some((skipped) => file.startsWith(skipped)))
   .sort()
 
 const hash = createHash("sha256")

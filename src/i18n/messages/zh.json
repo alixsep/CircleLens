@@ -541,5 +541,49 @@
       "view": "显示",
       "general": "通用"
     }
+  },
+  "Agent": {
+    "title": "连接 AI 智能体",
+    "description": "在 CircleLens 打开期间，让 Claude 或其他 AI 应用读取并更新你的地图。它读取的内容会发送给该应用的 AI 服务商，每项更改都可以撤销。",
+    "allowConnections": "允许 AI 智能体连接",
+    "setup": "设置你的 AI 应用",
+    "otherClient": "其他",
+    "bundleHint": "下载扩展并打开它，Claude Desktop 会一步完成安装。",
+    "download": "下载扩展",
+    "commandHint": "在终端中运行一次即可。需要 Node.js。",
+    "linkHint": "打开 {client} 并添加 CircleLens。需要 Node.js。",
+    "addTo": "添加到 {client}",
+    "configHint": "把这段配置添加到应用的 MCP 设置中。需要 Node.js。",
+    "copy": "复制",
+    "copied": "已复制",
+    "tryIt": "然后可以问你的智能体：“这周我该联系谁？”",
+    "allow": "允许",
+    "deny": "拒绝",
+    "status": {
+      "off": "AI 智能体无法连接",
+      "standby": "已通过另一个 CircleLens 标签页连接",
+      "waiting": "正在等待你的 AI 应用",
+      "connected": "AI 智能体已连接",
+      "blocked": "浏览器阻止了连接。请在网站设置中允许此网站访问本地网络。",
+      "replaced": "另一个浏览器接管了连接",
+      "outdated": "连接器与当前版本不匹配。请重新安装，然后刷新此页面。"
+    },
+    "ask": {
+      "delete_person": "你的智能体想删除 {person}",
+      "delete_tie": "你的智能体想移除 {person} 和 {other} 之间的关系"
+    },
+    "done": {
+      "add_person": "智能体已添加 {person}",
+      "update_person": "智能体已更新 {person}",
+      "connect_people": "智能体已连接 {person} 和 {other}",
+      "update_tie": "智能体已更新 {person} 和 {other} 之间的关系",
+      "log_contact": "智能体已记录与 {person} 的联系",
+      "record_move": "智能体已记录你与 {person} 的行动",
+      "skip_move": "智能体已跳过与 {person} 的行动",
+      "set_focus": "智能体已聚焦 {person}",
+      "clear_focus": "智能体已取消聚焦 {person}",
+      "delete_person": "智能体已删除 {person}",
+      "delete_tie": "智能体已移除 {person} 和 {other} 之间的关系"
+    }
   }
 }

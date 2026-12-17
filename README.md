@@ -2,7 +2,7 @@
 
 CircleLens turns the people around you into a practical relationship map. Add people, estimate what they bring, understand how they connect, and choose a useful next step.
 
-![CircleLens screenshot](images/sample-screenshot-v.0.8.0.webp)
+![CircleLens screenshot](images/sample-screenshot-v.0.9.0.webp)
 
 ## The workflow
 
@@ -25,6 +25,12 @@ Tag people with what they are to you, such as `DJ`, `Organizer`, or the party wh
 Import a vCard (`.vcf`) or CSV file exported from your phone, Google Contacts, or Outlook. Nobody is added until you pick them, so a phone book of a thousand entries can't flood a map of forty people. Chosen people join as acquaintances around you, along with their phone numbers and emails, and you can tag everyone you add in one go.
 
 Importing the same file again, every month for example, doesn't create duplicates. People are recognized by any shared phone number or email, whatever the formatting, or by name when only one person on your map has that name and no contact details yet. People already on the map keep their name, estimates, and place, and pick up any new numbers or emails. You can export everyone on your map as a vCard file too.
+
+## AI agents
+
+Claude, or any app that speaks MCP, can read and update your map while CircleLens is open: “I had coffee with Sara, she's close with Tom from Stripe” becomes two people, a tie, and a logged contact, and “who should I catch up with this week?” gets the same answer as your weekly plan. Open **Connect an AI agent** from the app menu, allow agents to connect, and follow the steps for your app. Claude Desktop installs a one-click extension, and Claude Code, Cursor, VS Code, and other apps get a command or config that runs through Node.js.
+
+Your map still lives only in your browser. A small connector on your computer passes each request to your open CircleLens tab and accepts connections only from CircleLens itself, and the tab runs every change through the same checks as the app. Each change shows up on the map with an undo button, and deleting anything needs your approval in the app. If CircleLens isn't open when the agent needs it, the connector opens it for you. What the agent reads is sent to its AI provider, so it's off until you allow it, and you can turn it off at any time.
 
 ## Your data
 

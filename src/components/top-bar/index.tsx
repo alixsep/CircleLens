@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 import {
   BarChart3,
   BookUser,
+  Bot,
   Contact,
   Crosshair,
   Download,
@@ -31,6 +32,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { AgentIndicator } from "@/components/agent/agent-indicator"
 import { ContactImportDialog } from "@/components/contacts/contact-import-dialog"
 import { useGraphFiles } from "@/components/graph/use-graph-files"
 import { LockDialog, LockMenuItems } from "@/components/lock/lock-menu"
@@ -118,6 +120,7 @@ export function TopBar() {
   const lockT = useTranslations("Lock")
   const quickAddT = useTranslations("QuickAdd")
   const shortcutsT = useTranslations("Shortcuts")
+  const agentT = useTranslations("Agent")
   const pathname = usePathname()
   const router = useRouter()
   const {
@@ -139,6 +142,7 @@ export function TopBar() {
   const openView = useWorkspaceStore((state) => state.openView)
   const setQuickAddOpen = useWorkspaceStore((state) => state.setQuickAddOpen)
   const setShortcutsOpen = useWorkspaceStore((state) => state.setShortcutsOpen)
+  const setAgentOpen = useWorkspaceStore((state) => state.setAgentOpen)
   const inspectorDock = useWorkspaceStore((state) => state.inspectorDock)
   const setInspectorDock = useWorkspaceStore((state) => state.setInspectorDock)
   const display = useWorkspaceStore((state) => state.display)
@@ -246,6 +250,10 @@ export function TopBar() {
                 <Contact className="size-3.5" /> {actionsT("exportContacts")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setAgentOpen(true)}>
+                <Bot className="size-3.5" /> {agentT("title")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <LockMenuItems onChoose={setLockMode} />
               <DropdownMenuSeparator />
               {installApp && (
@@ -325,6 +333,7 @@ export function TopBar() {
 
         <div className="flex min-w-20 items-center justify-end gap-1 sm:gap-1.5">
           <PersonSearch />
+          <AgentIndicator className={toolbarButtonClassName} />
           {hasPassphrase && (
             <Tooltip>
               <TooltipTrigger asChild>

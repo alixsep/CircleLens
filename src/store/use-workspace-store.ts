@@ -35,6 +35,7 @@ interface WorkspaceState {
   tagFilter: string | null
   quickAddOpen: boolean
   shortcutsOpen: boolean
+  agentOpen: boolean
   setInspectorOpen: (open: boolean) => void
   setInspectorDock: (dock: InspectorDock) => void
   toggleDisplay: (key: keyof Display) => void
@@ -45,6 +46,7 @@ interface WorkspaceState {
   setTagFilter: (tagId: string | null) => void
   setQuickAddOpen: (open: boolean) => void
   setShortcutsOpen: (open: boolean) => void
+  setAgentOpen: (open: boolean) => void
   resetWorkspace: () => void
 }
 
@@ -58,6 +60,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   tagFilter: null,
   quickAddOpen: false,
   shortcutsOpen: false,
+  agentOpen: false,
   setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
   setInspectorDock: (inspectorDock) => {
     set({ inspectorDock })
@@ -90,6 +93,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   setTagFilter: (tagFilter) => set({ tagFilter }),
   setQuickAddOpen: (quickAddOpen) => set({ quickAddOpen }),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
+  setAgentOpen: (agentOpen) => set({ agentOpen }),
   resetWorkspace: () =>
     set({
       inspectorOpen: false,
@@ -98,5 +102,6 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
       tagFilter: null,
       quickAddOpen: false,
       shortcutsOpen: false,
+      agentOpen: false,
     }),
 }))

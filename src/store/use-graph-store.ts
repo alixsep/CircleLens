@@ -63,7 +63,7 @@ import type { Secrets, Vault } from "@/lib/vault"
 const HISTORY_LIMIT = 100
 const HISTORY_MERGE_MS = 1000
 
-type Snapshot = Pick<GraphState, "nodeIdCounter" | "nodes" | "edges" | "plan" | "tags">
+export type Snapshot = Pick<GraphState, "nodeIdCounter" | "nodes" | "edges" | "plan" | "tags">
 type LockChange = "changed" | "wrongPassphrase" | "saveFailed"
 
 let lastChange = { key: "", at: 0 }
@@ -234,7 +234,7 @@ interface GraphState {
   tagPerson: (personId: string, tagIds: string[]) => void
   updateNode: (id: string, data: Partial<Omit<GraphNode, "id">>) => void
   deleteNode: (id: string) => void
-  addEdge: (source: string, target: string) => boolean
+  addEdge: (source: string, target: string, type?: GraphEdge["type"]) => boolean
   updateEdge: (id: string, type: GraphEdge["type"]) => void
   updateEdgeLeverage: (id: string, direction: EdgeLeverageDirection, value: number) => void
   deleteEdge: (id: string) => void
@@ -244,7 +244,8 @@ interface GraphState {
   setFocus: (focus: Focus | undefined, today: string) => void
   completeMove: (index: number, outcome: MoveOutcome, today: string) => Snapshot | null
   skipMove: (index: number, today: string) => boolean
-  undoMove: (checkpoint: Snapshot) => boolean
+  undoTo: (checkpoint: Snapshot) => boolean
+  transact: <T>(change: () => T) => { result: T; checkpoint: Snapshot | null }
   logContact: (personId: string, contact: Contact) => void
   reviseContact: (personId: string, previous: Contact, next: Contact) => void
   forgetContact: (personId: string, contact: Contact) => void
@@ -587,7 +588,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     })
   },
 
-  addEdge: (source, target) => {
+  addEdge: (source, target, type) => {
     const { edges, nodes } = get()
     const exists = (nodeId: string) => nodes.some((node) => node.id === nodeId)
     const valid =
@@ -603,7 +604,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 
     set((state) =>
       commit(state, {
-        edges: [...state.edges, createEdge(state.edges, source, target)],
+        edges: [...state.edges, createEdge(state.edges, source, target, type)],
         connectingMode: false,
         edgeReturnNodeId: null,
       }),
@@ -703,7 +704,18 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     return true
   },
 
-  undoMove: (checkpoint) => get().past.at(-1) === checkpoint && get().undo(),
+  undoTo: (checkpoint) => get().past.at(-1) === checkpoint && get().undo(),
+
+  transact: (change) => {
+    const before = get().past.at(-1)
+    lastChange = { key: "", at: 0 }
+    const result = change()
+    const { past } = get()
+    const first = before ? past.indexOf(before) + 1 : 0
+    if (past.length > first + 1) set({ past: past.slice(0, first + 1) })
+
+    return { result, checkpoint: past.length > first ? (get().past.at(-1) ?? null) : null }
+  },
 
   logContact: (personId, contact) =>
     set((state) => commit(state, logContact(state.plan, state.nodes, personId, contact))),

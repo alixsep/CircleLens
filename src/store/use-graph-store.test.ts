@@ -349,12 +349,12 @@ describe("useGraphStore", () => {
       const moves = store().plan.week?.moves
 
       const checkpoint = store().completeMove(0, "warm", "2026-06-02")!
-      expect(store().undoMove(checkpoint)).toBe(true)
+      expect(store().undoTo(checkpoint)).toBe(true)
       expect(store().plan.week?.moves).toEqual(moves)
 
       const again = store().completeMove(0, "warm", "2026-06-02")!
       store().addNode("Later", { x: 0, y: 0 })
-      expect(store().undoMove(again)).toBe(false)
+      expect(store().undoTo(again)).toBe(false)
     })
   })
 })

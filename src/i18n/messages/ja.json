@@ -541,5 +541,49 @@
       "view": "表示",
       "general": "全般"
     }
+  },
+  "Agent": {
+    "title": "AIエージェントを接続",
+    "description": "CircleLensを開いている間、ClaudeなどのAIアプリがマップを読み取り、更新できるようにします。読み取った内容はそのアプリのAIプロバイダーに送られます。変更はすべて元に戻せます。",
+    "allowConnections": "AIエージェントの接続を許可",
+    "setup": "AIアプリを設定",
+    "otherClient": "その他",
+    "bundleHint": "拡張機能をダウンロードして開きます。Claude Desktopがワンステップでインストールします。",
+    "download": "拡張機能をダウンロード",
+    "commandHint": "ターミナルで一度だけ実行します。Node.jsが必要です。",
+    "linkHint": "{client}を開いてCircleLensを追加します。Node.jsが必要です。",
+    "addTo": "{client}に追加",
+    "configHint": "アプリのMCP設定にこれを追加します。Node.jsが必要です。",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "tryIt": "あとはエージェントに「今週は誰に連絡するといい？」のように聞いてみてください。",
+    "allow": "許可",
+    "deny": "拒否",
+    "status": {
+      "off": "AIエージェントは接続できません",
+      "standby": "別のCircleLensタブで接続中",
+      "waiting": "AIアプリを待っています",
+      "connected": "AIエージェントが接続されています",
+      "blocked": "ブラウザが接続をブロックしました。サイトの設定でローカルネットワークへのアクセスを許可してください。",
+      "replaced": "別のブラウザが接続を引き継ぎました",
+      "outdated": "コネクタがこのバージョンと合っていません。再インストールしてから、このページを再読み込みしてください。"
+    },
+    "ask": {
+      "delete_person": "エージェントが{person}を削除しようとしています",
+      "delete_tie": "エージェントが{person}と{other}の関係を削除しようとしています"
+    },
+    "done": {
+      "add_person": "エージェントが{person}を追加しました",
+      "update_person": "エージェントが{person}を更新しました",
+      "connect_people": "エージェントが{person}と{other}をつなげました",
+      "update_tie": "エージェントが{person}と{other}の関係を更新しました",
+      "log_contact": "エージェントが{person}との連絡を記録しました",
+      "record_move": "エージェントが{person}とのアクションを記録しました",
+      "skip_move": "エージェントが{person}とのアクションをスキップしました",
+      "set_focus": "エージェントが{person}にフォーカスしました",
+      "clear_focus": "エージェントが{person}へのフォーカスを解除しました",
+      "delete_person": "エージェントが{person}を削除しました",
+      "delete_tie": "エージェントが{person}と{other}の関係を削除しました"
+    }
   }
 }

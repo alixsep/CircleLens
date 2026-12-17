@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl"
 
 import { toast } from "sonner"
 
+import { AgentDialog } from "@/components/agent/agent-dialog"
+import { useAgentLink } from "@/components/agent/use-agent-link"
 import { GraphCanvas } from "@/components/graph/canvas"
 import { useBackupReminder } from "@/components/graph/use-graph-files"
 import { usePlanSync } from "@/components/graph/use-plan-sync"
@@ -36,6 +38,7 @@ export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) 
   useServiceWorker()
   useAutoLock()
   useAppShortcuts()
+  useAgentLink()
 
   useEffect(() => {
     void useGraphStore.getState().loadGraph(fallbackGraph)
@@ -73,6 +76,7 @@ export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) 
           <GraphCanvas />
           <QuickAddDialog />
           <ShortcutsDialog />
+          <AgentDialog />
         </main>
       )}
       {access === "locked" && (
