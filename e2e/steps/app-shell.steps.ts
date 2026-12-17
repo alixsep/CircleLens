@@ -56,7 +56,7 @@ Then("I should see the French workspace shell", async ({ page }) => {
 Then("the mobile top bar controls should remain available", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Menu" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Add person" })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Actions" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Actions", exact: true })).toBeVisible()
   await expect(page.getByRole("combobox", { name: "Search people" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Language" })).toBeVisible()
 })
@@ -101,6 +101,17 @@ Given("I prefer the inspector docked on the {string}", async ({ page }, dock: st
 When("I dock the inspector to the {string}", async ({ page }, dock: string) => {
   await page.getByRole("button", { name: "Menu" }).click()
   await page.getByRole("menuitemradio", { name: new RegExp(dock, "i") }).click()
+})
+
+When("I toggle {string} in the top bar", async ({ page }, item: string) => {
+  await page.getByRole("button", { name: item, exact: true }).click()
+})
+
+Then("{string} should be {word} in the top bar", async ({ page }, item: string, state: string) => {
+  await expect(page.getByRole("button", { name: item, exact: true })).toHaveAttribute(
+    "aria-pressed",
+    String(state === "on"),
+  )
 })
 
 When("I reload the English workspace", async ({ page }) => {

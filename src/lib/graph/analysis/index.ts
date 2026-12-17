@@ -1,5 +1,5 @@
 export { createAnalysisContext, getCapitalByGoal, getNetworkCapital, weighCapital } from "./context"
-export { findRoutes, getStrongestGoal } from "./focus"
+export { findRoutes, getFocusTargets, getStrongestGoal } from "./focus"
 export { analyzeLenses } from "./lenses"
 export { describeMove, isPlayable, planMoves } from "./moves"
 export * from "./types"

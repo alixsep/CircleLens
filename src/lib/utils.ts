@@ -41,3 +41,7 @@ export function hashToUnit(seed: string) {
 
   return hash / 2 ** 32
 }
+
+export function orNothing<T>(values: T[]) {
+  return values.length > 0 ? values : undefined
+}

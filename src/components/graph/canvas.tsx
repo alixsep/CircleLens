@@ -20,6 +20,7 @@ import { drawGraph } from "@/lib/graph/canvas/draw-graph"
 import { findEdgeAt, findNodeAt } from "@/lib/graph/canvas/hit-test"
 import { PHYSICS, stepPhysics } from "@/lib/graph/physics"
 import { ME_NODE_ID } from "@/lib/graph/structure"
+import { getTagSpotlight, TAG_COLORS } from "@/lib/graph/tags"
 import { useGraphStore } from "@/store/use-graph-store"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
@@ -38,6 +39,7 @@ type ContextTarget =
   | { type: "edge"; edgeId: string }
 
 const IDLE: Interaction = { type: "idle" }
+const NO_TAG_COLORS = new Map<string, string>()
 
 function viewportOf(canvas: HTMLCanvasElement) {
   return { width: canvas.clientWidth, height: canvas.clientHeight }
@@ -171,7 +173,7 @@ export function GraphCanvas() {
   }
 
   const addPerson = (point: Point) => {
-    useGraphStore.getState().addNode(graphT("newNode"), point)
+    useGraphStore.getState().addNode(graphT("newPerson"), point)
     toast(notificationsT("personAdded"))
   }
 
@@ -197,6 +199,11 @@ export function GraphCanvas() {
     let { nodes: lastNodes, edges: lastEdges } = useGraphStore.getState()
     let highlightKey = ""
     let highlightStart = 0
+    let tagScene = {
+      sources: [] as unknown[],
+      tagColors: new Map<string, string>(),
+      spotlight: null as ReturnType<typeof getTagSpotlight>,
+    }
 
     const loop = (time: number) => {
       const state = useGraphStore.getState()
@@ -236,7 +243,15 @@ export function GraphCanvas() {
         backlogMs -= PHYSICS.STEP_MS
       }
 
-      const highlight = useWorkspaceStore.getState().analysisHighlight
+      const { analysisHighlight: highlight, tagFilter, display } = useWorkspaceStore.getState()
+      const sources = [state.nodes, state.edges, state.tags, tagFilter]
+      if (sources.some((source, index) => source !== tagScene.sources[index])) {
+        tagScene = {
+          sources,
+          tagColors: new Map(state.tags.map((tag) => [tag.id, TAG_COLORS[tag.color]])),
+          spotlight: tagFilter ? getTagSpotlight(state.nodes, state.edges, tagFilter) : null,
+        }
+      }
       const nextHighlightKey = highlight
         ? [highlight.color, ...highlight.nodeIds, ...highlight.edgeIds].join("|")
         : ""
@@ -259,6 +274,11 @@ export function GraphCanvas() {
           age: time - highlightStart,
           animated: !reducedMotion.matches,
         },
+        spotlight: highlight?.spotlight
+          ? { nodeIds: new Set(highlight.nodeIds), edgeIds: new Set(highlight.edgeIds) }
+          : tagScene.spotlight,
+        tagColors: display.tags ? tagScene.tagColors : NO_TAG_COLORS,
+        rings: display.rings,
       })
 
       void state.saveGraphIfDirty()
@@ -335,7 +355,7 @@ export function GraphCanvas() {
               {actionsT("addRelationshipFrom", { person: contextTarget.node.label })}
             </ContextMenuItem>
             {contextTarget.node.id !== ME_NODE_ID && (
-              <ContextMenuItem onSelect={() => focusOn(contextTarget.node)}>
+              <ContextMenuItem onSelect={() => focusOn({ personId: contextTarget.node.id })}>
                 <Crosshair className="size-3.5" />
                 {actionsT("focusOn", { person: contextTarget.node.label })}
               </ContextMenuItem>

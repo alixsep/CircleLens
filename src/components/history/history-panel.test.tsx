@@ -19,18 +19,18 @@ function person(id: string, label: string) {
 }
 
 function loadNetwork(selectedNodeId: string | null) {
-  const graph = createGraphData(
-    4,
-    [person("n1", "Me"), person("n2", "Nina"), person("n3", "Kenji")],
-    [],
-    {
+  const graph = createGraphData({
+    nodeIdCounter: 4,
+    nodes: [person("n1", "Me"), person("n2", "Nina"), person("n3", "Kenji")],
+    edges: [],
+    plan: {
       ...createInitialPlan(),
       replies: {
         n2: [{ date: "2026-01-10", outcome: "warm", note: "Coffee downtown" }],
         n3: [{ date: "2026-02-03", outcome: "cold", kind: "ask" }],
       },
     },
-  )
+  })
 
   useGraphStore.setState({
     nodes: hydrateRuntimeNodes(graph),

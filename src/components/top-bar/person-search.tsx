@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 
-import { Crosshair, History, Search, StickyNote } from "lucide-react"
+import { Crosshair, History, Search, StickyNote, Tag } from "lucide-react"
 
 import { useFocusOn } from "@/components/focus/use-focus"
 import { MiniNodeVisual } from "@/components/graph/mini-node-visual"
@@ -19,7 +19,7 @@ import type { SearchHit } from "@/lib/graph/search"
 import type { GraphNode, GraphRuntimeNode } from "@/lib/graph/structure"
 import type { KeyboardEvent } from "react"
 
-const EXCERPT_ICONS = { note: StickyNote, history: History }
+const EXCERPT_ICONS = { tag: Tag, note: StickyNote, history: History }
 
 function Excerpt({ hit }: { hit: SearchHit<GraphNode> }) {
   if (!hit.excerpt || hit.field === "name") return null
@@ -44,6 +44,7 @@ export function PersonSearch() {
   const actionsT = useTranslations("Actions")
   const nodes = useGraphStore((state) => state.nodes)
   const replies = useGraphStore((state) => state.plan.replies)
+  const tags = useGraphStore((state) => state.tags)
   const revealNode = useGraphStore((state) => state.revealNode)
   const openView = useWorkspaceStore((state) => state.openView)
   const focusOn = useFocusOn()
@@ -52,7 +53,10 @@ export function PersonSearch() {
   const [query, setQuery] = useState("")
   const [isFocused, setIsFocused] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
-  const results = useMemo(() => searchPeople(nodes, replies, query), [nodes, replies, query])
+  const results = useMemo(
+    () => searchPeople(nodes, { replies, tags }, query),
+    [nodes, replies, tags, query],
+  )
   const activeHit = results.at(activeIndex)
   const isOpen = isFocused && query.trim() !== ""
 
@@ -82,7 +86,7 @@ export function PersonSearch() {
   const focus = (person: GraphNode) => {
     if (person.id === ME_NODE_ID) return
 
-    focusOn(person)
+    focusOn({ personId: person.id })
     close()
   }
 

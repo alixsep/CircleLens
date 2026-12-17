@@ -2,6 +2,7 @@ import { create } from "zustand"
 
 import { centerCameraOn, DEFAULT_CAMERA, glideCamera } from "@/lib/graph/canvas/camera"
 import { addContacts } from "@/lib/graph/contacts"
+import { addMetPerson } from "@/lib/graph/meeting"
 import {
   eraseSavedGraph,
   findSealedGraph,
@@ -14,6 +15,7 @@ import {
   createInitialPlan,
   forgetContact,
   forgetPerson,
+  forgetTag,
   logContact,
   MOVES_PER_WEEK,
   replanWeek,
@@ -36,13 +38,16 @@ import {
   NodeSchema,
   toDomainNode,
 } from "@/lib/graph/structure"
+import { createTag, findTag, keepKnownTags, TagSchema } from "@/lib/graph/tags"
+import { orNothing } from "@/lib/utils"
 import { isSealedBy, matchesPassphrase, openVault, rekeyVault } from "@/lib/vault"
 import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import type { ContactCard } from "@/lib/contacts"
 import type { AnalysisWeights, Focus, MoveOutcome } from "@/lib/graph/analysis"
-import type { Camera } from "@/lib/graph/canvas/camera"
+import type { Camera, Point } from "@/lib/graph/canvas/camera"
 import type { ContactMatch } from "@/lib/graph/contacts"
+import type { Meeting } from "@/lib/graph/meeting"
 import type { PersistenceIssue } from "@/lib/graph/persistence"
 import type { Contact, Plan } from "@/lib/graph/plan"
 import type {
@@ -52,12 +57,13 @@ import type {
   GraphNode,
   GraphRuntimeNode,
 } from "@/lib/graph/structure"
+import type { Tag } from "@/lib/graph/tags"
 import type { Secrets, Vault } from "@/lib/vault"
 
 const HISTORY_LIMIT = 100
 const HISTORY_MERGE_MS = 1000
 
-type Snapshot = Pick<GraphState, "nodeIdCounter" | "nodes" | "edges" | "plan">
+type Snapshot = Pick<GraphState, "nodeIdCounter" | "nodes" | "edges" | "plan" | "tags">
 type LockChange = "changed" | "wrongPassphrase" | "saveFailed"
 
 let lastChange = { key: "", at: 0 }
@@ -88,7 +94,7 @@ const FRESH_VIEW = {
 }
 
 function emptyGraph(): Snapshot {
-  return { nodeIdCounter: 1, nodes: [], edges: [], plan: createInitialPlan() }
+  return { nodeIdCounter: 1, nodes: [], edges: [], plan: createInitialPlan(), tags: [] }
 }
 
 function lockedState() {
@@ -126,11 +132,12 @@ function toGraphState(data: GraphData) {
     nodes: hydrateRuntimeNodes(data),
     edges: data.edges,
     plan: data.plan,
+    tags: data.tags,
   }
 }
 
-function takeSnapshot({ nodeIdCounter, nodes, edges, plan }: Snapshot): Snapshot {
-  return { nodeIdCounter, nodes, edges, plan }
+function takeSnapshot({ nodeIdCounter, nodes, edges, plan, tags }: Snapshot): Snapshot {
+  return { nodeIdCounter, nodes, edges, plan, tags }
 }
 
 function forgetHistory() {
@@ -181,6 +188,7 @@ interface GraphState {
   nodes: GraphRuntimeNode[]
   edges: GraphEdge[]
   plan: Plan
+  tags: Tag[]
   camera: Camera
   cameraTarget: Camera | null
   selectedNodeId: string | null
@@ -217,8 +225,13 @@ interface GraphState {
   revealNode: (nodeId: string) => void
   setDraggedNode: (nodeId: string | null) => void
   setConnectingMode: (mode: boolean) => void
-  addNode: (label: string, position?: { x: number; y: number }) => void
-  importContacts: (matches: ContactMatch[], chosen: ContactCard[]) => boolean
+  addNode: (label: string, position: Point) => void
+  importContacts: (matches: ContactMatch[], chosen: ContactCard[], tagIds?: string[]) => boolean
+  meetPerson: (meeting: Meeting, today: string) => string | null
+  addTag: (name: string) => string | null
+  updateTag: (id: string, changes: Partial<Omit<Tag, "id">>) => void
+  deleteTag: (id: string) => void
+  tagPerson: (personId: string, tagIds: string[]) => void
   updateNode: (id: string, data: Partial<Omit<GraphNode, "id">>) => void
   deleteNode: (id: string) => void
   addEdge: (source: string, target: string) => boolean
@@ -338,12 +351,11 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     saveQueued = true
     return enqueue(async () => {
       saveQueued = false
-      const { access, vault, nodeIdCounter, nodes, edges, plan } = get()
-      if (access !== "open") return false
+      const state = get()
+      if (state.access !== "open") return false
 
       set({ graphDirty: false })
-      const graph = createGraphData(nodeIdCounter, nodes, edges, plan)
-      const saved = await persistGraphWithBackup(localStorage, graph, vault)
+      const saved = await persistGraphWithBackup(localStorage, createGraphData(state), state.vault)
       set(
         saved
           ? { graphPersisted: true, persistenceIssue: null, autoSavePaused: false }
@@ -462,15 +474,13 @@ export const useGraphStore = create<GraphState>((set, get) => ({
   addNode: (label, position) =>
     set((state) => {
       const { ids, nodeIdCounter } = createNodeIds(state.nodes, state.nodeIdCounter, 1)
-      const { camera } = state
       const node: GraphRuntimeNode = {
         id: ids[0],
         label,
         W: 0,
         S: 0,
         R: 0,
-        x: position?.x ?? -camera.x / camera.zoom,
-        y: position?.y ?? -camera.y / camera.zoom,
+        ...position,
         vx: 0,
         vy: 0,
       }
@@ -483,12 +493,63 @@ export const useGraphStore = create<GraphState>((set, get) => ({
       })
     }),
 
-  importContacts: (matches, chosen) => {
+  importContacts: (matches, chosen, tagIds = []) => {
     const state = get()
-    const { changed, ...network } = addContacts(state, matches, chosen)
+    const tags = keepKnownTags(state.tags, tagIds)
+    const { changed, ...network } = addContacts(state, matches, chosen, tags)
     if (changed) set(commit(state, { ...network, ...keepSelection(state, network) }))
     return changed
   },
+
+  meetPerson: (meeting, today) => {
+    const state = get()
+    const met = addMetPerson(state, meeting, today)
+    if (!met) return null
+
+    const { personId, ...changes } = met
+    set(commit(state, changes))
+    return personId
+  },
+
+  addTag: (name) => {
+    const state = get()
+    const existing = findTag(state.tags, name)
+    if (existing) return existing.id
+
+    const tag = createTag(state.tags, name)
+    if (tag) set(commit(state, { tags: [...state.tags, tag] }))
+    return tag?.id ?? null
+  },
+
+  updateTag: (id, changes) =>
+    set((state) => {
+      const tag = state.tags.find((candidate) => candidate.id === id)
+      const parsed = tag && TagSchema.safeParse({ ...tag, ...changes })
+      const taken = changes.name !== undefined && findTag(state.tags, changes.name)
+      if (!parsed?.success || (taken && taken.id !== id)) return state
+
+      return commit(
+        state,
+        { tags: state.tags.map((candidate) => (candidate === tag ? parsed.data : candidate)) },
+        `tag:${id}:${Object.keys(changes).join()}`,
+      )
+    }),
+
+  deleteTag: (id) =>
+    set((state) =>
+      commit(state, {
+        tags: state.tags.filter((tag) => tag.id !== id),
+        plan: forgetTag(state.plan, id),
+        nodes: state.nodes.map((node) =>
+          node.tags?.includes(id)
+            ? { ...node, tags: orNothing(node.tags.filter((tag) => tag !== id)) }
+            : node,
+        ),
+      }),
+    ),
+
+  tagPerson: (personId, tagIds) =>
+    get().updateNode(personId, { tags: orNothing(keepKnownTags(get().tags, tagIds)) }),
 
   updateNode: (id, data) =>
     set((state) => {

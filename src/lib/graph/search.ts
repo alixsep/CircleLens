@@ -1,5 +1,6 @@
 import type { Plan } from "@/lib/graph/plan"
 import type { GraphNode } from "@/lib/graph/structure"
+import type { Tag } from "@/lib/graph/tags"
 
 const SEARCH_RESULT_LIMIT = 8
 const EXCERPT_LEAD = 18
@@ -7,10 +8,10 @@ const EXCERPT_LENGTH = 72
 const IGNORED = /[\p{Mark}\u0640\u200c\u200d]/gu
 const LETTER_VARIANTS: Record<string, string> = { ي: "ی", ى: "ی", ك: "ک" }
 
-export type Excerpt = { before: string; match: string; after: string }
+type Excerpt = { before: string; match: string; after: string }
 export type SearchHit<T> = {
   person: T
-  field: "name" | "note" | "history"
+  field: "name" | "tag" | "note" | "history"
   rank: number
   excerpt?: Excerpt
 }
@@ -62,18 +63,23 @@ function excerpt(text: string, { start, end }: { start: number; end: number }): 
 
 function findHit<T extends GraphNode>(
   person: T,
-  history: string[],
+  texts: { tags: string[]; history: string[] },
   needle: string,
 ): SearchHit<T> | null {
   const name = findMatch(person.label, needle)
   if (name) return { person, field: "name", rank: name.start === 0 ? 0 : 1 }
 
-  const note = person.note && findMatch(person.note, needle)
-  if (note) return { person, field: "note", rank: 2, excerpt: excerpt(person.note!, note) }
+  const fields = [
+    { field: "tag", entries: texts.tags },
+    { field: "note", entries: person.note ? [person.note] : [] },
+    { field: "history", entries: texts.history },
+  ] as const
 
-  for (const entry of history) {
-    const match = findMatch(entry, needle)
-    if (match) return { person, field: "history", rank: 3, excerpt: excerpt(entry, match) }
+  for (const [index, { field, entries }] of fields.entries()) {
+    for (const entry of entries) {
+      const match = findMatch(entry, needle)
+      if (match) return { person, field, rank: 2 + index, excerpt: excerpt(entry, match) }
+    }
   }
 
   return null
@@ -81,16 +87,21 @@ function findHit<T extends GraphNode>(
 
 export function searchPeople<T extends GraphNode>(
   people: T[],
-  replies: Plan["replies"],
+  { replies, tags }: { replies: Plan["replies"]; tags: Tag[] },
   query: string,
 ): SearchHit<T>[] {
   const needle = fold(query)
   if (!needle) return []
 
+  const tagNames = new Map(tags.map((tag) => [tag.id, tag.name]))
+
   return people
     .flatMap((person) => {
-      const history = (replies[person.id] ?? []).toReversed().flatMap(({ note }) => note ?? [])
-      return findHit(person, history, needle) ?? []
+      const texts = {
+        tags: (person.tags ?? []).flatMap((id) => tagNames.get(id) ?? []),
+        history: (replies[person.id] ?? []).toReversed().flatMap(({ note }) => note ?? []),
+      }
+      return findHit(person, texts, needle) ?? []
     })
     .sort(
       (first, second) =>

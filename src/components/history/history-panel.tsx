@@ -20,10 +20,11 @@ import { useGraphStore } from "@/store/use-graph-store"
 
 import { CadencePicker } from "./cadence-picker"
 import { ContactEntry } from "./contact-entry"
+import { DueList, useFollowUps } from "./due-list"
 
 import type { MoveOutcome } from "@/lib/graph/analysis"
 import type { Contact } from "@/lib/graph/plan"
-import type { GraphNode, GraphRuntimeNode } from "@/lib/graph/structure"
+import type { GraphNode } from "@/lib/graph/structure"
 
 function Composer({ person }: { person: GraphNode }) {
   const t = useTranslations("Graph")
@@ -48,9 +49,9 @@ function Composer({ person }: { person: GraphNode }) {
           className="flex-1"
           value={person.lastContact}
           max={today}
-          onChange={(lastContact) => updateNode(person.id, { lastContact })}
+          onChange={(lastContact) => updateNode(person.id, { lastContact, followUp: undefined })}
         />
-        <Button onClick={() => updateNode(person.id, { lastContact: today })}>
+        <Button onClick={() => updateNode(person.id, { lastContact: today, followUp: undefined })}>
           {t("contactToday")}
         </Button>
       </div>
@@ -95,33 +96,6 @@ function Composer({ person }: { person: GraphNode }) {
   )
 }
 
-function DueList({ due }: { due: ReturnType<typeof getDuePeople<GraphRuntimeNode>> }) {
-  const t = useTranslations("Graph")
-  const revealNode = useGraphStore((state) => state.revealNode)
-
-  return (
-    <section className="flex min-h-0 flex-col">
-      <SectionLabel>{t("dueTitle")}</SectionLabel>
-      <ul className="flex min-h-0 scrollbar-thin flex-col gap-1 overflow-y-auto">
-        {due.map(({ person, overdue }) => (
-          <li key={person.id}>
-            <button
-              type="button"
-              className="bg-shade-2 hover:bg-shade-3 flex min-h-11 w-full cursor-pointer flex-col justify-center rounded-xl px-2.5 text-start transition-colors"
-              onClick={() => revealNode(person.id)}
-            >
-              <span className="text-text-main text-app-sm w-full truncate">{person.label}</span>
-              <span className="text-text-muted text-app-xs">
-                {Number.isFinite(overdue) ? t("overdue", { days: overdue }) : t("contactUnlogged")}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 export function HistoryPanel() {
   const t = useTranslations("Graph")
   const nodes = useGraphStore((state) => state.nodes)
@@ -138,7 +112,21 @@ export function HistoryPanel() {
       contacts.toReversed().map((contact) => ({ personId, contact })),
     )
     .sort((a, b) => b.contact.date.localeCompare(a.contact.date))
-  const due = person ? [] : getDuePeople(nodes, today)
+  const followUps = useFollowUps(today)
+  const following = new Set(followUps.map((item) => item.person.id))
+  const due = person
+    ? []
+    : [
+        ...followUps,
+        ...getDuePeople(nodes, today)
+          .filter((item) => !following.has(item.person.id))
+          .map(({ person: duePerson, overdue }) => ({
+            person: duePerson,
+            detail: Number.isFinite(overdue)
+              ? t("overdue", { days: overdue })
+              : t("contactUnlogged"),
+          })),
+      ]
 
   return (
     <div className="@inspector:h-full flex min-h-0 max-w-full flex-col p-3 pt-0">
@@ -167,7 +155,7 @@ export function HistoryPanel() {
         {person ? (
           <Composer key={person.id} person={person} />
         ) : due.length > 0 ? (
-          <DueList due={due} />
+          <DueList title={t("dueTitle")} items={due} />
         ) : (
           <p
             className={cn(

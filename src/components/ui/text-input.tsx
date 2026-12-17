@@ -1,15 +1,15 @@
 import { cn } from "@/lib/utils"
 
-import type { ComponentPropsWithoutRef } from "react"
+import type { ComponentProps } from "react"
 
 const FIELD_CLASS_NAME =
-  "text-text-main bg-shade-2 focus:bg-shade-3 min-h-0 rounded-lg px-2.5 shadow-none transition-colors outline-none"
+  "text-text-main text-app-md bg-shade-2 focus:bg-shade-3 min-h-0 rounded-lg px-2.5 shadow-none transition-colors outline-none"
 
-export function TextInput({ className, ...props }: ComponentPropsWithoutRef<"input">) {
+export function TextInput({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(FIELD_CLASS_NAME, "inline-block h-9 py-1", className)} {...props} />
 }
 
-export function TextArea({ className, ...props }: ComponentPropsWithoutRef<"textarea">) {
+export function TextArea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       className={cn(

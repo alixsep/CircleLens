@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { createAnalysisContext, findRoutes, planMoves } from "@/lib/graph/analysis"
+import {
+  createAnalysisContext,
+  describeMove,
+  findRoutes,
+  getStrongestGoal,
+  isFocusedOn,
+  planMoves,
+} from "@/lib/graph/analysis"
 
 import type { Focus } from "@/lib/graph/analysis"
 import type { GraphEdge, GraphNode } from "@/lib/graph/structure"
@@ -103,5 +110,45 @@ describe("focus moves", () => {
       { kind: "introduce", personId: "n4", partnerId: "n2" },
       { kind: "revive", personId: "n3" },
     ])
+  })
+})
+
+describe("focus on a tag", () => {
+  const ORGANIZERS = { tagId: "t1", goal: "social" } as const
+  const tagged = (ids: string[]) =>
+    nodes.map((person) => (ids.includes(person.id) ? { ...person, tags: ["t1"] } : person))
+  const extraOrganizer = [...tagged(["n5"]), node("n7", "Kian", { tags: ["t1"] })]
+  const extraEdges = [...edges, edge("e8", "n6", "n7", 4)]
+
+  it("finds routes to anyone with the tag, spreading them across different people", () => {
+    const context = analyze({ nodes: extraOrganizer, edges: extraEdges })
+
+    expect(findRoutes(context, ORGANIZERS).map(({ nodeIds }) => nodeIds.at(-1))).toEqual([
+      "n7",
+      "n5",
+      "n5",
+    ])
+  })
+
+  it("leaves out tagged people you already know, and names who each step leads to", () => {
+    const context = analyze({ nodes: tagged(["n5", "n6"]) })
+    const [route] = findRoutes(context, ORGANIZERS)
+
+    expect(findRoutes(context, ORGANIZERS).every(({ nodeIds }) => !nodeIds.includes("n6"))).toBe(
+      true,
+    )
+    expect(describeMove(route.next, context, ORGANIZERS).facts[0]).toEqual({
+      key: "toward",
+      value: "Zoe",
+    })
+    expect(findRoutes(analyze({ nodes: tagged(["n6"]) }), ORGANIZERS)).toEqual([])
+  })
+
+  it("aims a new focus at what the target people are strongest in", () => {
+    expect(getStrongestGoal([node("n8", "A", { W: 4 }), node("n9", "B", { S: 3, R: 2 })])).toBe(
+      "wealth",
+    )
+    expect(isFocusedOn(ORGANIZERS, { tagId: "t1" })).toBe(true)
+    expect(isFocusedOn(ORGANIZERS, { personId: "t1" })).toBe(false)
   })
 })

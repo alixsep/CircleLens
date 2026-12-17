@@ -12,7 +12,7 @@ When("I open the inspector relationship {string}", async ({ page }, label: strin
 })
 
 When("I return from the connection inspector", async ({ page }) => {
-  await page.getByRole("button", { name: "Back to Node" }).click()
+  await page.getByRole("button", { name: "Back to person" }).click()
 })
 
 When("I set the selected connection strength to {int}", async ({ page }, strength: number) => {

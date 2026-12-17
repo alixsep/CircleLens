@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { toast } from "sonner"
 
+import { TagField } from "@/components/tags/tag-field"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
@@ -82,6 +83,7 @@ export function ContactImportDialog({
   })
   const [query, setQuery] = useState("")
   const [chosen, setChosen] = useState<ReadonlySet<ContactCard>>(new Set())
+  const [tagIds, setTagIds] = useState<string[]>([])
   const linked = matches.filter((match) => match.personId).length
   const fresh = useMemo(
     () =>
@@ -106,7 +108,7 @@ export function ContactImportDialog({
     })
 
   const confirm = () => {
-    if (importContacts(matches, [...chosen])) {
+    if (importContacts(matches, [...chosen], tagIds)) {
       toast(chosen.size ? t("added", { count: chosen.size }) : t("updated"))
     }
     onClose()
@@ -175,6 +177,12 @@ export function ContactImportDialog({
           <p className="text-text-muted text-app-xs mt-2">
             {t("full", { limit: GRAPH_SIZE_LIMITS.nodes })}
           </p>
+        )}
+        {chosen.size > 0 && (
+          <div className="mt-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="text-text-muted text-app-xs">{t("tagAdded")}</span>
+            <TagField selected={tagIds} onChange={setTagIds} />
+          </div>
         )}
         <div className="mt-3 flex shrink-0 justify-end gap-1.5">
           <Button className="bg-transparent" onClick={onClose}>

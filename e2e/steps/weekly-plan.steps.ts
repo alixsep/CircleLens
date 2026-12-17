@@ -103,7 +103,7 @@ Then("the move {string} should be open again", async ({ page }, title: string) =
 })
 
 Then("the actions menu should show {string}", async ({ page }, progress: string) => {
-  await expect(page.getByRole("button", { name: "Actions" })).toContainText(progress)
+  await expect(page.getByRole("button", { name: "Actions", exact: true })).toContainText(progress)
 })
 
 Then(

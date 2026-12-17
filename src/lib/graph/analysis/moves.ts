@@ -164,10 +164,10 @@ function getChain(move: PlannedMove) {
 export function describeMove(move: PlannedMove, context: AnalysisContext, focus?: Focus): MoveView {
   const chain = getChain(move)
   const [, partnerId = ""] = getMovePeople(move)
-  const aim = focus && getAim(move, context, focus)
-  const facts: MoveFact[] = aim
+  const aimed = focus && getAim(move, context, focus)
+  const facts: MoveFact[] = aimed
     ? [
-        { key: "toward", value: context.nodeById.get(focus.personId)?.label ?? "" },
+        { key: "toward", value: context.nodeById.get(aimed.towardId)?.label ?? "" },
         ...getFacts(move, context).filter(({ key }) => key !== "fit"),
       ]
     : getFacts(move, context)
@@ -180,6 +180,6 @@ export function describeMove(move: PlannedMove, context: AnalysisContext, focus?
     person: context.nodeById.get(move.personId)?.label ?? "",
     partner: context.nodeById.get(partnerId)?.label ?? "",
     facts: facts.slice(0, MOVE_FACT_LIMIT),
-    aim,
+    aim: aimed?.aim,
   }
 }

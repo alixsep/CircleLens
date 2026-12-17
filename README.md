@@ -2,7 +2,7 @@
 
 CircleLens turns the people around you into a practical relationship map. Add people, estimate what they bring, understand how they connect, and choose a useful next step.
 
-![CircleLens screenshot](images/sample-screenshot-v.0.5.0.webp)
+![CircleLens screenshot](images/sample-screenshot-v.0.7.0.webp)
 
 ## The workflow
 
@@ -10,13 +10,19 @@ CircleLens turns the people around you into a practical relationship map. Add pe
 2. **Estimate** three current outcomes from 0–5: wealth/access (W), social or romantic reach (R), and status/influence (S).
 3. **Analyze** your network through six lenses: goal fit, warm paths, bridge resilience, reciprocity, dormant ties, and coverage. Each lens ranks what it finds and highlights it on the map.
 4. **Act** on a weekly plan of one to five moves picked from that analysis, such as checking in, giving first, asking, introducing, or stepping back. Do them in real life, then tap how each person responded; your map, network capital, and streak update from that. Skip a move that doesn't fit this week and another takes its place; a suggestion to step back can always be turned down. Moves follow generous tit-for-tat: one cold response earns a second chance; after two in a row, the plan suggests stepping back. Check-ins go first to the people your network would lose the most without, and favors go to ties likely to last. Treat every move as a conversation prompt—not as proof of intent, consent, or obligation.
-5. **Focus** on one person you want to reach, from the map, their editor, or search. CircleLens shows the warmest routes to them through people you know, favoring different people on each route and people strong in your goal, and puts their next steps at the top of your weekly plan. A quiet tie gets a check-in before you ask it for an introduction, and each introduction shortens the route until you're connected.
+5. **Focus** on one person you want to reach, from the map, their editor, or search, or on anyone with a tag, such as any organizer. CircleLens shows the warmest routes to them through people you know, favoring different people on each route and people strong in your goal, and puts their next steps at the top of your weekly plan. A quiet tie gets a check-in before you ask it for an introduction, and each introduction shortens the route until you're connected.
 
-Each person has a notes field, and the History panel keeps a log of your contacts: moves you finish and anything you log yourself, with when and how they responded, and any entry can be corrected later. That history drives the tit-for-tat logic above. Choose how often you want to keep in touch with someone, from every week to every year; once they're due, the History panel lists them and your weekly plan starts with a check-in. Search finds people by name and by anything you wrote in their notes or history. Every edit can be undone with Ctrl+Z (⌘Z on macOS).
+Each person has a notes field, and the History panel keeps a log of your contacts: moves you finish and anything you log yourself, with when and how they responded, and any entry can be corrected later. That history drives the tit-for-tat logic above. Choose how often you want to keep in touch with someone, from every week to every year; once they're due, the History panel lists them and your weekly plan starts with a check-in. Search finds people by name, tag, and anything you wrote in their notes or history. Every edit can be undone with Ctrl+Z (⌘Z on macOS).
+
+## Tags and quick add
+
+Tag people with what they are to you, such as `DJ`, `Organizer`, or the party where you met. Each tag gets its own color, which fills the center of a person's circle, split evenly when they have several, and the legend above the map lights up everyone with one tag. Rename, recolor, or delete tags from any tag picker, and hide rings or tags from the top bar when you want a calmer map.
+
+**Add person** (or press `N`) opens a quick form made for the moment you meet someone: a name, a phone number, email, or social handle, who introduced you, tags, and a short note. Paste a profile link from Instagram, SoundCloud, Telegram, TikTok, or X and their contact details remember the platform and open the profile in one tap. The person joins near whoever introduced you, tied to both of you, with the meeting logged in their history. The next day they appear under Follow up at the top of your weekly plan and in History, and stay there for a week or until you log a contact with them. Someone you've only heard of joins tied just to whoever told you about them, which is exactly who focus can route you through. Who introduced you and the tags stay filled in for a few hours, so adding everyone you met at one event takes a name and Enter each.
 
 ## Contacts
 
-Import a vCard (`.vcf`) or CSV file exported from your phone, Google Contacts, or Outlook. Nobody is added until you pick them, so a phone book of a thousand entries can't flood a map of forty people. Chosen people join as acquaintances around you, along with their phone numbers and emails.
+Import a vCard (`.vcf`) or CSV file exported from your phone, Google Contacts, or Outlook. Nobody is added until you pick them, so a phone book of a thousand entries can't flood a map of forty people. Chosen people join as acquaintances around you, along with their phone numbers and emails, and you can tag everyone you add in one go.
 
 Importing the same file again, every month for example, doesn't create duplicates. People are recognized by any shared phone number or email, whatever the formatting, or by name when only one person on your map has that name and no contact details yet. People already on the map keep their name, estimates, and place, and pick up any new numbers or emails. You can export everyone on your map as a vCard file too.
 

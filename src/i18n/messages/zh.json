@@ -107,6 +107,10 @@
     "act": "每周计划",
     "history": "联系记录",
     "dockLabel": "面板位置",
+    "display": {
+      "rings": "圆环",
+      "tags": "标签"
+    },
     "docks": {
       "bottom": "底部",
       "left": "左侧",
@@ -118,14 +122,14 @@
     "noMatches": "没有匹配的人"
   },
   "Graph": {
-    "nodeName": "姓名",
+    "name": "姓名",
     "canvasLabel": "交互式人际关系网络",
     "selfBadge": "我",
     "connections": "关系",
     "noOutgoingConnections": "暂无关系。",
     "edgeStrength": "强度",
     "unknownNode": "未知",
-    "newNode": "新人物",
+    "newPerson": "新人物",
     "currentEstimates": "当前估值",
     "lastContact": "上次联系",
     "notes": "备注",
@@ -145,6 +149,7 @@
     },
     "dueTitle": "该联系了",
     "overdue": "{days, plural, =0 {今天到期} other {已超期 # 天}}",
+    "metAgo": "{days, plural, =1 {昨天认识 · 跟进一下} other {# 天前认识 · 跟进一下}}",
     "initialNodes": {
       "me": "我",
       "targetA": "联系人 A",
@@ -188,7 +193,11 @@
       "introduce": "被引荐",
       "broker": "牵线两人",
       "letGo": "保持距离"
-    }
+    },
+    "addDetail": "电话、邮箱或 @用户名",
+    "invalidDetail": "这不是电话号码、邮箱或用户名。",
+    "copied": "已复制 {value}",
+    "removeDetail": "移除 {value}"
   },
   "Errors": {
     "invalidGraphFileFormat": "图谱文件格式无效",
@@ -202,6 +211,7 @@
     "imported": "已导入图谱",
     "contactsExported": "已导出联系人",
     "personAdded": "已添加新人物",
+    "personDeleted": "已删除“{name}”",
     "viewReset": "视图已居中",
     "relationshipAdded": "已添加关系",
     "relationshipExists": "该关系已经存在",
@@ -222,6 +232,7 @@
     "saveLayout": "保存当前布局",
     "save": "保存",
     "cancel": "取消",
+    "done": "完成",
     "resetView": "居中视图",
     "analyze": "分析",
     "act": "行动",
@@ -234,8 +245,9 @@
     "selectTarget": "选择目标…",
     "addConnection": "添加关系",
     "confirmDelete": "确认？",
-    "deleteNode": "删除人物",
-    "backToNode": "返回人物",
+    "deletePerson": "删除人物",
+    "more": "更多操作",
+    "backToPerson": "返回人物",
     "backToGuide": "返回快速指南",
     "delete": "删除",
     "focus": "聚焦",
@@ -313,6 +325,7 @@
     "caughtUp": "你和所有人都保持着联系。等到需要维系某段关系时，新的行动会出现在这里。",
     "weekDone": "所有行动都已完成。新的一周将在{days, plural, other { # 天}}后开始。",
     "howDidTheyRespond": "对方反应如何?",
+    "followUp": "跟进",
     "markDone": "完成",
     "skip": "本周跳过",
     "recorded": "已记录",
@@ -377,7 +390,12 @@
     "empty": "选一个你想认识的人。选中对方后点“聚焦”，或在搜索中找到对方并点选准星。也可以在地图上右键点击对方(触屏上长按),然后选择“聚焦于”。",
     "noRoute": "你认识的人里还没有谁能把你和 {person} 联系起来。把对方和认识他们的人连起来，最热络的路径就会出现在这里。",
     "reached": "你已经和 {person} 建立了联系。接下来由每周计划帮你维系这段关系。",
-    "routeList": "通往 {person} 的路径"
+    "routeList": "通往 {person} 的路径",
+    "tagChoices": "或者联系带某个标签的任何人",
+    "known": "{count, plural, other {其中 # 人你已经认识：{people}}}",
+    "tagEmpty": "还没有人带“{tag}”标签。认识新朋友时给他们打上标签，通往他们的路线就会出现在这里。",
+    "tagReached": "带“{tag}”标签的人你都认识了。之后由每周计划帮你维系这些关系。",
+    "tagNoRoute": "你认识的人里还没有人能把你和带“{tag}”标签的人联系起来。把他们和认识他们的人连起来，最近的路线就会出现在这里。"
   },
   "Contacts": {
     "title": "导入联系人",
@@ -392,7 +410,8 @@
     "allLinked": "此文件中的人都已在你的图谱中，将更新他们的电话和邮箱。",
     "confirm": "{count, plural, =0 {更新信息} other {添加 # 人}}",
     "added": "{count, plural, other {已在你周围添加 # 人}}",
-    "updated": "联系方式已更新"
+    "updated": "联系方式已更新",
+    "tagAdded": "给所有新加的人打标签"
   },
   "Lock": {
     "title": "CircleLens 已锁定",
@@ -467,5 +486,49 @@
         "confirm": "导入"
       }
     }
+  },
+  "Tags": {
+    "add": "标签",
+    "search": "查找或创建标签",
+    "create": "创建“{name}”",
+    "noMatches": "没有匹配的标签",
+    "empty": "还没有标签。输入名称即可创建。",
+    "full": "每人最多 {limit, number} 个标签",
+    "manage": "编辑标签",
+    "manageTitle": "标签",
+    "manageDescription": "重命名、改色或删除标签。删除标签会把它从所有人身上移除。",
+    "name": "标签名称",
+    "color": "颜色",
+    "colors": {
+      "coral": "珊瑚",
+      "amber": "琥珀",
+      "lime": "青柠",
+      "teal": "青绿",
+      "sky": "天蓝",
+      "indigo": "靛蓝",
+      "violet": "紫罗兰",
+      "pink": "粉红"
+    },
+    "delete": "删除标签",
+    "deleted": "已删除“{name}”",
+    "people": "{count, plural, other {# 人}}",
+    "legend": "按标签突出显示人",
+    "move": "移动图例"
+  },
+  "QuickAdd": {
+    "title": "认识了新朋友",
+    "description": "认识一个就加一个。介绍人和标签会为下一个人保留。",
+    "name": "名字",
+    "detail": "联系方式",
+    "via": "通过谁认识",
+    "notMet": "还没见过，只是听说过",
+    "myself": "没有人，我自己认识的",
+    "searchPeople": "搜索联系人",
+    "tags": "标签",
+    "note": "备注",
+    "notePlaceholder": "在哪认识的，做什么的",
+    "add": "添加",
+    "added": "已添加：{names}",
+    "full": "你的地图已满"
   }
 }

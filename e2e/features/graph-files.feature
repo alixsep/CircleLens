@@ -21,8 +21,7 @@ Feature: Graph files and persistence
   Scenario: User saves a new contact and sees it after reload
     Given I start with a fresh browser graph
     When I open the English workspace
-    And I add a new person from the top bar
-    And I rename the selected node to "Nora"
+    And I add "Nora" from the top bar
     And I clear the graph canvas selection
     And I save the current layout from the app menu
     And I reload the workspace

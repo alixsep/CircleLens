@@ -9,7 +9,9 @@ export type Network<N extends GraphNode = GraphNode> = { nodes: N[]; edges: Grap
 const FEELING_SHIFT: Record<MoveOutcome, number> = { warm: 1, neutral: 0, cold: -1 }
 
 function touch<N extends GraphNode>(nodes: N[], personIds: string[], today: string) {
-  return nodes.map((node) => (personIds.includes(node.id) ? { ...node, lastContact: today } : node))
+  return nodes.map((node) =>
+    personIds.includes(node.id) ? { ...node, lastContact: today, followUp: undefined } : node,
+  )
 }
 
 function connect(edges: GraphEdge[], source: string, target: string) {

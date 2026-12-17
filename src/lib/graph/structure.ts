@@ -3,10 +3,12 @@ import { z } from "zod"
 import { CONTACT_LIMITS } from "@/lib/contacts"
 import { CADENCE_RANGE, getMovePeople } from "@/lib/graph/analysis/types"
 import { createInitialPlan, PlanSchema } from "@/lib/graph/plan/schema"
+import { TAG_LIMITS, TagSchema } from "@/lib/graph/tags"
 
 import type { Plan } from "@/lib/graph/plan/schema"
+import type { Tag } from "@/lib/graph/tags"
 
-const GRAPH_SCHEMA_VERSION = 4
+const GRAPH_SCHEMA_VERSION = 5
 export const ME_NODE_ID = "n1"
 export const NODE_METRIC_RANGE = { min: 0, max: 5 } as const
 export const LEVERAGE_RANGE = { min: -2, max: 2 } as const
@@ -32,10 +34,16 @@ const NodeV3Schema = z.object({
   note: z.string().max(NODE_NOTE_LENGTH).optional(),
 })
 
-export const NodeSchema = NodeV3Schema.extend({
+const NodeV4Schema = NodeV3Schema.extend({
   cadence: boundedInteger(CADENCE_RANGE).optional(),
   phones: details(CONTACT_LIMITS.phone),
   emails: details(CONTACT_LIMITS.email),
+})
+
+export const NodeSchema = NodeV4Schema.extend({
+  handles: details(CONTACT_LIMITS.handle),
+  tags: z.array(z.string().min(1)).max(TAG_LIMITS.perPerson).optional(),
+  followUp: z.iso.date().optional(),
 })
 
 const NodeLayoutSchema = z.object({
@@ -66,25 +74,39 @@ const GraphV2Schema = z.object({
 
 const GraphV3Schema = GraphV2Schema.extend({ schemaVersion: z.literal(3), plan: PlanSchema })
 
-const GraphSchema = GraphV3Schema.extend({
+const GraphV4Schema = GraphV3Schema.extend({
+  schemaVersion: z.literal(4),
+  nodes: z.array(NodeV4Schema).max(GRAPH_SIZE_LIMITS.nodes),
+})
+
+const GraphSchema = GraphV4Schema.extend({
   schemaVersion: z.literal(GRAPH_SCHEMA_VERSION),
   nodes: z.array(NodeSchema).max(GRAPH_SIZE_LIMITS.nodes),
-}).superRefine(({ nodes, edges, layout, plan }, ctx) => {
+  tags: z.array(TagSchema).max(TAG_LIMITS.tags),
+}).superRefine(({ nodes, edges, layout, plan, tags }, ctx) => {
   const fail = (path: (string | number)[], message: string) =>
     ctx.addIssue({ code: "custom", path, message })
   const nodeIds = new Set(nodes.map((node) => node.id))
   const layoutIds = new Set(layout.nodes.map((node) => node.nodeId))
   const edgeIds = new Set(edges.map((edge) => edge.id))
   const edgeKeys = new Set(edges.map((edge) => getUndirectedEdgeKey(edge.source, edge.target)))
+  const tagIds = new Set(tags.map((tag) => tag.id))
 
   if (nodeIds.size < nodes.length) fail(["nodes"], "Duplicate node id")
   if (layoutIds.size < layout.nodes.length) fail(["layout", "nodes"], "Duplicate node layout")
   if (edgeIds.size < edges.length) fail(["edges"], "Duplicate edge id")
   if (edgeKeys.size < edges.length) fail(["edges"], "Duplicate undirected connection")
   if (!nodeIds.has(ME_NODE_ID)) fail(["nodes"], "The protected self node is required")
+  if (tagIds.size < tags.length) fail(["tags"], "Duplicate tag id")
 
-  nodes.forEach(({ id }, index) => {
+  nodes.forEach(({ id, tags: personTags = [] }, index) => {
     if (!layoutIds.has(id)) fail(["nodes", index, "id"], "Missing node layout")
+    if (
+      new Set(personTags).size < personTags.length ||
+      !personTags.every((tag) => tagIds.has(tag))
+    ) {
+      fail(["nodes", index, "tags"], "Unknown or repeated tag")
+    }
   })
   layout.nodes.forEach(({ nodeId }, index) => {
     if (!nodeIds.has(nodeId)) fail(["layout", "nodes", index, "nodeId"], "Unknown layout node")
@@ -105,9 +127,16 @@ const GraphSchema = GraphV3Schema.extend({
     if (!nodeIds.has(id)) fail(["plan", "replies", id], "Unknown person in replies")
   })
 
-  const focusId = plan.focus?.personId
-  if (focusId && (focusId === ME_NODE_ID || !nodeIds.has(focusId))) {
+  const { focus } = plan
+  if (
+    focus &&
+    "personId" in focus &&
+    (focus.personId === ME_NODE_ID || !nodeIds.has(focus.personId))
+  ) {
     fail(["plan", "focus", "personId"], "Unknown focus person")
+  }
+  if (focus && "tagId" in focus && !tagIds.has(focus.tagId)) {
+    fail(["plan", "focus", "tagId"], "Unknown focus tag")
   }
 })
 
@@ -154,8 +183,11 @@ export function toDomainNode({
   cadence,
   phones,
   emails,
+  handles,
+  tags,
+  followUp,
 }: GraphNode): GraphNode {
-  return { id, label, W, S, R, lastContact, note, cadence, phones, emails }
+  return { id, label, W, S, R, lastContact, note, cadence, phones, emails, handles, tags, followUp }
 }
 
 export function createNodeIds(nodes: { id: string }[], nodeIdCounter: number, count: number) {
@@ -180,12 +212,21 @@ export function hydrateRuntimeNodes({ nodes, layout }: GraphData): GraphRuntimeN
   })
 }
 
-export function createGraphData(
-  nodeIdCounter: number,
-  nodes: GraphRuntimeNode[],
-  edges: GraphEdge[],
-  plan: Plan,
-): GraphData {
+export type Network = {
+  nodeIdCounter: number
+  nodes: GraphRuntimeNode[]
+  edges: GraphEdge[]
+  plan: Plan
+  tags: Tag[]
+}
+
+export function createGraphData({
+  nodeIdCounter,
+  nodes,
+  edges,
+  plan,
+  tags = [],
+}: Omit<Network, "tags"> & Partial<Pick<Network, "tags">>): GraphData {
   return {
     schemaVersion: GRAPH_SCHEMA_VERSION,
     nodeIdCounter,
@@ -193,6 +234,7 @@ export function createGraphData(
     edges,
     layout: { nodes: nodes.map(({ id, x, y, vx, vy }) => ({ nodeId: id, x, y, vx, vy })) },
     plan,
+    tags,
   }
 }
 
@@ -232,9 +274,14 @@ const MIGRATIONS = [
     schemaVersion: 3,
     plan: createInitialPlan(),
   })),
-  migrateFrom(GraphV3Schema, (graph): z.input<typeof GraphSchema> => ({
+  migrateFrom(GraphV3Schema, (graph): z.input<typeof GraphV4Schema> => ({
     ...graph,
     schemaVersion: 4,
+  })),
+  migrateFrom(GraphV4Schema, (graph): z.input<typeof GraphSchema> => ({
+    ...graph,
+    schemaVersion: 5,
+    tags: [],
   })),
 ]
 
@@ -256,10 +303,10 @@ export function createInitialGraph(labels: { me: string; targetA: string; target
     { id: "e2", source: ME_NODE_ID, target: "n3", type: 2, leverage: { ...NEUTRAL_LEVERAGE } },
   ]
 
-  return createGraphData(
-    people.length + 1,
-    people.map((person) => ({ ...person, vx: 0, vy: 0 })),
+  return createGraphData({
+    nodeIdCounter: people.length + 1,
+    nodes: people.map((person) => ({ ...person, vx: 0, vy: 0 })),
     edges,
-    createInitialPlan(),
-  )
+    plan: createInitialPlan(),
+  })
 }

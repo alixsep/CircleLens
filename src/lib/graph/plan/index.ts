@@ -3,6 +3,7 @@ import {
   createAnalysisContext,
   getCapitalByGoal,
   getMovePeople,
+  isFocusedOn,
   isPlayable,
   planMoves,
   REPLY_MEMORY,
@@ -18,6 +19,8 @@ import type { CapitalByGoal, MoveOutcome } from "@/lib/graph/analysis"
 import type { GraphNode } from "@/lib/graph/structure"
 
 export * from "./schema"
+
+export const FOLLOW_UP_DAYS = { after: 1, within: 7 } as const
 
 export function getPlanContext(plan: Plan, { nodes, edges }: Network, date: string) {
   return createAnalysisContext(nodes, edges, plan.weights, date, plan.replies)
@@ -194,8 +197,12 @@ export function logContact<N extends GraphNode>(
 ) {
   return {
     nodes: nodes.map((node) =>
-      node.id === personId && (node.lastContact ?? "") < contact.date
-        ? { ...node, lastContact: contact.date }
+      node.id === personId
+        ? {
+            ...node,
+            followUp: undefined,
+            lastContact: (node.lastContact ?? "") < contact.date ? contact.date : node.lastContact,
+          }
         : node,
     ),
     plan: { ...plan, replies: addContact(plan.replies, personId, contact) },
@@ -222,11 +229,15 @@ export function reviseContact<N extends GraphNode>(
   return logContact(forgetContact(plan, personId, previous), nodes, personId, next)
 }
 
+export function forgetTag(plan: Plan, tagId: string): Plan {
+  return isFocusedOn(plan.focus, { tagId }) ? { ...plan, focus: undefined } : plan
+}
+
 export function forgetPerson(plan: Plan, personId: string): Plan {
   const { week, replies, focus } = plan
   const involves = (move: Move) => getMovePeople(move).includes(personId)
   const planned = week && (week.moves.some(involves) || week.skipped.includes(personId))
-  const focused = focus?.personId === personId
+  const focused = isFocusedOn(focus, { personId })
   if (!planned && !focused && !(personId in replies)) return plan
 
   return {
@@ -255,6 +266,20 @@ export function getDuePeople<N extends GraphNode>(nodes: N[], today: string) {
   return due.sort(
     (first, second) =>
       second.overdue - first.overdue || first.person.label.localeCompare(second.person.label),
+  )
+}
+
+export function getFollowUps<N extends GraphNode>(nodes: N[], today: string) {
+  const followUps = nodes.flatMap((person) => {
+    if (!person.followUp || person.followUp > today) return []
+
+    const late = getDaysBetween(person.followUp, today)
+    return late < FOLLOW_UP_DAYS.within ? [{ person, metDaysAgo: late + FOLLOW_UP_DAYS.after }] : []
+  })
+
+  return followUps.sort(
+    (first, second) =>
+      second.metDaysAgo - first.metDaysAgo || first.person.label.localeCompare(second.person.label),
   )
 }
 

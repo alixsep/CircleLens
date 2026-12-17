@@ -9,7 +9,8 @@ const { When, Then } = createBdd()
 
 async function getSavedFocusLabel(page: Page) {
   const graph = await getSavedGraph(page)
-  const personId = graph?.plan.focus?.personId
+  const focus = graph?.plan.focus
+  const personId = focus && "personId" in focus ? focus.personId : null
 
   return graph?.nodes.find((node) => node.id === personId)?.label ?? null
 }

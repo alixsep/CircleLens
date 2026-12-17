@@ -1,7 +1,7 @@
 import { edgeConnectsNodes } from "@/lib/graph/structure"
 
 import { getLanePoints, measurePolyline, slicePolyline } from "./analysis-geometry"
-import { ANALYSIS_RENDERING, NODE_RENDERING } from "./config"
+import { ANALYSIS_RENDERING } from "./config"
 
 import type { Point } from "./camera"
 import type { AnalysisHighlight } from "@/lib/graph/analysis"
@@ -15,25 +15,23 @@ export type HighlightFrame = {
 
 type Leg = { points: Point[]; lengths: number[]; start: number }
 
-const RING_RADIUS = NODE_RENDERING.RINGS[2].radius + ANALYSIS_RENDERING.NODE_RING_OFFSET
-
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 const easeOut = (value: number) => 1 - (1 - value) ** 3
 
-function insetSegment(from: GraphRuntimeNode, to: GraphRuntimeNode) {
+function insetSegment(from: GraphRuntimeNode, to: GraphRuntimeNode, inset: number) {
   const dx = to.x - from.x
   const dy = to.y - from.y
   const length = Math.hypot(dx, dy)
-  if (length <= RING_RADIUS * 2) return null
+  if (length <= inset * 2) return null
 
   const unitX = dx / length
   const unitY = dy / length
 
   return {
-    sx: from.x + unitX * RING_RADIUS,
-    sy: from.y + unitY * RING_RADIUS,
-    tx: to.x - unitX * RING_RADIUS,
-    ty: to.y - unitY * RING_RADIUS,
+    sx: from.x + unitX * inset,
+    sy: from.y + unitY * inset,
+    tx: to.x - unitX * inset,
+    ty: to.y - unitY * inset,
   }
 }
 
@@ -42,6 +40,7 @@ function buildRoute(
   edges: GraphEdge[],
   nodeMap: Map<string, GraphRuntimeNode>,
   motion: number,
+  inset: number,
 ) {
   const routeEdges = edges.filter((edge) => edgeIds.includes(edge.id))
   const legs: Leg[] = []
@@ -54,7 +53,7 @@ function buildRoute(
     const edge = routeEdges.find((candidate) =>
       edgeConnectsNodes(candidate, nodeIds[index - 1], nodeIds[index]),
     )
-    const segment = from && to && edge ? insetSegment(from, to) : null
+    const segment = from && to && edge ? insetSegment(from, to, inset) : null
 
     if (segment && edge) {
       const points = getLanePoints(
@@ -112,6 +111,7 @@ export function drawHighlight(
   { highlight, age, animated }: HighlightFrame,
   edges: GraphEdge[],
   nodeMap: Map<string, GraphRuntimeNode>,
+  nodeRadius: number,
 ) {
   const {
     REVEAL_MS,
@@ -124,7 +124,9 @@ export function drawHighlight(
     RIPPLE_GROWTH,
   } = ANALYSIS_RENDERING
   const time = animated ? age : Number.POSITIVE_INFINITY
-  const route = buildRoute(highlight, edges, nodeMap, animated ? age / MOTION_PERIOD_MS : 0)
+  const ringRadius = nodeRadius + ANALYSIS_RENDERING.NODE_RING_OFFSET
+  const motion = animated ? age / MOTION_PERIOD_MS : 0
+  const route = buildRoute(highlight, edges, nodeMap, motion, ringRadius)
   const revealProgress = clamp01(time / REVEAL_MS)
 
   ctx.save()
@@ -141,7 +143,7 @@ export function drawHighlight(
     const node = nodeMap.get(nodeId)
     const reachedAt = route.length === 0 ? 0 : (route.reach[index] / route.length) * REVEAL_MS
     const sweep = easeOut(clamp01((time - reachedAt) / RING_SWEEP_MS))
-    if (node && sweep > 0) drawRing(ctx, node, RING_RADIUS, sweep)
+    if (node && sweep > 0) drawRing(ctx, node, ringRadius, sweep)
   })
 
   if (animated && age > REVEAL_MS + RING_SWEEP_MS) {
@@ -175,7 +177,7 @@ export function drawHighlight(
       if (target && ripple < 1) {
         ctx.globalAlpha = 1 - ripple
         ctx.lineWidth = ANALYSIS_RENDERING.NODE_RING_WIDTH
-        drawRing(ctx, target, RING_RADIUS + RIPPLE_GROWTH * easeOut(ripple), 1)
+        drawRing(ctx, target, ringRadius + RIPPLE_GROWTH * easeOut(ripple), 1)
       }
     }
   }

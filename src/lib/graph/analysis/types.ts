@@ -101,8 +101,17 @@ export const ANALYSIS_THRESHOLDS = {
 export const GOALS = ["wealth", "social", "status"] as const
 
 export type Goal = (typeof GOALS)[number]
-export type Focus = { personId: string; goal: Goal }
+export type FocusTarget = { personId: string } | { tagId: string }
+export type Focus = FocusTarget & { goal: Goal }
 export type Aim = Goal | "warmUp"
+
+export function getFocusKey(target: FocusTarget) {
+  return "personId" in target ? target.personId : `#${target.tagId}`
+}
+
+export function isFocusedOn(focus: Focus | undefined, target: FocusTarget) {
+  return focus !== undefined && getFocusKey(focus) === getFocusKey(target)
+}
 
 export const GOAL_METRICS = {
   wealth: "W",

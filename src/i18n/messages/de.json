@@ -107,6 +107,10 @@
     "act": "Wochenplan",
     "history": "Kontaktverlauf",
     "dockLabel": "Panelposition",
+    "display": {
+      "rings": "Ringe",
+      "tags": "Tags"
+    },
     "docks": {
       "bottom": "Unten",
       "left": "Links",
@@ -118,14 +122,14 @@
     "noMatches": "Keine Treffer"
   },
   "Graph": {
-    "nodeName": "Name",
+    "name": "Name",
     "canvasLabel": "Interaktives Beziehungsnetzwerk",
     "selfBadge": "Ich",
     "connections": "Beziehungen",
     "noOutgoingConnections": "Keine Beziehungen.",
     "edgeStrength": "Stärke",
     "unknownNode": "Unbekannt",
-    "newNode": "Neue Person",
+    "newPerson": "Neue Person",
     "currentEstimates": "Aktuelle Schätzungen",
     "lastContact": "Letzter Kontakt",
     "notes": "Notizen",
@@ -145,6 +149,7 @@
     },
     "dueTitle": "Zeit, sich zu melden",
     "overdue": "{days, plural, =0 {Heute fällig} one {# Tag überfällig} other {# Tage überfällig}}",
+    "metAgo": "{days, plural, =1 {Gestern kennengelernt · nachfassen} other {Vor # Tagen kennengelernt · nachfassen}}",
     "initialNodes": {
       "me": "Ich",
       "targetA": "Kontakt A",
@@ -188,7 +193,11 @@
       "introduce": "Vorgestellt",
       "broker": "Vermittelt",
       "letGo": "Zurückgezogen"
-    }
+    },
+    "addDetail": "Telefon, E-Mail oder @Name",
+    "invalidDetail": "Das ist keine Telefonnummer, E-Mail-Adresse oder kein Benutzername.",
+    "copied": "{value} kopiert",
+    "removeDetail": "{value} entfernen"
   },
   "Errors": {
     "invalidGraphFileFormat": "Ungültiges Graph-Dateiformat",
@@ -202,6 +211,7 @@
     "imported": "Graph importiert",
     "contactsExported": "Kontakte exportiert",
     "personAdded": "Neue Person hinzugefügt",
+    "personDeleted": "„{name}“ gelöscht",
     "viewReset": "Ansicht zentriert",
     "relationshipAdded": "Beziehung hinzugefügt",
     "relationshipExists": "Diese Beziehung besteht bereits",
@@ -222,6 +232,7 @@
     "saveLayout": "Aktuelles Layout speichern",
     "save": "Speichern",
     "cancel": "Abbrechen",
+    "done": "Fertig",
     "resetView": "Ansicht zentrieren",
     "analyze": "Analysieren",
     "act": "Handeln",
@@ -234,8 +245,9 @@
     "selectTarget": "Ziel auswählen…",
     "addConnection": "Beziehung hinzufügen",
     "confirmDelete": "Bestätigen?",
-    "deleteNode": "Person löschen",
-    "backToNode": "Zurück zur Person",
+    "deletePerson": "Person löschen",
+    "more": "Weitere Aktionen",
+    "backToPerson": "Zurück zur Person",
     "backToGuide": "Zurück zur Kurzanleitung",
     "delete": "Löschen",
     "focus": "Fokus",
@@ -313,6 +325,7 @@
     "caughtUp": "Du bist mit allen auf dem Laufenden. Neue Züge erscheinen, sobald Kontakte fällig werden.",
     "weekDone": "Alle Züge sind erledigt. Eine neue Woche beginnt in {days, plural, one {# Tag} other {# Tagen}}.",
     "howDidTheyRespond": "Wie war die Reaktion?",
+    "followUp": "Nachfassen",
     "markDone": "Erledigt",
     "skip": "Diese Woche überspringen",
     "recorded": "Schritt erfasst",
@@ -377,7 +390,12 @@
     "empty": "Wähle eine Person, die du erreichen willst. Wähle sie aus und tippe auf Fokus, oder finde sie in der Suche und wähle das Fadenkreuz. Auf der Karte kannst du sie auch mit rechts anklicken oder auf einem Touchscreen gedrückt halten und Fokussieren wählen.",
     "noRoute": "Noch verbindet dich niemand, den du kennst, mit {person}. Verknüpfe die Person mit denen, die sie kennen, dann erscheint hier der wärmste Weg.",
     "reached": "Du bist mit {person} verbunden. Dein Wochenplan hält die Beziehung ab jetzt warm.",
-    "routeList": "Wege zu {person}"
+    "routeList": "Wege zu {person}",
+    "tagChoices": "Oder erreiche alle mit einem Tag",
+    "known": "{count, plural, one {# davon kennst du schon: {people}} other {# davon kennst du schon: {people}}}",
+    "tagEmpty": "Noch niemand hat den Tag {tag}. Tagge Menschen, wenn du sie kennenlernst, dann erscheinen hier Wege zu ihnen.",
+    "tagReached": "Du kennst alle mit dem Tag {tag}. Dein Wochenplan hält diese Kontakte ab jetzt warm.",
+    "tagNoRoute": "Noch verbindet dich niemand, den du kennst, mit jemandem mit dem Tag {tag}. Verknüpfe sie mit den Leuten, die sie kennen, dann erscheint hier der wärmste Weg."
   },
   "Contacts": {
     "title": "Kontakte importieren",
@@ -392,7 +410,8 @@
     "allLinked": "Alle in dieser Datei sind schon auf deiner Karte. Ihre Telefonnummern und E-Mails werden aktualisiert.",
     "confirm": "{count, plural, =0 {Daten aktualisieren} one {# Person hinzufügen} other {# Personen hinzufügen}}",
     "added": "{count, plural, one {# Person rund um dich hinzugefügt} other {# Personen rund um dich hinzugefügt}}",
-    "updated": "Kontaktdaten aktualisiert"
+    "updated": "Kontaktdaten aktualisiert",
+    "tagAdded": "Alle Hinzugefügten taggen"
   },
   "Lock": {
     "title": "CircleLens ist gesperrt",
@@ -467,5 +486,49 @@
         "confirm": "Importieren"
       }
     }
+  },
+  "Tags": {
+    "add": "Tag",
+    "search": "Tag suchen oder anlegen",
+    "create": "„{name}“ anlegen",
+    "noMatches": "Keine passenden Tags",
+    "empty": "Noch keine Tags. Tippe einen Namen, um einen anzulegen.",
+    "full": "Bis zu {limit, number} Tags pro Person",
+    "manage": "Tags bearbeiten",
+    "manageTitle": "Tags",
+    "manageDescription": "Benenne Tags um, ändere ihre Farbe oder lösche sie. Ein gelöschter Tag wird bei allen entfernt.",
+    "name": "Tag-Name",
+    "color": "Farbe",
+    "colors": {
+      "coral": "Koralle",
+      "amber": "Bernstein",
+      "lime": "Limette",
+      "teal": "Petrol",
+      "sky": "Himmelblau",
+      "indigo": "Indigo",
+      "violet": "Violett",
+      "pink": "Pink"
+    },
+    "delete": "Tag löschen",
+    "deleted": "„{name}“ gelöscht",
+    "people": "{count, plural, one {# Person} other {# Personen}}",
+    "legend": "Personen nach Tag hervorheben",
+    "move": "Legende verschieben"
+  },
+  "QuickAdd": {
+    "title": "Jemanden kennengelernt",
+    "description": "Füge Menschen hinzu, sobald du sie triffst. Wer euch vorgestellt hat und die Tags bleiben für die nächste Person ausgefüllt.",
+    "name": "Name",
+    "detail": "Kontakt",
+    "via": "Kennengelernt über",
+    "notMet": "Noch nicht getroffen, nur von der Person gehört",
+    "myself": "Niemand, ich habe die Person selbst kennengelernt",
+    "searchPeople": "Personen suchen",
+    "tags": "Tags",
+    "note": "Notiz",
+    "notePlaceholder": "Wo ihr euch getroffen habt, was die Person macht",
+    "add": "Hinzufügen",
+    "added": "Hinzugefügt: {names}",
+    "full": "Deine Karte ist voll"
   }
 }

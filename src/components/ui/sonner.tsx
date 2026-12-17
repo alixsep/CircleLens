@@ -8,7 +8,9 @@ export function Toaster(props: ComponentProps<typeof Sonner>) {
   return (
     <Sonner
       theme="dark"
-      position="bottom-right"
+      position="top-right"
+      offset={{ top: 88 }}
+      mobileOffset={{ top: 88 }}
       visibleToasts={3}
       toastOptions={{
         unstyled: true,

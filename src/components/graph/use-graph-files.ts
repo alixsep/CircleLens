@@ -60,9 +60,9 @@ export function useGraphFiles() {
   }
 
   const exportGraph = async () => {
-    const { nodeIdCounter, nodes, edges, plan, vault } = useGraphStore.getState()
-    const data = createGraphData(nodeIdCounter, nodes, edges, plan)
-    const file = await encodeText(JSON.stringify(data, null, 2), vault)
+    const state = useGraphStore.getState()
+    const data = createGraphData(state)
+    const file = await encodeText(JSON.stringify(data, null, 2), state.vault)
     download(file, GRAPH_FILE_NAME, "application/json")
     deferBackupReminder(localStorage, today)
     toast(notificationsT("exported"))

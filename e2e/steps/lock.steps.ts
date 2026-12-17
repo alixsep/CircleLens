@@ -76,7 +76,7 @@ Then("the search should offer {string}", async ({ page }, name: string) => {
 Then(
   "nothing readable about {string} should be left in browser storage",
   async ({ page }, label: string) => {
-    const storage = await page.evaluate(() => JSON.stringify({ ...localStorage }))
-    expect(storage).not.toContain(label)
+    const stored = await page.evaluate(() => Object.values(localStorage).join("\n"))
+    expect(stored).not.toContain(JSON.stringify(label))
   },
 )

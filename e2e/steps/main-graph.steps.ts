@@ -49,8 +49,8 @@ When("I start a relationship from context node {string}", async ({ page }, label
 })
 
 When("I start adding a connection from the selected node", async ({ page }) => {
-  await page.getByRole("button", { name: "Add Connection" }).click()
-  await expect(page.getByRole("button", { name: "Select Target..." })).toBeVisible()
+  await page.getByRole("button", { name: "Add connection" }).click()
+  await expect(page.getByRole("button", { name: "Select target…" })).toBeVisible()
 })
 
 When(

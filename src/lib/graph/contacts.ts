@@ -1,4 +1,5 @@
 import { contactKeys, mergeDetails } from "@/lib/contacts"
+import { orbit } from "@/lib/graph/placement"
 import { fold } from "@/lib/graph/search"
 import {
   createEdge,
@@ -7,17 +8,14 @@ import {
   ME_NODE_ID,
   NODE_NOTE_LENGTH,
 } from "@/lib/graph/structure"
+import { orNothing } from "@/lib/utils"
 
 import type { ContactCard } from "@/lib/contacts"
-import type { GraphEdge, GraphNode, GraphRuntimeNode } from "@/lib/graph/structure"
+import type { Point } from "@/lib/graph/canvas/camera"
+import type { GraphNode, GraphRuntimeNode, Network } from "@/lib/graph/structure"
 
 export type ContactMatch = { card: ContactCard; personId?: string }
 
-type Network = { nodeIdCounter: number; nodes: GraphRuntimeNode[]; edges: GraphEdge[] }
-
-const orNothing = (values: string[]) => (values.length ? values : undefined)
-
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 const PLACEMENT_SPACING = 90
 
 export function getImportCapacity(nodes: GraphNode[]) {
@@ -46,16 +44,12 @@ export function matchContacts(people: GraphNode[], cards: ContactCard[]): Contac
   })
 }
 
-function placeAround(center: { x: number; y: number }, nodes: GraphRuntimeNode[]) {
+function placeAround(center: Point, nodes: GraphRuntimeNode[]) {
   const reach = Math.max(0, ...nodes.map(({ x, y }) => Math.hypot(x - center.x, y - center.y)))
   const start = reach + PLACEMENT_SPACING
 
-  return (index: number) => {
-    const radius = Math.sqrt(start ** 2 + index * PLACEMENT_SPACING ** 2)
-    const angle = index * GOLDEN_ANGLE
-
-    return { x: center.x + radius * Math.cos(angle), y: center.y + radius * Math.sin(angle) }
-  }
+  return (index: number) =>
+    orbit(center, Math.sqrt(start ** 2 + index * PLACEMENT_SPACING ** 2), index)
 }
 
 function fillDetails(node: GraphRuntimeNode, cards: ContactCard[]) {
@@ -69,9 +63,10 @@ function fillDetails(node: GraphRuntimeNode, cards: ContactCard[]) {
 }
 
 export function addContacts(
-  { nodeIdCounter, nodes, edges }: Network,
+  { nodeIdCounter, nodes, edges }: Pick<Network, "nodeIdCounter" | "nodes" | "edges">,
   matches: ContactMatch[],
   chosen: ContactCard[],
+  tagIds: string[] = [],
 ) {
   const updated = nodes.map((node) =>
     fillDetails(
@@ -93,6 +88,7 @@ export function addContacts(
     note: note?.slice(0, NODE_NOTE_LENGTH),
     phones: orNothing(phones),
     emails: orNothing(emails),
+    tags: orNothing(tagIds),
     ...place(index),
     vx: 0,
     vy: 0,

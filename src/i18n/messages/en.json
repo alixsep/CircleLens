@@ -107,6 +107,10 @@
     "act": "Weekly Plan",
     "history": "Contact History",
     "dockLabel": "Panel position",
+    "display": {
+      "rings": "Rings",
+      "tags": "Tags"
+    },
     "docks": {
       "bottom": "Bottom",
       "left": "Left",
@@ -118,14 +122,14 @@
     "noMatches": "No one matches"
   },
   "Graph": {
-    "nodeName": "Node Name",
+    "name": "Name",
     "canvasLabel": "Interactive relationship network",
     "selfBadge": "Me",
     "connections": "Connections",
     "noOutgoingConnections": "No connections.",
     "edgeStrength": "Strength",
     "unknownNode": "Unknown",
-    "newNode": "New Node",
+    "newPerson": "New person",
     "currentEstimates": "Current estimates",
     "lastContact": "Last contact",
     "notes": "Notes",
@@ -145,6 +149,7 @@
     },
     "dueTitle": "Due for a check-in",
     "overdue": "{days, plural, =0 {Due today} one {# day overdue} other {# days overdue}}",
+    "metAgo": "{days, plural, =1 {Met yesterday · follow up} other {Met # days ago · follow up}}",
     "initialNodes": {
       "me": "Me",
       "targetA": "Target A",
@@ -188,7 +193,11 @@
       "introduce": "Introduced",
       "broker": "Brokered",
       "letGo": "Stepped back"
-    }
+    },
+    "addDetail": "Phone, email or @handle",
+    "invalidDetail": "That isn't a phone number, email or handle.",
+    "copied": "Copied {value}",
+    "removeDetail": "Remove {value}"
   },
   "Errors": {
     "invalidGraphFileFormat": "Invalid graph file format",
@@ -202,6 +211,7 @@
     "imported": "Graph imported",
     "contactsExported": "Contacts exported",
     "personAdded": "New person added",
+    "personDeleted": "Deleted “{name}”",
     "viewReset": "View centered",
     "relationshipAdded": "Relationship added",
     "relationshipExists": "That relationship already exists",
@@ -222,6 +232,7 @@
     "saveLayout": "Save current layout",
     "save": "Save",
     "cancel": "Cancel",
+    "done": "Done",
     "resetView": "Center view",
     "analyze": "Analyze",
     "act": "Act",
@@ -231,11 +242,12 @@
     "inspectPerson": "Inspect {person}",
     "addRelationshipFrom": "Add relationship from {person}",
     "inspectRelationship": "Inspect relationship",
-    "selectTarget": "Select Target...",
-    "addConnection": "Add Connection",
+    "selectTarget": "Select target…",
+    "addConnection": "Add connection",
     "confirmDelete": "Are you sure?",
-    "deleteNode": "Delete Node",
-    "backToNode": "Back to Node",
+    "deletePerson": "Delete person",
+    "more": "More actions",
+    "backToPerson": "Back to person",
     "backToGuide": "Back to Quick Guide",
     "delete": "Delete",
     "focus": "Focus",
@@ -313,6 +325,7 @@
     "caughtUp": "You're caught up with everyone. New moves appear as ties come due.",
     "weekDone": "Every move is done. A new week starts in {days, plural, one {# day} other {# days}}.",
     "howDidTheyRespond": "How did they respond?",
+    "followUp": "Follow up",
     "markDone": "Done",
     "skip": "Skip this week",
     "recorded": "Move recorded",
@@ -377,7 +390,12 @@
     "empty": "Pick one person you want to reach. Select them and press Focus, or find them in search and pick the crosshair. On the map you can also right-click them, or press and hold on a touch screen, and choose Focus on.",
     "noRoute": "Nobody you know connects you to {person} yet. Link them to whoever knows them, and the warmest way in shows up here.",
     "reached": "You're connected to {person}. Your weekly plan keeps the tie warm from here.",
-    "routeList": "Routes to {person}"
+    "routeList": "Routes to {person}",
+    "tagChoices": "Or reach anyone with a tag",
+    "known": "{count, plural, one {You already know # of them: {people}} other {You already know # of them: {people}}}",
+    "tagEmpty": "Nobody is tagged {tag} yet. Tag people as you meet them, and routes to them show up here.",
+    "tagReached": "You know everyone tagged {tag}. Your weekly plan keeps those ties warm from here.",
+    "tagNoRoute": "Nobody you know connects you to anyone tagged {tag} yet. Link them to whoever knows them, and the warmest way in shows up here."
   },
   "Contacts": {
     "title": "Import contacts",
@@ -392,7 +410,8 @@
     "allLinked": "Everyone in this file is already on your map. Their phone numbers and emails will be updated.",
     "confirm": "{count, plural, =0 {Update details} one {Add # person} other {Add # people}}",
     "added": "{count, plural, one {Added # person around you} other {Added # people around you}}",
-    "updated": "Contact details updated"
+    "updated": "Contact details updated",
+    "tagAdded": "Tag everyone added"
   },
   "Lock": {
     "title": "CircleLens is locked",
@@ -467,5 +486,49 @@
         "confirm": "Import"
       }
     }
+  },
+  "Tags": {
+    "add": "Tag",
+    "search": "Find or create a tag",
+    "create": "Create “{name}”",
+    "noMatches": "No tags match",
+    "empty": "No tags yet. Type a name to create one.",
+    "full": "Up to {limit, number} tags per person",
+    "manage": "Edit tags",
+    "manageTitle": "Tags",
+    "manageDescription": "Rename, recolor or delete tags. Deleting a tag takes it off everyone.",
+    "name": "Tag name",
+    "color": "Color",
+    "colors": {
+      "coral": "Coral",
+      "amber": "Amber",
+      "lime": "Lime",
+      "teal": "Teal",
+      "sky": "Sky",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "pink": "Pink"
+    },
+    "delete": "Delete tag",
+    "deleted": "Deleted “{name}”",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "legend": "Highlight people by tag",
+    "move": "Move legend"
+  },
+  "QuickAdd": {
+    "title": "Met someone",
+    "description": "Add people as you meet them. Who introduced you and the tags stay filled in for the next person.",
+    "name": "Name",
+    "detail": "Contact",
+    "via": "Met through",
+    "notMet": "Haven't met them yet, only heard of them",
+    "myself": "No one, I met them myself",
+    "searchPeople": "Search people",
+    "tags": "Tags",
+    "note": "Note",
+    "notePlaceholder": "Where you met, what they do",
+    "add": "Add",
+    "added": "Added {names}",
+    "full": "Your map is full"
   }
 }

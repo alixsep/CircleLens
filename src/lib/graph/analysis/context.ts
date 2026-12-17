@@ -134,18 +134,18 @@ function getStepReach(fromId: string, { nodeId, edge }: Step) {
 }
 
 type RouteSearch = {
-  from?: string
+  from?: readonly string[]
   stopAt?: ReadonlySet<string>
   weigh?: (nodeId: string) => number
 }
 
 export function getWarmestRoutes(
   adjacency: Adjacency,
-  { from = ME_NODE_ID, stopAt = new Set(), weigh = () => 1 }: RouteSearch = {},
+  { from = [ME_NODE_ID], stopAt = new Set(), weigh = () => 1 }: RouteSearch = {},
 ) {
   const reach = new Map<string, number>()
   const previousStep = new Map<string, Step>()
-  const pending = new Map([[from, 1]])
+  const pending = new Map(from.map((id) => [id, weigh(id)]))
 
   while (pending.size > 0) {
     const [current, currentReach] = [...pending].reduce((best, entry) =>

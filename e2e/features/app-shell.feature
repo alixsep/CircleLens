@@ -42,6 +42,14 @@ Feature: App shell and localization
     And I open network analysis
     Then the inspector should be docked on the "left"
 
+  Scenario: User hides the rings and keeps that view after a reload
+    Given I start with a fresh browser graph
+    When I open the English workspace
+    And I toggle "Rings" in the top bar
+    And I reload the English workspace
+    Then "Rings" should be off in the top bar
+    And "Tags" should be on in the top bar
+
   Scenario: Phones keep the inspector at the bottom even with a saved side dock
     Given I start with a fresh browser graph
     And I prefer the inspector docked on the "right"

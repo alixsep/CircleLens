@@ -14,7 +14,7 @@ Feature: Main graph canvas
     Given I start with a fresh browser graph
     When I open the English workspace
     And I add a person from the canvas context menu
-    Then I should inspect node "New Node"
+    Then I should inspect node "New person"
 
   Scenario: Double-clicking the canvas clears the current selection
     Given I open the English workspace with a saved graph named "Mina"

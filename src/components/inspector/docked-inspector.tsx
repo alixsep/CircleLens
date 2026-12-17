@@ -16,6 +16,7 @@ import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import { EdgeEditor } from "./edge-editor"
 import { NodeEditor } from "./node-editor"
+import { PersonMenu } from "./person-menu"
 
 import type { InspectorDock, InspectorView } from "@/store/use-workspace-store"
 import type { ReactNode } from "react"
@@ -55,6 +56,7 @@ export function DockedInspector() {
   const selection = node ? `node:${node.id}` : edge ? `edge:${edge.id}` : null
   const panelView = view === "selection" ? null : view
   const hasBackButton = panelView !== null || edge !== undefined
+  const menuPerson = isExpanded && !panelView ? node : undefined
 
   useEffect(() => {
     if (view === "selection" && selection && selection !== previous.current.selection) {
@@ -96,11 +98,11 @@ export function DockedInspector() {
           (isExpanded ? "inspector:max-h-[calc(100dvh-3.75rem)]" : "inspector:max-h-12"),
       )}
     >
-      <div className="flex h-12 shrink-0 items-stretch">
+      <div className="relative flex h-12 shrink-0 items-stretch">
         {hasBackButton && (
           <button
             type="button"
-            aria-label={actionsT(panelView ? "backToGuide" : "backToNode")}
+            aria-label={actionsT(panelView ? "backToGuide" : "backToPerson")}
             className={cn(
               BAR_BUTTON_CLASS_NAME,
               "w-12 shrink-0 justify-center rounded-tl-2xl rtl:rounded-tl-none rtl:rounded-tr-2xl",
@@ -122,7 +124,12 @@ export function DockedInspector() {
           )}
           onClick={() => setExpanded(!isExpanded)}
         >
-          <h2 className="text-text-main text-app-sm min-w-0 truncate font-semibold tracking-widest uppercase">
+          <h2
+            className={cn(
+              "text-text-main text-app-sm min-w-0 truncate font-semibold tracking-widest uppercase",
+              menuPerson && "pe-10",
+            )}
+          >
             {title}
           </h2>
           <span className="flex w-12 items-center justify-center">
@@ -134,6 +141,11 @@ export function DockedInspector() {
             />
           </span>
         </button>
+        {menuPerson && (
+          <div className="absolute inset-y-0 end-12 flex items-center">
+            <PersonMenu person={menuPerson} />
+          </div>
+        )}
       </div>
 
       <div

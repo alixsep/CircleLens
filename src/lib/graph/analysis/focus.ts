@@ -2,20 +2,27 @@ import { ME_NODE_ID } from "@/lib/graph/structure"
 
 import { getGoalScore, getReachThrough, getWarmestRoutes, rankBy } from "./context"
 import { isEngaged } from "./strategy"
-import { ANALYSIS_THRESHOLDS, getMovePeople, GOALS, ROUTE_LIMIT } from "./types"
+import { ANALYSIS_THRESHOLDS, getFocusKey, getMovePeople, GOALS, ROUTE_LIMIT } from "./types"
 
 import type { AnalysisContext, Tie } from "./context"
-import type { Aim, Focus, Goal, PlannedMove } from "./types"
+import type { Aim, Focus, FocusTarget, Goal, PlannedMove } from "./types"
 import type { GraphNode } from "@/lib/graph/structure"
 
 type Route = { nodeIds: string[]; edgeIds: string[]; next: PlannedMove }
 
 const routeCache = new WeakMap<AnalysisContext, Map<string, Route[]>>()
 
-export function getStrongestGoal(person: GraphNode): Goal {
-  return GOALS.reduce((best, goal) =>
-    getGoalScore(person, goal) > getGoalScore(person, best) ? goal : best,
-  )
+export function getFocusTargets(people: GraphNode[], target: FocusTarget) {
+  return "personId" in target
+    ? people.filter((person) => person.id === target.personId)
+    : people.filter((person) => person.tags?.includes(target.tagId))
+}
+
+export function getStrongestGoal(people: GraphNode[]): Goal {
+  const strength = (goal: Goal) =>
+    people.reduce((sum, person) => sum + getGoalScore(person, goal), 0)
+
+  return GOALS.reduce((best, goal) => (strength(goal) > strength(best) ? goal : best))
 }
 
 function getNextMove(tie: Tie, nextId: string): PlannedMove {
@@ -33,10 +40,10 @@ function getStanding(person: GraphNode | undefined, goal: Goal) {
   return 1 - standing + standing * (person ? getGoalScore(person, goal) : 0)
 }
 
-function findNextRoute(context: AnalysisContext, { personId, goal }: Focus, used: Set<string>) {
+function findNextRoute(context: AnalysisContext, targets: string[], goal: Goal, used: Set<string>) {
   const { ties, tieByPersonId, nodeById } = context
   const toward = getWarmestRoutes(context.adjacency, {
-    from: personId,
+    from: targets,
     stopAt: new Set(tieByPersonId.keys()),
     weigh: (id) =>
       getStanding(nodeById.get(id), goal) * (used.has(id) ? ANALYSIS_THRESHOLDS.overlap : 1),
@@ -71,17 +78,18 @@ function findNextRoute(context: AnalysisContext, { personId, goal }: Focus, used
 }
 
 function searchRoutes(context: AnalysisContext, focus: Focus) {
-  if (context.tieByPersonId.has(focus.personId)) return []
-
+  const targets = getFocusTargets(context.people, focus)
+    .filter((person) => !context.tieByPersonId.has(person.id))
+    .map((person) => person.id)
   const used = new Set<string>()
   const routes: Route[] = []
 
-  while (routes.length < ROUTE_LIMIT) {
-    const route = findNextRoute(context, focus, used)
+  while (targets.length > 0 && routes.length < ROUTE_LIMIT) {
+    const route = findNextRoute(context, targets, focus.goal, used)
     if (!route) break
 
     routes.push(route)
-    route.nodeIds.slice(1, -1).forEach((id) => used.add(id))
+    route.nodeIds.slice(1).forEach((id) => used.add(id))
   }
 
   return routes
@@ -89,7 +97,7 @@ function searchRoutes(context: AnalysisContext, focus: Focus) {
 
 export function findRoutes(context: AnalysisContext, focus: Focus): Route[] {
   const cached = routeCache.get(context) ?? new Map<string, Route[]>()
-  const key = `${focus.personId}:${focus.goal}`
+  const key = `${getFocusKey(focus)}:${focus.goal}`
   const routes = cached.get(key) ?? searchRoutes(context, focus)
 
   routeCache.set(context, cached.set(key, routes))
@@ -102,9 +110,10 @@ function isSameMove(first: PlannedMove, second: PlannedMove) {
   )
 }
 
-export function getAim(move: PlannedMove, context: AnalysisContext, focus: Focus): Aim | undefined {
-  const aimed = findRoutes(context, focus).some(({ next }) => isSameMove(next, move))
-  if (!aimed) return undefined
+export function getAim(move: PlannedMove, context: AnalysisContext, focus: Focus) {
+  const route = findRoutes(context, focus).find(({ next }) => isSameMove(next, move))
+  if (!route) return undefined
 
-  return move.kind === "introduce" ? focus.goal : "warmUp"
+  const aim: Aim = move.kind === "introduce" ? focus.goal : "warmUp"
+  return { aim, towardId: route.nodeIds.at(-1)! }
 }

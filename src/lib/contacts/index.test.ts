@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { decodeContactFile, parseContacts, toVCards } from "@/lib/contacts"
+import {
+  decodeContactFile,
+  describeHandle,
+  mergeDetails,
+  parseContacts,
+  readDetail,
+  toVCards,
+} from "@/lib/contacts"
 
 const lines = (...rows: string[]) => rows.join("\r\n")
 const cardsIn = async (text: string) => (await parseContacts(text)).cards
@@ -141,5 +148,45 @@ describe("decodeContactFile", () => {
 
     expect(decodeContactFile(windows1256, "windows-1256")).toBe("Name\r\nعلي رضايي\r\n")
     expect(decodeContactFile(windows1252, "windows-1252")).toBe("Name\r\nJürgen Müller\r\n")
+  })
+})
+
+describe("readDetail", () => {
+  it("tells phones, emails and handles apart, and reads handles from profile links", () => {
+    expect(readDetail(" +98 912 345 6789 ")).toEqual({ kind: "phones", value: "+98 912 345 6789" })
+    expect(readDetail("sara@example.com")).toEqual({ kind: "emails", value: "sara@example.com" })
+    expect(readDetail("@dj.sina")).toEqual({ kind: "handles", value: "@dj.sina" })
+    expect(readDetail("sina_beats")).toEqual({ kind: "handles", value: "@sina_beats" })
+    expect(readDetail("https://www.instagram.com/dj.sina/?hl=en")).toEqual({
+      kind: "handles",
+      value: "instagram.com/dj.sina",
+    })
+    expect(readDetail("telegram.me/@SinaBeats")).toEqual({
+      kind: "handles",
+      value: "t.me/SinaBeats",
+    })
+    expect(readDetail("youtube.com/sina")).toBeNull()
+    expect(readDetail("not a handle!")).toBeNull()
+    expect(readDetail("12")).toBeNull()
+  })
+
+  it("treats the same handle in any case as one", () => {
+    expect(mergeDetails(["@Dj.Sina"], ["@dj.sina", "@other"])).toEqual(["@Dj.Sina", "@other"])
+    expect(mergeDetails(["x.com/Sina"], ["x.com/sina", "instagram.com/sina"])).toEqual([
+      "x.com/Sina",
+      "instagram.com/sina",
+    ])
+  })
+})
+
+describe("describeHandle", () => {
+  it("names the platform and links to the profile", () => {
+    expect(describeHandle("soundcloud.com/dj-sina")).toEqual({
+      name: "@dj-sina",
+      platform: "SoundCloud",
+      href: "https://soundcloud.com/dj-sina",
+    })
+    expect(describeHandle("tiktok.com/sina")).toMatchObject({ href: "https://tiktok.com/@sina" })
+    expect(describeHandle("@sina")).toEqual({ name: "@sina", platform: null, href: null })
   })
 })

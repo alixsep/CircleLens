@@ -107,6 +107,10 @@
     "act": "Plan semanal",
     "history": "Historial de contactos",
     "dockLabel": "Posición del panel",
+    "display": {
+      "rings": "Anillos",
+      "tags": "Etiquetas"
+    },
     "docks": {
       "bottom": "Abajo",
       "left": "Izquierda",
@@ -118,14 +122,14 @@
     "noMatches": "Nadie coincide"
   },
   "Graph": {
-    "nodeName": "Nombre",
+    "name": "Nombre",
     "canvasLabel": "Red interactiva de relaciones",
     "selfBadge": "Yo",
     "connections": "Relaciones",
     "noOutgoingConnections": "Sin relaciones.",
     "edgeStrength": "Fuerza",
     "unknownNode": "Desconocido",
-    "newNode": "Nueva persona",
+    "newPerson": "Nueva persona",
     "currentEstimates": "Estimaciones actuales",
     "lastContact": "Último contacto",
     "notes": "Notas",
@@ -145,6 +149,7 @@
     },
     "dueTitle": "Toca escribirles",
     "overdue": "{days, plural, =0 {Toca hoy} one {# día de retraso} other {# días de retraso}}",
+    "metAgo": "{days, plural, =1 {Os conocisteis ayer · haz seguimiento} other {Os conocisteis hace # días · haz seguimiento}}",
     "initialNodes": {
       "me": "Yo",
       "targetA": "Contacto A",
@@ -188,7 +193,11 @@
       "introduce": "Presentado",
       "broker": "Conectó a dos",
       "letGo": "Se alejó"
-    }
+    },
+    "addDetail": "Teléfono, correo o @usuario",
+    "invalidDetail": "Eso no es un teléfono, un correo ni un usuario.",
+    "copied": "{value} copiado",
+    "removeDetail": "Quitar {value}"
   },
   "Errors": {
     "invalidGraphFileFormat": "Formato de archivo de grafo no válido",
@@ -202,6 +211,7 @@
     "imported": "Grafo importado",
     "contactsExported": "Contactos exportados",
     "personAdded": "Nueva persona añadida",
+    "personDeleted": "«{name}» eliminada",
     "viewReset": "Vista centrada",
     "relationshipAdded": "Relación añadida",
     "relationshipExists": "Esa relación ya existe",
@@ -222,6 +232,7 @@
     "saveLayout": "Guardar disposición",
     "save": "Guardar",
     "cancel": "Cancelar",
+    "done": "Listo",
     "resetView": "Centrar vista",
     "analyze": "Analizar",
     "act": "Actuar",
@@ -234,8 +245,9 @@
     "selectTarget": "Selecciona el destino…",
     "addConnection": "Añadir relación",
     "confirmDelete": "¿Confirmar?",
-    "deleteNode": "Eliminar persona",
-    "backToNode": "Volver a la persona",
+    "deletePerson": "Eliminar persona",
+    "more": "Más acciones",
+    "backToPerson": "Volver a la persona",
     "backToGuide": "Volver a la guía rápida",
     "delete": "Eliminar",
     "focus": "Enfocar",
@@ -313,6 +325,7 @@
     "caughtUp": "Estás al día con todos. Aparecerán nuevas jugadas cuando toque retomar algún contacto.",
     "weekDone": "Todas las jugadas están hechas. Una nueva semana empieza en {days, plural, one {# día} other {# días}}.",
     "howDidTheyRespond": "¿Cómo fue la respuesta?",
+    "followUp": "Seguimiento",
     "markDone": "Hecho",
     "skip": "Saltar esta semana",
     "recorded": "Paso registrado",
@@ -377,7 +390,12 @@
     "empty": "Elige a una persona a la que quieras llegar. Selecciónala y pulsa Enfocar, o encuéntrala en la búsqueda y elige la mira. En el mapa también puedes hacer clic derecho sobre ella, o mantener pulsado en una pantalla táctil, y elegir Enfocarse en.",
     "noRoute": "Nadie que conoces te conecta todavía con {person}. Vincúlala con quien la conozca y aquí aparecerá el camino más cálido.",
     "reached": "Ya estás conectado con {person}. Tu plan semanal mantiene el lazo cálido a partir de ahora.",
-    "routeList": "Caminos hacia {person}"
+    "routeList": "Caminos hacia {person}",
+    "tagChoices": "O llega a cualquiera con una etiqueta",
+    "known": "{count, plural, one {Ya conoces a #: {people}} other {Ya conoces a #: {people}}}",
+    "tagEmpty": "Nadie tiene todavía la etiqueta {tag}. Etiqueta a la gente cuando la conozcas y aquí aparecerán los caminos hacia ella.",
+    "tagReached": "Conoces a todos los que tienen la etiqueta {tag}. Tu plan semanal mantiene esos vínculos a partir de aquí.",
+    "tagNoRoute": "Nadie que conozcas te conecta todavía con alguien etiquetado {tag}. Vincúlalos con quien los conozca y aquí aparecerá el camino más cercano."
   },
   "Contacts": {
     "title": "Importar contactos",
@@ -392,7 +410,8 @@
     "allLinked": "Todas las personas de este archivo ya están en tu mapa. Sus teléfonos y correos se actualizarán.",
     "confirm": "{count, plural, =0 {Actualizar datos} one {Añadir # persona} other {Añadir # personas}}",
     "added": "{count, plural, one {# persona añadida a tu alrededor} other {# personas añadidas a tu alrededor}}",
-    "updated": "Datos de contacto actualizados"
+    "updated": "Datos de contacto actualizados",
+    "tagAdded": "Etiquetar a todos los añadidos"
   },
   "Lock": {
     "title": "CircleLens está bloqueado",
@@ -467,5 +486,49 @@
         "confirm": "Importar"
       }
     }
+  },
+  "Tags": {
+    "add": "Etiqueta",
+    "search": "Busca o crea una etiqueta",
+    "create": "Crear «{name}»",
+    "noMatches": "Ninguna etiqueta coincide",
+    "empty": "Aún no hay etiquetas. Escribe un nombre para crear una.",
+    "full": "Hasta {limit, number} etiquetas por persona",
+    "manage": "Editar etiquetas",
+    "manageTitle": "Etiquetas",
+    "manageDescription": "Cambia el nombre o el color de tus etiquetas, o elimínalas. Eliminar una etiqueta se la quita a todos.",
+    "name": "Nombre de la etiqueta",
+    "color": "Color",
+    "colors": {
+      "coral": "Coral",
+      "amber": "Ámbar",
+      "lime": "Lima",
+      "teal": "Verde azulado",
+      "sky": "Celeste",
+      "indigo": "Índigo",
+      "violet": "Violeta",
+      "pink": "Rosa"
+    },
+    "delete": "Eliminar etiqueta",
+    "deleted": "«{name}» eliminada",
+    "people": "{count, plural, one {# persona} other {# personas}}",
+    "legend": "Resaltar personas por etiqueta",
+    "move": "Mover la leyenda"
+  },
+  "QuickAdd": {
+    "title": "Conocí a alguien",
+    "description": "Añade a las personas en cuanto las conozcas. Quién os presentó y las etiquetas se quedan rellenados para la siguiente.",
+    "name": "Nombre",
+    "detail": "Contacto",
+    "via": "Conocido a través de",
+    "notMet": "Aún no lo conozco, solo he oído hablar de él",
+    "myself": "Nadie, lo conocí yo",
+    "searchPeople": "Buscar personas",
+    "tags": "Etiquetas",
+    "note": "Nota",
+    "notePlaceholder": "Dónde os conocisteis, a qué se dedica",
+    "add": "Añadir",
+    "added": "Añadido: {names}",
+    "full": "Tu mapa está lleno"
   }
 }

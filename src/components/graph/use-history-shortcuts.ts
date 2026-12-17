@@ -2,9 +2,8 @@
 
 import { useEffect } from "react"
 
+import { isTypingIn } from "@/lib/keyboard"
 import { useGraphStore } from "@/store/use-graph-store"
-
-const TEXT_ENTRY_SELECTOR = "input:not([type=range]), textarea, [contenteditable=true]"
 
 export function getHistoryShortcuts() {
   return /Mac|iPhone|iPad/.test(navigator.userAgent)
@@ -16,8 +15,13 @@ export function useHistoryShortcuts() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase()
-      const isEditing = event.target instanceof Element && event.target.closest(TEXT_ENTRY_SELECTOR)
-      if (!(event.metaKey || event.ctrlKey) || isEditing || (key !== "z" && key !== "y")) return
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        isTypingIn(event.target) ||
+        (key !== "z" && key !== "y")
+      ) {
+        return
+      }
 
       event.preventDefault()
       const { undo, redo } = useGraphStore.getState()

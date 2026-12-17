@@ -8,25 +8,82 @@ export { toVCards } from "./vcard"
 export type ContactCard = { name: string; phones: string[]; emails: string[]; note?: string }
 export type RawCard = { name: string; phones: string[]; emails: string[]; note: string }
 
-export const CONTACT_LIMITS = { details: 8, phone: 40, email: 254 } as const
+export const CONTACT_LIMITS = { details: 8, phone: 40, email: 254, handle: 64 } as const
 
+export type DetailKind = "phones" | "emails" | "handles"
+type Details = Partial<Record<DetailKind, string[]>>
+type Detail = { kind: DetailKind; value: string }
+
+const DETAIL_LENGTHS: Record<DetailKind, number> = {
+  phones: CONTACT_LIMITS.phone,
+  emails: CONTACT_LIMITS.email,
+  handles: CONTACT_LIMITS.handle,
+}
 const MIN_PHONE_DIGITS = 7
+const HANDLE = /^@[\p{L}\p{N}._-]+$/u
+const HANDLE_LINK = /^(?:https?:\/\/)?(?:www\.|m\.)?([a-z.]+)\/@?([\p{L}\p{N}._-]+)\/?(?:\?.*)?$/iu
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PHONE = /^\+?[\d\s().-]+$/
+
+const HANDLE_SITES = {
+  "instagram.com": "Instagram",
+  "soundcloud.com": "SoundCloud",
+  "t.me": "Telegram",
+  "tiktok.com": "TikTok",
+  "x.com": "X",
+} as const
+const SITE_ALIASES: Partial<Record<string, keyof typeof HANDLE_SITES>> = {
+  "telegram.me": "t.me",
+  "twitter.com": "x.com",
+}
+
+function readHandleLink(value: string) {
+  const [, host = "", name = ""] = HANDLE_LINK.exec(value) ?? []
+  const site = SITE_ALIASES[host.toLowerCase()] ?? host.toLowerCase()
+
+  return site in HANDLE_SITES ? { site: site as keyof typeof HANDLE_SITES, name } : null
+}
+
+export function describeHandle(value: string) {
+  const link = readHandleLink(value)
+  if (!link) return { name: value, platform: null, href: null }
+
+  const path = link.site === "tiktok.com" ? `@${link.name}` : link.name
+  return {
+    name: `@${link.name}`,
+    platform: HANDLE_SITES[link.site],
+    href: `https://${link.site}/${path}`,
+  }
+}
 
 function detailKey(value: string) {
+  const link = readHandleLink(value)
+  if (link) return `handle:${link.site}/${link.name.toLowerCase()}`
+  if (HANDLE.test(value)) return `handle:${value.slice(1).toLowerCase()}`
   if (value.includes("@")) return `email:${value.toLowerCase()}`
 
   const digits = value.replace(/\D/g, "")
   return digits.length >= MIN_PHONE_DIGITS ? `tel:${digits}` : null
 }
 
-export function contactKeys({
-  phones = [],
-  emails = [],
-}: {
-  phones?: string[]
-  emails?: string[]
-}) {
-  return [...phones, ...emails].flatMap((value) => detailKey(value) ?? [])
+export function contactKeys({ phones = [], emails = [], handles = [] }: Details) {
+  return [...phones, ...emails, ...handles].flatMap((value) => detailKey(value) ?? [])
+}
+
+function classifyDetail(value: string): Detail | null {
+  if (EMAIL.test(value)) return { kind: "emails", value }
+  if (PHONE.test(value)) return detailKey(value) ? { kind: "phones", value } : null
+
+  const link = readHandleLink(value)
+  if (link) return { kind: "handles", value: `${link.site}/${link.name}` }
+
+  const handle = `@${value.replace(/^@/, "")}`
+  return HANDLE.test(handle) ? { kind: "handles", value: handle } : null
+}
+
+export function readDetail(input: string) {
+  const detail = classifyDetail(input.trim())
+  return detail && detail.value.length <= DETAIL_LENGTHS[detail.kind] ? detail : null
 }
 
 export function mergeDetails(current: string[] = [], added: string[]) {

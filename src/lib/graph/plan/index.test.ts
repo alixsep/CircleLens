@@ -8,6 +8,7 @@ import {
   forgetPerson,
   getCapitalTrend,
   getDuePeople,
+  getFollowUps,
   getStreak,
   logContact,
   replanWeek,
@@ -340,6 +341,38 @@ describe("getDuePeople", () => {
       ["n2", 5],
       ["n5", 0],
     ])
+  })
+})
+
+describe("getFollowUps", () => {
+  it("asks for a follow-up the day after meeting, for a week, longest waiting first", () => {
+    const people = [
+      node("n2", "Ana", { followUp: START }),
+      node("n3", "Ben", { followUp: addDays(START, -3) }),
+      node("n4", "Cy", { followUp: addDays(START, 1) }),
+      node("n5", "Dee", { followUp: addDays(START, -7) }),
+    ]
+
+    expect(
+      getFollowUps(people, START).map(({ person, metDaysAgo }) => [person.id, metDaysAgo]),
+    ).toEqual([
+      ["n3", 4],
+      ["n2", 1],
+    ])
+  })
+
+  it("is settled by any contact you log with them", () => {
+    const { nodes } = logContact(
+      createInitialPlan(),
+      [node("n2", "Ana", { followUp: START })],
+      "n2",
+      {
+        date: addDays(START, -1),
+        outcome: "warm",
+      },
+    )
+
+    expect(getFollowUps(nodes, START)).toEqual([])
   })
 })
 

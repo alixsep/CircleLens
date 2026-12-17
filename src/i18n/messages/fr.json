@@ -107,6 +107,10 @@
     "act": "Plan de la semaine",
     "history": "Historique des contacts",
     "dockLabel": "Position du panneau",
+    "display": {
+      "rings": "Anneaux",
+      "tags": "Étiquettes"
+    },
     "docks": {
       "bottom": "En bas",
       "left": "À gauche",
@@ -118,14 +122,14 @@
     "noMatches": "Aucun résultat"
   },
   "Graph": {
-    "nodeName": "Nom",
+    "name": "Nom",
     "canvasLabel": "Réseau relationnel interactif",
     "selfBadge": "Moi",
     "connections": "Relations",
     "noOutgoingConnections": "Aucune relation.",
     "edgeStrength": "Force",
     "unknownNode": "Inconnu",
-    "newNode": "Nouvelle personne",
+    "newPerson": "Nouvelle personne",
     "currentEstimates": "Estimations actuelles",
     "lastContact": "Dernier contact",
     "notes": "Notes",
@@ -145,6 +149,7 @@
     },
     "dueTitle": "À recontacter",
     "overdue": "{days, plural, =0 {À faire aujourd’hui} one {# jour de retard} other {# jours de retard}}",
+    "metAgo": "{days, plural, =1 {Rencontré hier · à relancer} other {Rencontré il y a # jours · à relancer}}",
     "initialNodes": {
       "me": "Moi",
       "targetA": "Contact A",
@@ -188,7 +193,11 @@
       "introduce": "Présenté",
       "broker": "Mis en relation",
       "letGo": "Pris du recul"
-    }
+    },
+    "addDetail": "Téléphone, e-mail ou @identifiant",
+    "invalidDetail": "Ce n'est ni un numéro de téléphone, ni un e-mail, ni un identifiant.",
+    "copied": "{value} copié",
+    "removeDetail": "Retirer {value}"
   },
   "Errors": {
     "invalidGraphFileFormat": "Format de fichier de graphe invalide",
@@ -202,6 +211,7 @@
     "imported": "Graphe importé",
     "contactsExported": "Contacts exportés",
     "personAdded": "Nouvelle personne ajoutée",
+    "personDeleted": "« {name} » supprimée",
     "viewReset": "Vue recentrée",
     "relationshipAdded": "Relation ajoutée",
     "relationshipExists": "Cette relation existe déjà",
@@ -222,6 +232,7 @@
     "saveLayout": "Enregistrer la disposition",
     "save": "Enregistrer",
     "cancel": "Annuler",
+    "done": "Terminé",
     "resetView": "Recentrer",
     "analyze": "Analyser",
     "act": "Agir",
@@ -234,8 +245,9 @@
     "selectTarget": "Sélectionnez la cible…",
     "addConnection": "Ajouter une relation",
     "confirmDelete": "Confirmer ?",
-    "deleteNode": "Supprimer la personne",
-    "backToNode": "Retour à la personne",
+    "deletePerson": "Supprimer la personne",
+    "more": "Plus d’actions",
+    "backToPerson": "Retour à la personne",
     "backToGuide": "Retour au guide rapide",
     "delete": "Supprimer",
     "focus": "Focus",
@@ -313,6 +325,7 @@
     "caughtUp": "Vous êtes à jour avec tout le monde. De nouvelles actions apparaîtront quand un lien sera à entretenir.",
     "weekDone": "Toutes les actions sont faites. Une nouvelle semaine commence dans {days, plural, one {# jour} other {# jours}}.",
     "howDidTheyRespond": "Quelle a été la réaction ?",
+    "followUp": "À relancer",
     "markDone": "Fait",
     "skip": "Passer cette semaine",
     "recorded": "Action enregistrée",
@@ -377,7 +390,12 @@
     "empty": "Choisissez une personne que vous voulez atteindre. Sélectionnez-la et appuyez sur Focus, ou trouvez-la dans la recherche et choisissez la cible. Sur la carte, vous pouvez aussi faire un clic droit sur elle, ou un appui long sur écran tactile, puis choisir Se concentrer sur.",
     "noRoute": "Personne que vous connaissez ne vous relie encore à {person}. Reliez cette personne à ceux qui la connaissent, et le chemin le plus chaleureux apparaîtra ici.",
     "reached": "Vous êtes en lien avec {person}. Votre plan de la semaine entretient ce lien à partir d’ici.",
-    "routeList": "Chemins vers {person}"
+    "routeList": "Chemins vers {person}",
+    "tagChoices": "Ou atteindre quiconque porte une étiquette",
+    "known": "{count, plural, one {Vous en connaissez déjà # : {people}} other {Vous en connaissez déjà # : {people}}}",
+    "tagEmpty": "Personne n'a encore l'étiquette {tag}. Étiquetez les gens quand vous les rencontrez, et les chemins vers eux apparaîtront ici.",
+    "tagReached": "Vous connaissez tous ceux qui ont l'étiquette {tag}. Votre plan de la semaine entretient ces liens à partir d'ici.",
+    "tagNoRoute": "Personne parmi vos connaissances ne vous relie encore à quelqu'un étiqueté {tag}. Reliez ces personnes à ceux qui les connaissent, et le chemin le plus chaleureux apparaîtra ici."
   },
   "Contacts": {
     "title": "Importer des contacts",
@@ -392,7 +410,8 @@
     "allLinked": "Tout le monde dans ce fichier est déjà sur votre carte. Leurs numéros et e-mails seront mis à jour.",
     "confirm": "{count, plural, =0 {Mettre à jour} one {Ajouter # personne} other {Ajouter # personnes}}",
     "added": "{count, plural, one {# personne ajoutée autour de vous} other {# personnes ajoutées autour de vous}}",
-    "updated": "Coordonnées mises à jour"
+    "updated": "Coordonnées mises à jour",
+    "tagAdded": "Étiqueter toutes les personnes ajoutées"
   },
   "Lock": {
     "title": "CircleLens est verrouillé",
@@ -467,5 +486,49 @@
         "confirm": "Importer"
       }
     }
+  },
+  "Tags": {
+    "add": "Étiquette",
+    "search": "Trouver ou créer une étiquette",
+    "create": "Créer « {name} »",
+    "noMatches": "Aucune étiquette ne correspond",
+    "empty": "Aucune étiquette pour l'instant. Tapez un nom pour en créer une.",
+    "full": "Jusqu'à {limit, number} étiquettes par personne",
+    "manage": "Modifier les étiquettes",
+    "manageTitle": "Étiquettes",
+    "manageDescription": "Renommez, recolorez ou supprimez vos étiquettes. Supprimer une étiquette la retire de tout le monde.",
+    "name": "Nom de l'étiquette",
+    "color": "Couleur",
+    "colors": {
+      "coral": "Corail",
+      "amber": "Ambre",
+      "lime": "Citron vert",
+      "teal": "Sarcelle",
+      "sky": "Ciel",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "pink": "Rose"
+    },
+    "delete": "Supprimer l'étiquette",
+    "deleted": "« {name} » supprimée",
+    "people": "{count, plural, one {# personne} other {# personnes}}",
+    "legend": "Mettre en avant les personnes par étiquette",
+    "move": "Déplacer la légende"
+  },
+  "QuickAdd": {
+    "title": "Nouvelle rencontre",
+    "description": "Ajoutez les gens au moment où vous les rencontrez. Qui vous a présentés et les étiquettes restent remplis pour la personne suivante.",
+    "name": "Nom",
+    "detail": "Contact",
+    "via": "Rencontré grâce à",
+    "notMet": "Pas encore rencontré, j'en ai seulement entendu parler",
+    "myself": "Personne, je l'ai rencontré moi-même",
+    "searchPeople": "Rechercher des personnes",
+    "tags": "Étiquettes",
+    "note": "Note",
+    "notePlaceholder": "Où vous vous êtes rencontrés, ce qu'il ou elle fait",
+    "add": "Ajouter",
+    "added": "Ajouté : {names}",
+    "full": "Votre carte est pleine"
   }
 }

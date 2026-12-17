@@ -9,6 +9,7 @@ import v020 from "./saved-formats/v0.2.0.json"
 import v030 from "./saved-formats/v0.3.0.json"
 import v040 from "./saved-formats/v0.4.0.json"
 import v050 from "./saved-formats/v0.5.0.json"
+import v070 from "./saved-formats/v0.7.0.json"
 
 import type { GraphData } from "@/lib/graph/structure"
 
@@ -39,6 +40,14 @@ describe("graph schema", () => {
       "a reversed duplicate tie",
       (g: GraphData) => g.edges.push({ ...g.edges[0], id: "e3", source: "n2", target: "n1" }),
     ],
+    ["a tag that does not exist", (g: GraphData) => (g.nodes[1].tags = ["t1"])],
+    [
+      "a person tagged twice with the same tag",
+      (g: GraphData) => {
+        g.tags = [{ id: "t1", name: "DJ", color: "coral" }]
+        g.nodes[1].tags = ["t1", "t1"]
+      },
+    ],
   ])("rejects %s", (_, corrupt) => {
     const graph = createGraph()
     corrupt(graph)
@@ -55,6 +64,13 @@ describe("graph schema", () => {
     expect(isValid(withPlan({ replies: { n9: [] } }))).toBe(false)
     expect(isValid(withPlan({ focus: { personId: "n2", goal: "status" } }))).toBe(true)
     expect(isValid(withPlan({ focus: { personId: "n1", goal: "status" } }))).toBe(false)
+    expect(isValid(withPlan({ focus: { tagId: "t1", goal: "status" } }))).toBe(false)
+    expect(
+      isValid({
+        ...withPlan({ focus: { tagId: "t1", goal: "status" } }),
+        tags: [{ id: "t1", name: "Organizer", color: "teal" }],
+      }),
+    ).toBe(true)
   })
 })
 
@@ -65,9 +81,11 @@ describe("parseGraphData", () => {
     ["v0.3.0", v030],
     ["v0.4.0", v040],
     ["v0.5.0", v050],
+    ["v0.7.0", v070],
   ] as [string, Partial<GraphData>][])("loads a graph saved by %s", (_, saved) => {
     expect(parseGraphData(saved)).toMatchObject({
-      schemaVersion: 4,
+      schemaVersion: 5,
+      tags: saved.tags ?? [],
       nodes: saved.nodes,
       edges: saved.edges,
       plan: saved.plan ?? createInitialPlan(),
@@ -85,7 +103,7 @@ describe("parseGraphData", () => {
     }
 
     expect(parseGraphData(legacy)).toMatchObject({
-      schemaVersion: 4,
+      schemaVersion: 5,
       plan: createInitialPlan(),
       nodes: [{ id: "n1" }, { id: "n2", label: "Ava" }],
       edges: [{ leverage: { sourceToTarget: 0, targetToSource: 0 } }],
@@ -100,7 +118,7 @@ describe("parseGraphData", () => {
   })
 
   it("returns null for anything else", () => {
-    expect(parseGraphData({ ...createGraph(), schemaVersion: 5 })).toBeNull()
+    expect(parseGraphData({ ...createGraph(), schemaVersion: 6 })).toBeNull()
     expect(parseGraphData("graph")).toBeNull()
   })
 })

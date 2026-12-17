@@ -9,7 +9,7 @@ import { PassphraseField } from "@/components/lock/passphrase-field"
 import { RecoveryForm } from "@/components/lock/recovery-form"
 import { CircleLensIcon } from "@/components/top-bar/circlelens-icon"
 import { Button } from "@/components/ui/button"
-import { ConfirmableButton } from "@/components/ui/confirmable-button"
+import { ConfirmableButton } from "@/components/ui/confirmable"
 
 import type { FormEvent } from "react"
 

@@ -60,16 +60,18 @@ export function createSampleGraph(labelOf: (name: SampleName) => string, today: 
   }))
   const nodes = [{ id: ME_NODE_ID, label: labelOf("me"), W: 3, S: 3, R: 3, x: 0, y: 0 }, ...people]
 
-  return createGraphData(
-    nodes.length + 1,
-    nodes.map((node) => ({ ...node, vx: 0, vy: 0 })),
-    SAMPLE_TIES.map(([source, target, type, sourceToTarget = 0, targetToSource = 0], index) => ({
-      id: `e${index + 1}`,
-      source: idOf(source),
-      target: idOf(target),
-      type,
-      leverage: { sourceToTarget, targetToSource },
-    })),
-    createInitialPlan(),
-  )
+  return createGraphData({
+    nodeIdCounter: nodes.length + 1,
+    nodes: nodes.map((node) => ({ ...node, vx: 0, vy: 0 })),
+    edges: SAMPLE_TIES.map(
+      ([source, target, type, sourceToTarget = 0, targetToSource = 0], index) => ({
+        id: `e${index + 1}`,
+        source: idOf(source),
+        target: idOf(target),
+        type,
+        leverage: { sourceToTarget, targetToSource },
+      }),
+    ),
+    plan: createInitialPlan(),
+  })
 }

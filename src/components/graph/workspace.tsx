@@ -13,6 +13,9 @@ import { useServiceWorker } from "@/components/graph/use-service-worker"
 import { DockedInspector } from "@/components/inspector/docked-inspector"
 import { LockScreen } from "@/components/lock/lock-screen"
 import { useAutoLock } from "@/components/lock/use-auto-lock"
+import { QuickAddDialog } from "@/components/quick-add/quick-add-dialog"
+import { useQuickAddShortcut } from "@/components/quick-add/use-quick-add-shortcut"
+import { TagLegend } from "@/components/tags/tag-legend"
 import { TopBar } from "@/components/top-bar"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -27,15 +30,17 @@ export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) 
   const lockT = useTranslations("Lock")
   const access = useGraphStore((state) => state.access)
   const persistenceIssue = useGraphStore((state) => state.persistenceIssue)
+  const dock = useWorkspaceStore((state) => state.inspectorDock)
   usePlanSync()
   useHistoryShortcuts()
   useBackupReminder()
   useServiceWorker()
   useAutoLock()
+  useQuickAddShortcut()
 
   useEffect(() => {
     void useGraphStore.getState().loadGraph(fallbackGraph)
-    useWorkspaceStore.getState().restoreInspectorDock()
+    useWorkspaceStore.getState().restorePreferences()
   }, [fallbackGraph])
 
   useEffect(() => {
@@ -64,8 +69,10 @@ export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) 
       {access === "open" && (
         <main className="text-app-md text-text-main relative h-full w-full overflow-hidden select-none">
           <TopBar />
+          <TagLegend />
           <DockedInspector />
           <GraphCanvas />
+          <QuickAddDialog />
         </main>
       )}
       {access === "locked" && (
@@ -77,7 +84,7 @@ export function GraphWorkspace({ fallbackGraph }: { fallbackGraph: GraphData }) 
           onErase={eraseGraph}
         />
       )}
-      <Toaster />
+      <Toaster position={dock === "right" ? "top-left" : "top-right"} />
     </TooltipProvider>
   )
 }

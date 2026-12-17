@@ -23,6 +23,8 @@ import {
   Redo2,
   RotateCcw,
   Save,
+  Tag,
+  Target,
   Undo2,
   Upload,
 } from "lucide-react"
@@ -33,6 +35,7 @@ import { useGraphFiles } from "@/components/graph/use-graph-files"
 import { getHistoryShortcuts } from "@/components/graph/use-history-shortcuts"
 import { LockDialog, LockMenuItems } from "@/components/lock/lock-menu"
 import { PassphraseDialog } from "@/components/lock/passphrase-dialog"
+import { QUICK_ADD_SHORTCUT } from "@/components/quick-add/use-quick-add-shortcut"
 import { CircleLensIcon } from "@/components/top-bar/circlelens-icon"
 import { PersonSearch } from "@/components/top-bar/person-search"
 import { useInstallPrompt } from "@/components/top-bar/use-install-prompt"
@@ -61,7 +64,7 @@ import packageJson from "../../../package.json"
 
 import type { LockMode } from "@/components/lock/lock-menu"
 import type { AppLocale } from "@/i18n/locales"
-import type { InspectorDock, InspectorView } from "@/store/use-workspace-store"
+import type { Display, InspectorDock, InspectorView } from "@/store/use-workspace-store"
 import type { LucideIcon } from "lucide-react"
 
 const toolbarButtonClassName =
@@ -74,6 +77,11 @@ const DOCK_ICONS = {
   left: PanelLeft,
   right: PanelRight,
 } as const satisfies Record<InspectorDock, LucideIcon>
+
+const DISPLAY_ITEMS = [
+  { key: "rings", icon: Target },
+  { key: "tags", icon: Tag },
+] as const satisfies { key: keyof Display; icon: LucideIcon }[]
 
 const VIEW_ITEMS = [
   { view: "analysis", label: "analyze", icon: BarChart3 },
@@ -110,7 +118,6 @@ export function TopBar() {
   const actT = useTranslations("Act")
   const navigationT = useTranslations("Navigation")
   const notificationsT = useTranslations("Notifications")
-  const graphT = useTranslations("Graph")
   const lockT = useTranslations("Lock")
   const pathname = usePathname()
   const router = useRouter()
@@ -131,17 +138,15 @@ export function TopBar() {
   const [lockMode, setLockMode] = useState<LockMode | null>(null)
   const hasPassphrase = useGraphStore((state) => state.vault !== null)
   const openView = useWorkspaceStore((state) => state.openView)
+  const setQuickAddOpen = useWorkspaceStore((state) => state.setQuickAddOpen)
   const inspectorDock = useWorkspaceStore((state) => state.inspectorDock)
   const setInspectorDock = useWorkspaceStore((state) => state.setInspectorDock)
+  const display = useWorkspaceStore((state) => state.display)
+  const setDisplay = useWorkspaceStore((state) => state.setDisplay)
   const week = useGraphStore((state) => state.plan.week)
   const canUndo = useGraphStore((state) => state.past.length > 0)
   const canRedo = useGraphStore((state) => state.future.length > 0)
   const progress = week?.moves.length ? actT("progress", getWeekProgress(week)) : null
-
-  const addPerson = () => {
-    useGraphStore.getState().addNode(graphT("newNode"))
-    toast(notificationsT("personAdded"))
-  }
 
   const saveGraph = async () => {
     if (await useGraphStore.getState().saveGraph()) toast(notificationsT("saved"))
@@ -241,7 +246,14 @@ export function TopBar() {
                   <MonitorDown className="size-3.5" /> {actionsT("installApp")}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuLabel>CircleLens v{packageJson.version}</DropdownMenuLabel>
+              <DropdownMenuItem asChild>
+                <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+                  <GitHubIcon /> {navigationT("github")}
+                  <span className="text-text-muted text-app-xs ms-auto ps-4" dir="ltr">
+                    v{packageJson.version}
+                  </span>
+                </a>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -251,13 +263,16 @@ export function TopBar() {
                 type="button"
                 aria-label={actionsT("addPerson")}
                 className={toolbarButtonClassName}
-                onClick={addPerson}
+                onClick={() => setQuickAddOpen(true)}
               >
                 <Plus className="size-3.5" />
                 <span className="hidden md:inline">{actionsT("addPerson")}</span>
               </button>
             </TooltipTrigger>
-            <TooltipContent>{actionsT("addPerson")}</TooltipContent>
+            <TooltipContent>
+              {actionsT("addPerson")}
+              <kbd className="text-text-muted ms-2 font-sans">{QUICK_ADD_SHORTCUT}</kbd>
+            </TooltipContent>
           </Tooltip>
           <DropdownMenu dir={direction}>
             <DropdownMenuTrigger asChild>
@@ -319,22 +334,25 @@ export function TopBar() {
               <TooltipContent>{lockT("lockNow")}</TooltipContent>
             </Tooltip>
           )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer"
-                dir="ltr"
-                aria-label={navigationT("github")}
-                className={cn(toolbarButtonClassName, "hidden shrink-0 sm:inline-flex")}
-              >
-                <GitHubIcon />
-                <span>v{packageJson.version}</span>
-              </a>
-            </TooltipTrigger>
-            <TooltipContent>{navigationT("github")}</TooltipContent>
-          </Tooltip>
+          {DISPLAY_ITEMS.map(({ key, icon: Icon }) => (
+            <Tooltip key={key}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={navigationT(`display.${key}`)}
+                  aria-pressed={display[key]}
+                  className={cn(
+                    toolbarButtonClassName,
+                    "aria-[pressed=false]:text-text-muted/40 shrink-0",
+                  )}
+                  onClick={() => setDisplay({ [key]: !display[key] })}
+                >
+                  <Icon className="size-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{navigationT(`display.${key}`)}</TooltipContent>
+            </Tooltip>
+          ))}
           <DropdownMenu dir={direction}>
             <DropdownMenuTrigger asChild>
               <button

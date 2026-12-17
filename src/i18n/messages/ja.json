@@ -107,6 +107,10 @@
     "act": "週間プラン",
     "history": "連絡の履歴",
     "dockLabel": "パネルの位置",
+    "display": {
+      "rings": "リング",
+      "tags": "タグ"
+    },
     "docks": {
       "bottom": "下",
       "left": "左",
@@ -118,14 +122,14 @@
     "noMatches": "該当する人がいません"
   },
   "Graph": {
-    "nodeName": "名前",
+    "name": "名前",
     "canvasLabel": "インタラクティブな人間関係ネットワーク",
     "selfBadge": "自分",
     "connections": "関係",
     "noOutgoingConnections": "関係はありません。",
     "edgeStrength": "強さ",
     "unknownNode": "不明",
-    "newNode": "新しい人物",
+    "newPerson": "新しい人物",
     "currentEstimates": "現在の推定値",
     "lastContact": "最後の連絡",
     "notes": "メモ",
@@ -145,6 +149,7 @@
     },
     "dueTitle": "連絡のタイミング",
     "overdue": "{days, plural, =0 {今日が目安} other {#日超過}}",
+    "metAgo": "{days, plural, =1 {昨日知り合った・フォローアップしましょう} other {#日前に知り合った・フォローアップしましょう}}",
     "initialNodes": {
       "me": "自分",
       "targetA": "連絡先 A",
@@ -188,7 +193,11 @@
       "introduce": "紹介された",
       "broker": "二人をつないだ",
       "letGo": "距離を置いた"
-    }
+    },
+    "addDetail": "電話番号、メール、@ハンドル",
+    "invalidDetail": "電話番号、メール、ハンドルのいずれでもありません。",
+    "copied": "{value}をコピーしました",
+    "removeDetail": "{value}を削除"
   },
   "Errors": {
     "invalidGraphFileFormat": "グラフファイルの形式が無効です",
@@ -202,6 +211,7 @@
     "imported": "グラフを読み込みました",
     "contactsExported": "連絡先を書き出しました",
     "personAdded": "新しい人物を追加しました",
+    "personDeleted": "「{name}」を削除しました",
     "viewReset": "表示を中央に戻しました",
     "relationshipAdded": "関係を追加しました",
     "relationshipExists": "その関係はすでに存在します",
@@ -222,6 +232,7 @@
     "saveLayout": "現在の配置を保存",
     "save": "保存",
     "cancel": "キャンセル",
+    "done": "完了",
     "resetView": "表示を中央へ",
     "analyze": "分析",
     "act": "実行",
@@ -234,8 +245,9 @@
     "selectTarget": "相手を選択…",
     "addConnection": "関係を追加",
     "confirmDelete": "確認しますか？",
-    "deleteNode": "人物を削除",
-    "backToNode": "人物に戻る",
+    "deletePerson": "人物を削除",
+    "more": "その他の操作",
+    "backToPerson": "人物に戻る",
     "backToGuide": "クイックガイドに戻る",
     "delete": "削除",
     "focus": "フォーカス",
@@ -313,6 +325,7 @@
     "caughtUp": "全員と連絡が取れています。つながりの時期が来たら、新しいアクションがここに表示されます。",
     "weekDone": "すべてのアクションが完了しました。新しい週は{days, plural, other {#日後}}に始まります。",
     "howDidTheyRespond": "相手の反応は?",
+    "followUp": "フォローアップ",
     "markDone": "完了",
     "skip": "今週はスキップ",
     "recorded": "記録しました",
@@ -377,7 +390,12 @@
     "empty": "つながりたい人を一人選びましょう。その人を選択して「フォーカス」を押すか、検索で見つけて照準を選びます。マップで右クリック(タッチ画面では長押し)して「フォーカス」を選ぶこともできます。",
     "noRoute": "{person}につながる知り合いはまだいません。その人を知っている人と結ぶと、最も温かいルートがここに表示されます。",
     "reached": "{person}とつながっています。ここからは週間プランが関係を温かく保ちます。",
-    "routeList": "{person}へのルート"
+    "routeList": "{person}へのルート",
+    "tagChoices": "またはタグの付いた誰かにたどり着く",
+    "known": "{count, plural, other {そのうち#人はすでに知り合いです: {people}}}",
+    "tagEmpty": "まだ誰にも「{tag}」タグが付いていません。出会った人にタグを付けると、ここにその人たちへのルートが表示されます。",
+    "tagReached": "「{tag}」タグの人は全員知り合いです。ここからは週間プランが関係を温め続けます。",
+    "tagNoRoute": "知り合いの中に、まだ「{tag}」タグの人とつながる人がいません。その人たちを知っている人とつなぐと、最も温かいルートがここに表示されます。"
   },
   "Contacts": {
     "title": "連絡先を読み込む",
@@ -392,7 +410,8 @@
     "allLinked": "このファイルの全員がすでにマップにいます。電話番号とメールを更新します。",
     "confirm": "{count, plural, =0 {情報を更新} other {#人を追加}}",
     "added": "{count, plural, other {#人をあなたの周りに追加しました}}",
-    "updated": "連絡先情報を更新しました"
+    "updated": "連絡先情報を更新しました",
+    "tagAdded": "追加した全員にタグを付ける"
   },
   "Lock": {
     "title": "CircleLens はロックされています",
@@ -467,5 +486,49 @@
         "confirm": "読み込む"
       }
     }
+  },
+  "Tags": {
+    "add": "タグ",
+    "search": "タグを検索または作成",
+    "create": "「{name}」を作成",
+    "noMatches": "一致するタグはありません",
+    "empty": "タグはまだありません。名前を入力すると作成できます。",
+    "full": "1人につきタグは{limit, number}個まで",
+    "manage": "タグを編集",
+    "manageTitle": "タグ",
+    "manageDescription": "タグの名前や色を変えたり、削除したりできます。タグを削除すると全員から外れます。",
+    "name": "タグ名",
+    "color": "色",
+    "colors": {
+      "coral": "コーラル",
+      "amber": "アンバー",
+      "lime": "ライム",
+      "teal": "ティール",
+      "sky": "スカイ",
+      "indigo": "インディゴ",
+      "violet": "バイオレット",
+      "pink": "ピンク"
+    },
+    "delete": "タグを削除",
+    "deleted": "「{name}」を削除しました",
+    "people": "{count, plural, other {#人}}",
+    "legend": "タグで人を強調表示",
+    "move": "凡例を移動"
+  },
+  "QuickAdd": {
+    "title": "新しく出会った人",
+    "description": "出会ったその場で追加しましょう。紹介してくれた人とタグは次の人のために残ります。",
+    "name": "名前",
+    "detail": "連絡先",
+    "via": "紹介してくれた人",
+    "notMet": "まだ会っていない（話を聞いただけ）",
+    "myself": "いない（自分で知り合った）",
+    "searchPeople": "人を検索",
+    "tags": "タグ",
+    "note": "メモ",
+    "notePlaceholder": "どこで会ったか、何をしている人か",
+    "add": "追加",
+    "added": "追加しました: {names}",
+    "full": "マップがいっぱいです"
   }
 }

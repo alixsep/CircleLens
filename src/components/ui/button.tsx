@@ -7,7 +7,7 @@ type ButtonStyle = { active?: boolean; fullWidth?: boolean; icon?: ReactNode }
 
 function buttonClassName({ active, fullWidth }: ButtonStyle, className?: string) {
   return cn(
-    "text-text-main bg-shade-2 hover:bg-shade-3 focus-visible:outline-text-muted text-app-md tracking-control inline-flex h-9 min-h-0 w-auto cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-center font-sans leading-normal font-normal uppercase shadow-none transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2",
+    "text-text-main bg-shade-2 hover:bg-shade-3 focus-visible:outline-text-muted text-app-md inline-flex h-9 min-h-0 w-auto cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-center font-sans leading-normal font-normal shadow-none transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2",
     active && "bg-text-main text-shade-0 hover:bg-text-main/90",
     fullWidth && "w-full",
     className,

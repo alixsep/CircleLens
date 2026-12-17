@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl"
 
 import { Trash2 } from "lucide-react"
 
-import { ConfirmableButton } from "@/components/ui/confirmable-button"
+import { ConfirmableButton } from "@/components/ui/confirmable"
 import { SliderField } from "@/components/ui/slider-field"
 import { LEVERAGE_RANGE } from "@/lib/graph/structure"
 import { useGraphStore } from "@/store/use-graph-store"

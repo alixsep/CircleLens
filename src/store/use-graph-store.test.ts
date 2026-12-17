@@ -237,7 +237,7 @@ describe("useGraphStore", () => {
 
     it("gives new people an unused id even when the stored counter is stale", () => {
       load({ ...createGraph(), nodeIdCounter: 2 })
-      store().addNode("New")
+      store().addNode("New", { x: 0, y: 0 })
 
       expect(store().nodes.at(-1)?.id).toBe("n4")
       expect(store().nodeIdCounter).toBe(5)
@@ -263,6 +263,46 @@ describe("useGraphStore", () => {
       expect(store().nodes[1]).toMatchObject({ id: "n2", x })
       expect(store().nodes[0].x).toBe(99)
       expect(store().plan.replies.n2).toHaveLength(1)
+    })
+  })
+
+  describe("tags", () => {
+    it("tags people only with tags that exist, and deleting a tag takes it off everyone", () => {
+      load()
+      const dj = store().addTag("DJ")!
+      expect(store().addTag("dj")).toBe(dj)
+
+      store().tagPerson("n2", [dj, "gone", dj])
+      expect(store().nodes[1].tags).toEqual([dj])
+
+      store().deleteTag(dj)
+      expect(store()).toMatchObject({ tags: [] })
+      expect(store().nodes[1].tags).toBeUndefined()
+
+      store().undo()
+      expect(store().nodes[1].tags).toEqual([dj])
+    })
+
+    it("stops focusing on a tag once it is deleted", () => {
+      load()
+      const dj = store().addTag("DJ")!
+      store().setFocus({ tagId: dj, goal: "status" }, "2026-06-01")
+
+      store().deleteTag(dj)
+
+      expect(store().plan.focus).toBeUndefined()
+    })
+
+    it("refuses a rename to an empty or taken name", () => {
+      load()
+      const dj = store().addTag("DJ")!
+      store().addTag("Organizer")
+
+      store().updateTag(dj, { name: " " })
+      store().updateTag(dj, { name: "organizer" })
+      store().updateTag(dj, { color: "violet" })
+
+      expect(store().tags[0]).toEqual({ id: dj, name: "DJ", color: "violet" })
     })
   })
 
@@ -313,7 +353,7 @@ describe("useGraphStore", () => {
       expect(store().plan.week?.moves).toEqual(moves)
 
       const again = store().completeMove(0, "warm", "2026-06-02")!
-      store().addNode("Later")
+      store().addNode("Later", { x: 0, y: 0 })
       expect(store().undoMove(again)).toBe(false)
     })
   })

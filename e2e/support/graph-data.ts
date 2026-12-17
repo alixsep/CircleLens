@@ -1,4 +1,4 @@
-import { toIsoDate } from "../../src/lib/date"
+import { addDays, toIsoDate } from "../../src/lib/date"
 import { GRAPH_RECOVERY_STORAGE_KEY, GRAPH_STORAGE_KEY } from "../../src/lib/graph/persistence"
 import { createInitialPlan } from "../../src/lib/graph/plan/schema"
 import { createGraphData } from "../../src/lib/graph/structure"
@@ -20,7 +20,7 @@ function createNode(
   label: string,
   x: number,
   y: number,
-  metrics: Partial<Pick<GraphNode, "W" | "S" | "R" | "lastContact">> = {},
+  metrics: Partial<Pick<GraphNode, "W" | "S" | "R" | "lastContact" | "followUp">> = {},
 ): GraphRuntimeNode {
   return { id, label, W: 0, S: 0, R: 0, ...metrics, x, y, vx: 0, vy: 0 }
 }
@@ -36,7 +36,12 @@ function createEdge(
 }
 
 function createGraph(nodes: GraphRuntimeNode[], edges: GraphEdge[] = []) {
-  return createGraphData(nodes.length + 1, nodes, edges, createInitialPlan())
+  return createGraphData({
+    nodeIdCounter: nodes.length + 1,
+    nodes,
+    edges,
+    plan: createInitialPlan(),
+  })
 }
 
 export function createSingleNodeGraph(label: string): GraphData {
@@ -93,6 +98,18 @@ export function createAnalysisGraph(): GraphData {
       createEdge("e2", "n2", "n3", 2),
       createEdge("e3", "n2", "n4", 4),
     ],
+  )
+}
+
+export function createFollowUpGraph(label: string): GraphData {
+  const today = toIsoDate(new Date())
+
+  return createGraph(
+    [
+      createNode("n1", "Me", -180, 0),
+      createNode("n2", label, 180, 0, { lastContact: addDays(today, -1), followUp: today }),
+    ],
+    [createEdge("e1", "n1", "n2", 1)],
   )
 }
 

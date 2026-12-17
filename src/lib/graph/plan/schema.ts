@@ -58,7 +58,12 @@ export const PlanSchema = z.object({
   week: WeekSchema.optional(),
   history: z.array(WeekRecordSchema).max(PLAN_HISTORY_LIMIT),
   replies: z.record(nodeId, z.array(ContactSchema).max(REPLY_MEMORY.count)).default({}),
-  focus: z.object({ personId: nodeId, goal: z.enum(GOALS) }).optional(),
+  focus: z
+    .union([
+      z.object({ personId: nodeId, goal: z.enum(GOALS) }),
+      z.object({ tagId: z.string().min(1), goal: z.enum(GOALS) }),
+    ])
+    .optional(),
 })
 
 export type Move = z.infer<typeof MoveSchema>

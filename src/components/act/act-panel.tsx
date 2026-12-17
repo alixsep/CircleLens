@@ -10,6 +10,7 @@ import { MoveCard } from "@/components/act/move-card"
 import { Sparkline } from "@/components/act/sparkline"
 import { useWeek } from "@/components/act/use-week"
 import { useHighlight } from "@/components/graph/use-highlight"
+import { DueList, useFollowUps } from "@/components/history/due-list"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { MOVES_PER_WEEK, WEEK_DAYS } from "@/lib/graph/plan"
 import { useGraphStore } from "@/store/use-graph-store"
@@ -60,6 +61,7 @@ export function ActPanel() {
   const completeMove = useGraphStore((state) => state.completeMove)
   const undoMove = useGraphStore((state) => state.undoMove)
   const skipMove = useGraphStore((state) => state.skipMove)
+  const followUps = useFollowUps(week.today)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const nextIndex = week.moves.findIndex((move) => !move.outcome)
   const selectedIndex = week.moves.findIndex((move) => getMoveKey(move) === selectedKey)
@@ -140,6 +142,9 @@ export function ActPanel() {
         </dl>
 
         <div className="@inspector:overflow-y-auto @inspector:pe-1 min-h-0 min-w-0 scrollbar-thin">
+          {followUps.length > 0 && (
+            <DueList className="mb-3" title={t("followUp")} items={followUps} />
+          )}
           {week.moves.length === 0 ? (
             <p className="bg-shade-2 text-text-muted text-app-sm flex items-center gap-2 rounded-xl p-3">
               <Sparkles className="size-4 shrink-0" aria-hidden="true" />

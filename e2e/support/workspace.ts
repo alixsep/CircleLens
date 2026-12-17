@@ -42,7 +42,7 @@ export async function openWorkspace(page: Page, path = "/") {
 }
 
 export async function openView(page: Page, name: string) {
-  await page.getByRole("button", { name: "Actions" }).click()
+  await page.getByRole("button", { name: "Actions", exact: true }).click()
   await page.getByRole("menuitem", { name }).click()
 }
 
@@ -145,7 +145,7 @@ export async function openGraphNodeContextMenu(page: Page, label: string) {
 
 export async function chooseConnectionTargetByLabel(page: Page, label: string) {
   await clickGraphNodeByLabel(page, label, async () =>
-    page.getByRole("button", { name: "Add Connection" }).isVisible(),
+    page.getByRole("button", { name: "Add connection" }).isVisible(),
   )
 }
 

@@ -1,20 +1,11 @@
 import { useTranslations } from "next-intl"
 
-import { Contact, Crosshair, History, Mail, Phone, Plus, Trash2 } from "lucide-react"
+import { Plus } from "lucide-react"
 
-import { useFocusOn } from "@/components/focus/use-focus"
+import { TagField } from "@/components/tags/tag-field"
 import { Button } from "@/components/ui/button"
-import { ConfirmableButton } from "@/components/ui/confirmable-button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { SliderField } from "@/components/ui/slider-field"
 import { TextArea, TextInput } from "@/components/ui/text-input"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { useDirection } from "@/i18n/use-direction"
 import { ATTRIBUTE_COLORS } from "@/lib/graph/canvas/config"
 import {
   getOppositeNodeId,
@@ -23,48 +14,12 @@ import {
   NODE_NOTE_LENGTH,
 } from "@/lib/graph/structure"
 import { useGraphStore } from "@/store/use-graph-store"
-import { useWorkspaceStore } from "@/store/use-workspace-store"
 
 import { ConnectionCard } from "./connection-card"
-import { InspectorFooter, InspectorGrid, InspectorSection, SectionLabel } from "./inspector-shell"
+import { ContactDetails } from "./contact-details"
+import { InspectorGrid, InspectorSection, SectionLabel } from "./inspector-shell"
 
 import type { GraphRuntimeNode } from "@/lib/graph/structure"
-
-function ContactMenu({ node }: { node: GraphRuntimeNode }) {
-  const t = useTranslations("Graph")
-  const direction = useDirection()
-  const links = [
-    ...(node.phones ?? []).map((value) => ({ value, href: `tel:${value}`, icon: Phone })),
-    ...(node.emails ?? []).map((value) => ({ value, href: `mailto:${value}`, icon: Mail })),
-  ]
-  if (links.length === 0) return null
-
-  return (
-    <DropdownMenu dir={direction}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <DropdownMenuTrigger
-            aria-label={t("contactDetails")}
-            className="bg-shade-2 hover:bg-shade-3 data-[state=open]:bg-shade-3 text-text-muted hover:text-text-main data-[state=open]:text-text-main flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors"
-          >
-            <Contact className="size-4" aria-hidden="true" />
-          </DropdownMenuTrigger>
-        </TooltipTrigger>
-        <TooltipContent>{t("contactDetails")}</TooltipContent>
-      </Tooltip>
-      <DropdownMenuContent align="end">
-        {links.map(({ value, href, icon: Icon }) => (
-          <DropdownMenuItem key={href} asChild>
-            <a href={href}>
-              <Icon className="text-text-muted size-3.5 shrink-0" aria-hidden="true" />
-              <bdi dir="ltr">{value}</bdi>
-            </a>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
 
 const METRICS = [
   { metric: "W", label: "attributes.wealth" },
@@ -79,10 +34,8 @@ export function NodeEditor({ node }: { node: GraphRuntimeNode }) {
   const edges = useGraphStore((state) => state.edges)
   const connectingMode = useGraphStore((state) => state.connectingMode)
   const updateNode = useGraphStore((state) => state.updateNode)
-  const deleteNode = useGraphStore((state) => state.deleteNode)
+  const tagPerson = useGraphStore((state) => state.tagPerson)
   const setConnectingMode = useGraphStore((state) => state.setConnectingMode)
-  const openView = useWorkspaceStore((state) => state.openView)
-  const focusOn = useFocusOn()
   const isMe = node.id === ME_NODE_ID
   const connections = edges
     .flatMap((edge) => {
@@ -97,33 +50,25 @@ export function NodeEditor({ node }: { node: GraphRuntimeNode }) {
   return (
     <InspectorGrid className="@inspector:h-62 @inspector:grid-cols-3">
       <InspectorSection className="flex min-h-0 flex-col">
-        <SectionLabel>{t("nodeName")}</SectionLabel>
+        <SectionLabel>{t("name")}</SectionLabel>
         <div className="flex gap-1.5">
           <TextInput
             type="text"
             className="w-full min-w-0"
             value={node.label}
-            placeholder={t("nodeName")}
+            placeholder={t("name")}
             spellCheck="false"
             onChange={(event) => updateNode(node.id, { label: event.target.value })}
           />
-          <ContactMenu node={node} />
-        </div>
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
-          <Button icon={<History size={12} />} onClick={() => openView("history")}>
-            {actionsT("history")}
-          </Button>
-          <Button
-            className="disabled:text-text-muted disabled:hover:bg-shade-2 disabled:cursor-default"
-            icon={<Crosshair size={12} />}
-            disabled={isMe}
-            onClick={() => focusOn(node)}
-          >
-            {actionsT("focus")}
-          </Button>
+          {!isMe && <ContactDetails node={node} />}
         </div>
         {!isMe && (
           <>
+            <TagField
+              className="mt-2"
+              selected={node.tags ?? []}
+              onChange={(tagIds) => tagPerson(node.id, tagIds)}
+            />
             <SectionLabel htmlFor="person-note" className="mt-3">
               {t("notes")}
             </SectionLabel>
@@ -135,16 +80,6 @@ export function NodeEditor({ node }: { node: GraphRuntimeNode }) {
               placeholder={t("notesPlaceholder")}
               onChange={(event) => updateNode(node.id, { note: event.target.value || undefined })}
             />
-            <InspectorFooter>
-              <ConfirmableButton
-                fullWidth
-                confirmLabel={actionsT("confirmDelete")}
-                icon={<Trash2 size={12} />}
-                onConfirm={() => deleteNode(node.id)}
-              >
-                {actionsT("deleteNode")}
-              </ConfirmableButton>
-            </InspectorFooter>
           </>
         )}
       </InspectorSection>
